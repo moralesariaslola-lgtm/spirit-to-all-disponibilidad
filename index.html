@@ -675,6 +675,12 @@
   cursor:pointer;
   padding:0 0 6px 12px;
 }
+#modalMaterialCoro .material-links{display:grid;gap:10px;margin:16px 0 0}
+#modalMaterialCoro .material-link{display:grid;grid-template-columns:36px minmax(0,1fr) 20px;align-items:center;gap:10px;text-decoration:none;color:#111827;background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:13px 12px;min-height:64px;box-sizing:border-box}
+#modalMaterialCoro .material-link:hover,#modalMaterialCoro .material-link:focus-visible{border-color:#ea580c;outline:2px solid #ea580c;outline-offset:2px}
+#modalMaterialCoro .material-link-icon{font-size:22px;text-align:center}
+#modalMaterialCoro .material-link strong,#modalMaterialCoro .material-link small{display:block}
+#modalMaterialCoro .material-link small{font-size:12px;color:#475569;margin-top:3px}
 #modalMaterialCoro .material-modal-actions{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -2994,12 +3000,12 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <div class="material-modal-box">
     <button type="button" class="material-modal-close" aria-label="Cerrar" onclick="cerrarMaterialCoro()">×</button>
     <h2 id="tituloMaterialCoro" style="margin-top:0">📁 Material del coro</h2>
-    <p>A continuación accederás a la carpeta compartida de Google Drive de Spirit to All.</p>
-    <p class="muted">Google puede pedirte que elijas la cuenta con la que quieres entrar. Si esa cuenta tiene permisos para la carpeta, podrás ver el material.</p>
-    <div class="material-modal-actions">
-      <button type="button" class="btn-dark" onclick="cerrarMaterialCoro()">CANCELAR</button>
-      <button type="button" class="btn-primary" onclick="continuarMaterialCoro()">CONTINUAR</button>
+    <p>Selecciona el material que quieres consultar en Google Drive.</p>
+    <div class="material-links">
+      <a class="material-link" href="https://drive.google.com/drive/folders/134aIwZA8aEgI0GPaPp7Jm_n9k33EKt-A" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">📁</span><span><strong>Material general</strong><small>Partituras, audios y recursos</small></span><span aria-hidden="true">↗</span></a>
+      <a class="material-link" href="https://drive.google.com/drive/folders/1FymES2lpdug4CaYaiayA90z5RZLDZDvG" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">🎬</span><span><strong>Coreografías</strong><small>Vídeos de referencia y ensayos</small></span><span aria-hidden="true">↗</span></a>
     </div>
+    <p class="muted" style="font-size:13px;margin:14px 0 0">Utiliza tu cuenta de Google con acceso al material compartido.</p>
   </div>
 </div>
 </div>
