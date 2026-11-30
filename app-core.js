@@ -131,7 +131,7 @@ async function staRegistrarLlave(){
   finally{boton.disabled=false}
 }
 let staAvisosCoroCache=[];
-// Eliminar y editar son acciones exclusivas de administración; editar no dispara avisos push.
+// Editar requiere permiso individual; eliminar y publicar siguen reservados a administración.
 let staAvisoVistaPreviaUrl=null;
 async function staActualizarAvisosCoro(){
   if(!usuarioActual?.id||!perfilActual?.aprobado)return;
@@ -238,7 +238,7 @@ async function staLeerAvisoCoro(id){
     documento=link.error?'<p class="muted">No se pudo abrir el documento. Vuelve a intentarlo.</p>':`<a class="sta-aviso-documento" href="${escapeHtml(link.data.signedUrl)}" target="_blank" rel="noopener noreferrer"><span>📄</span><span><strong>${escapeHtml(adjunto.data.nombre)}</strong><small>${adjunto.data.tipo==='application/pdf'?'Ver PDF':'Abrir o descargar documento'} · ${Math.max(1,Math.round(Number(adjunto.data.tamano||0)/1024))} KB</small></span><b>↗</b></a>`;
   }
   if(document.getElementById('staSheetBackdrop')?.classList.contains('hidden'))return;
-  pushStaSheet(aviso.titulo,`<div class="sta-sheet-intro"><p>${new Date(aviso.creado_en).toLocaleString('es-ES')}</p><div style="padding:8px 0 4px">${staAvisoTextoHtml(aviso.contenido)}</div>${imagen}${documento}</div>${esAdmin()?`<div class="sta-aviso-admin-acciones"><button class="btn-light" type="button" onclick="staEditarAvisoCoro(${Number(aviso.id)})">Editar mensaje</button><button class="btn-no sta-aviso-eliminar" type="button" onclick="staEliminarAvisoCoro(${Number(aviso.id)})">Eliminar mensaje</button></div><div id="staAvisoEliminarEstado" role="status" class="muted"></div>`:''}`,'history');
+  pushStaSheet(aviso.titulo,`<div class="sta-sheet-intro"><p>${new Date(aviso.creado_en).toLocaleString('es-ES')}</p><div style="padding:8px 0 4px">${staAvisoTextoHtml(aviso.contenido)}</div>${imagen}${documento}</div>${staTienePermiso('editar_avisos')?`<div class="sta-aviso-admin-acciones"><button class="btn-light" type="button" onclick="staEditarAvisoCoro(${Number(aviso.id)})">Editar mensaje</button>${esAdmin()?`<button class="btn-no sta-aviso-eliminar" type="button" onclick="staEliminarAvisoCoro(${Number(aviso.id)})">Eliminar mensaje</button>`:''}</div><div id="staAvisoEliminarEstado" role="status" class="muted"></div>`:''}`,'history');
   if(!aviso.leido){
     const {error}=await supabaseClient.rpc('sta_marcar_aviso_leido',{p_id:id});
     if(!error){aviso.leido=true;const n=staAvisosCoroCache.filter(a=>!a.leido).length;const badge=document.getElementById('staAvisosBadge');badge.textContent=n?'· '+n+' nuevo'+(n===1?'':'s'):'';badge.classList.toggle('hidden',!n)}
@@ -287,14 +287,14 @@ async function staAvisoAdjuntosActualesV63(aviso){
  }catch(e){if(el.isConnected)el.textContent='No se pudo consultar la vista previa. Los adjuntos se conservan.';}
 }
 function staEditarAvisoCoro(id){
-  if(!esAdmin())return;
+  if(!staTienePermiso('editar_avisos'))return;
   const aviso=staAvisosCoroCache.find(a=>Number(a.id)===Number(id));if(!aviso)return;
   pushStaSheet('Editar mensaje',`<div class="sta-sheet-intro"><strong>Corregir el comunicado</strong><p>Puedes cambiar el texto y los adjuntos sin enviar otra notificación push.</p></div><label class="control-label">Título<input id="staAvisoEditarTitulo" maxlength="80" value="${escapeHtml(aviso.titulo)}"></label>${staAvisoEditorHtml('staAvisoEditarContenido',aviso.contenido)}${staAvisoAdjuntosEditor('staAvisoEditar',true)}<button id="staAvisoEditarGuardar" class="btn-primary btn-full" type="button" onclick="staGuardarEdicionAviso(${Number(id)})">Guardar cambios sin push</button><p id="staAvisoEditarEstado" role="status" class="muted"></p>`,'history');
   staAvisoVistaTexto('staAvisoEditarContenido');
   void staAvisoAdjuntosActualesV63(aviso);
 }
 async function staGuardarEdicionAviso(id){
-  if(!esAdmin())return;
+  if(!staTienePermiso('editar_avisos'))return;
   const titulo=document.getElementById('staAvisoEditarTitulo')?.value.trim()||'';
   const contenido=staAvisoContenidoEditado('staAvisoEditarContenido');
   const boton=document.getElementById('staAvisoEditarGuardar'),estado=document.getElementById('staAvisoEditarEstado');
@@ -2838,14 +2838,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Viabilidad organizada por cuerdas y Dirección. Hoy separa las prioridades inmediatas de las tareas próximas y sin asignar.';
+    if(texto)texto.textContent='Viabilidad y Hoy mejorados. Se ha añadido un permiso individual para corregir comunicados sin enviar otro push.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
-    if(titulo)titulo.textContent='Viabilidad y Hoy mejorados';
-    if(texto)texto.textContent='Viabilidad muestra las respuestas por cuerdas y Hoy prioriza las tareas urgentes. Pulsa «Actualizar ahora».';
+    if(titulo)titulo.textContent='Viabilidad, Hoy y permisos de avisos';
+    if(texto)texto.textContent='Viabilidad por cuerdas, prioridades de Hoy y permiso individual para editar avisos. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
@@ -4773,11 +4773,11 @@ async function staAbrirDiagnosticoTecnico(){
   if(!staTienePermiso('diagnostico'))return;
   let sw='No disponible';
   try{const reg=await navigator.serviceWorker?.getRegistration();sw=reg?.waiting?'Actualización pendiente':reg?.active?'Activo':'Sin registrar'}catch(_){}
-  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-HOY-VIABILIDAD-68';
+  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-AVISOS-69';
   const errores=staDiagnosticoErrores.length?staDiagnosticoErrores.map(e=>`<li><strong>${escapeHtml(e.tipo)}</strong><small>${escapeHtml(new Date(e.fecha).toLocaleString('es-ES'))}</small><span>${escapeHtml(e.detalle)}</span></li>`).join(''):'<li><span>No se han detectado errores en esta sesión.</span></li>';
   abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
 }
 async function staCopiarDiagnosticoTecnico(boton){
-  const informe=[`Spirit to All · 2026-11-30-STA-HOY-VIABILIDAD-68`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
+  const informe=[`Spirit to All · 2026-11-30-STA-AVISOS-69`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
   try{await navigator.clipboard.writeText(informe);boton.textContent='✓ Informe copiado'}catch(_){boton.textContent='No se pudo copiar'}
 }
