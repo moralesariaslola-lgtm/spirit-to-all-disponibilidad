@@ -1,9 +1,9 @@
-const CACHE_NAME = 'spirit-to-all-v66';
+const CACHE_NAME = 'spirit-to-all-v67';
 
 const APP_SHELL = [
   './',
   './index.html',
-  './app-core.js?v=66',
+  './app-core.js?v=67',
   './app-ios.js?v=66',
   './app-security-accounting.js?v=65',
   './app-accounting-docs.js?v=65',

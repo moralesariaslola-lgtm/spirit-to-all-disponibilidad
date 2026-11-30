@@ -4293,6 +4293,12 @@ async function staCargarPanelFichaBolo(panel,origen,referencia,sesion){
     const doc=await staConLimite(supabaseClient.rpc('sta_vestuario_documento',{p_origen:data.origen,p_referencia:data.referencia}),12000,'No se pudo consultar el documento de vestuario a tiempo.');
     if(doc.error)console.warn('Documento de vestuario no disponible',doc.error);
     data.documento_vestuario=doc.data?.documento||null;
+    data.fechas_disponibilidad=[];
+    if(data.evento_id){
+      const fechas=await staConLimite(supabaseClient.rpc('sta_fechas_disponibilidad_evento',{p_evento_id:Number(data.evento_id)}),12000,'No se pudo consultar la disponibilidad vinculada a tiempo.');
+      if(fechas.error)console.warn('Disponibilidad vinculada no disponible',fechas.error);
+      else data.fechas_disponibilidad=fechas.data||[];
+    }
     if(!panel.isConnected)return;
     panel.removeAttribute('role');
     staPintarFichaBolo(panel,data,sesion);
@@ -4335,6 +4341,7 @@ function staPintarFichaBolo(panel,f,sesion=null){
   const horaConvocatoria=v=>v?texto(horaTexto(v)):'Por confirmar';
   const botonesGestion=[
     encuestaVisible?boton('encuesta','Ver encuesta'):'',
+    f.fechas_disponibilidad?.length?boton('disponibilidad','Quién va'):'',
     !ev&&bolo&&f.gestiona_encuesta?boton('crear_encuesta','Crear encuesta'):'',
     bolo&&f.gestiona_produccion&&esGestor()?boton('produccion','Producción'):'',
     bolo&&staGestionaArea('marketing')?boton('marketing','Marketing'):'',
@@ -4402,6 +4409,7 @@ function staPintarFichaBolo(panel,f,sesion=null){
         window.location.href=data.signedUrl;return;
       }
       if(accion==='encuesta'){cerrarStaSheet();await seleccionarEvento(ev,'encuestas');return}
+      if(accion==='disponibilidad'){staAbrirDisponibilidadFicha(f);return}
       if(accion==='whatsapp'){
         const e=eventosActuales.find(x=>Number(x.id)===ev);
         if(e){salirDeFicha();eventoActual=e;abrirPanelWhatsapp()}
@@ -4719,7 +4727,39 @@ async function guardarRepertorioEvento(){
   pintarRepertorioEvento();
 }
 
-// Disponibilidad visible para el coro: se consulta solo al desplegarla y nunca muestra datos de contacto.
+// Disponibilidad visible para el coro: misma fuente de datos que Viabilidad y sin datos de contacto.
+function staDisponibilidadCoroHtml(personas){
+  const lista=[...(personas||[])],estados=[['si','Sí pueden'],['no','No pueden'],['pendiente','Sin responder']];
+  const estado=p=>p.respuesta==='si'||p.respuesta==='no'?p.respuesta:'pendiente';
+  const resumen=estados.map(([id,label])=>`<span class="sta-disponibilidad-total sta-resultado-${id}"><strong>${lista.filter(p=>estado(p)===id).length}</strong> ${label}</span>`).join('');
+  const grupos=CUERDAS.map(c=>({nombre:c.nombre,personas:lista.filter(p=>Number(p.cuerda_id)===Number(c.id))}));
+  grupos.push({nombre:'Dirección',personas:lista.filter(p=>p.puede_dirigir)});
+  const sin={nombre:'Sin cuerda asignada',personas:lista.filter(p=>!CUERDAS.some(c=>Number(c.id)===Number(p.cuerda_id)))};
+  const fila=p=>{
+    const id=estado(p),roles=[Number(p.cuerda_id)===7&&p.instrumento?etiquetaInstrumento(p.instrumento):'',p.es_solista?'Solista':''].filter(Boolean).join(' · ');
+    return `<li><div><strong>${escapeHtml(p.nombre||'Sin nombre')}</strong>${roles?`<small>${escapeHtml(roles)}</small>`:''}</div><span class="sta-resultados-respuesta sta-resultado-${id}">${id==='si'?'Sí puede':id==='no'?'No puede':'Sin responder'}</span></li>`;
+  };
+  const secciones=[...grupos,sin].filter(g=>g.personas.length).map(g=>`<section class="sta-resultados-grupo"><h5>${escapeHtml(g.nombre)}</h5><ul>${g.personas.slice().sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es',{sensitivity:'base'})).map(fila).join('')}</ul></section>`).join('');
+  return `<div class="sta-disponibilidad-resumen">${resumen}</div>${secciones||'<p class="muted">Todavía no hay respuestas.</p>'}`;
+}
+async function staConsultarDisponibilidadCoro(fechaId,caja){
+  caja.classList.add('muted');caja.textContent='Consultando disponibilidad…';
+  const {data,error}=await staConLimite(supabaseClient.rpc('sta_disponibilidad_coro',{p_fecha_evento_id:Number(fechaId)}),12000,'La disponibilidad está tardando demasiado en responder.');
+  if(error)throw error;
+  if(!caja.isConnected)return;
+  caja.classList.remove('muted');caja.innerHTML=staDisponibilidadCoroHtml(data||[]);
+}
+function staAbrirDisponibilidadFicha(ficha){
+  const fechas=ficha.fechas_disponibilidad||[];
+  if(!fechas.length)return;
+  const opciones=fechas.map(f=>`<option value="${Number(f.fecha_evento_id)}">${escapeHtml([formatearFechaCorta(f.fecha),staFmtHora(f.hora),f.lugar].filter(Boolean).join(' · '))}</option>`).join('');
+  pushStaSheet('Quién va · '+(ficha.titulo||'Bolo'),`<div class="sta-sheet-intro"><strong>Disponibilidad del coro</strong><p>Respuestas actuales de la encuesta vinculada, agrupadas por cuerda, banda y Dirección.</p></div>${fechas.length>1?`<label class="control-label">Fecha<select id="staDisponibilidadFichaFecha" onchange="staCargarDisponibilidadFichaFecha(this.value)">${opciones}</select></label>`:''}<div id="staDisponibilidadFichaContenido" class="sta-disponibilidad-coro-contenido" role="status"></div>`,'history');
+  void staCargarDisponibilidadFichaFecha(fechas[0].fecha_evento_id);
+}
+async function staCargarDisponibilidadFichaFecha(fechaId){
+  const caja=document.getElementById('staDisponibilidadFichaContenido');if(!caja)return;
+  try{await staConsultarDisponibilidadCoro(fechaId,caja)}catch(error){console.error(error);if(caja.isConnected)caja.innerHTML=`<p role="alert">No se ha podido cargar la disponibilidad.</p><button class="btn-light" type="button" onclick="staCargarDisponibilidadFichaFecha(${Number(fechaId)})">Reintentar</button>`}
+}
 const staRenderSesionesVotacionBase=renderSesionesVotacion;
 renderSesionesVotacion=function(){
   staRenderSesionesVotacionBase();
@@ -4734,20 +4774,12 @@ renderSesionesVotacion=function(){
 async function staCargarDisponibilidadCoro(fechaId,detalle){
   if(!detalle?.open||detalle.dataset.cargando==='1'||detalle.dataset.cargado==='1')return;
   const caja=detalle.querySelector('.sta-disponibilidad-coro-contenido');
-  detalle.dataset.cargando='1';caja.textContent='Consultando disponibilidad…';
+  detalle.dataset.cargando='1';
   try{
-    const {data,error}=await supabaseClient.rpc('sta_disponibilidad_coro',{p_fecha_evento_id:Number(fechaId)});
-    if(error)throw error;
-    const personas=data||[],estados=[['si','Sí pueden'],['no','No pueden'],['pendiente','Sin responder']];
-    const estado=p=>p.respuesta==='si'||p.respuesta==='no'?p.respuesta:'pendiente';
-    const resumen=estados.map(([id,label])=>`<span class="sta-disponibilidad-total sta-resultado-${id}"><strong>${personas.filter(p=>estado(p)===id).length}</strong> ${label}</span>`).join('');
-    const grupos=CUERDAS.map(c=>({nombre:c.nombre,personas:personas.filter(p=>Number(p.cuerda_id)===Number(c.id))}));
-    const sin={nombre:'Sin cuerda asignada',personas:personas.filter(p=>!CUERDAS.some(c=>Number(c.id)===Number(p.cuerda_id)))};
-    const listas=[...grupos,sin].filter(g=>g.personas.length).map(g=>`<section class="sta-resultados-grupo"><h5>${escapeHtml(g.nombre)}</h5><ul>${g.personas.sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es')).map(p=>`<li><div><strong>${escapeHtml(p.nombre||'Sin nombre')}</strong></div><span class="sta-resultados-respuesta sta-resultado-${estado(p)}">${estado(p)==='si'?'Sí puede':estado(p)==='no'?'No puede':'Sin responder'}</span></li>`).join('')}</ul></section>`).join('');
-    caja.classList.remove('muted');caja.innerHTML=`<div class="sta-disponibilidad-resumen">${resumen}</div>${listas}`;
+    await staConsultarDisponibilidadCoro(fechaId,caja);
     detalle.dataset.cargado='1';
   }catch(error){
-    console.error(error);caja.textContent=error?.code==='42501'?'Responde primero para ver la disponibilidad del coro.':'No se ha podido consultar la disponibilidad.';
+    console.error(error);caja.innerHTML=error?.code==='42501'?'<p>Responde primero para ver la disponibilidad del coro.</p>':`<p role="alert">No se ha podido consultar la disponibilidad.</p><button class="btn-light" type="button" onclick="delete this.closest('details').dataset.cargado;staCargarDisponibilidadCoro(${Number(fechaId)},this.closest('details'))">Reintentar</button>`;
   }finally{detalle.dataset.cargando='0'}
 }
 
@@ -4762,11 +4794,11 @@ async function staAbrirDiagnosticoTecnico(){
   if(!staTienePermiso('diagnostico'))return;
   let sw='No disponible';
   try{const reg=await navigator.serviceWorker?.getRegistration();sw=reg?.waiting?'Actualización pendiente':reg?.active?'Activo':'Sin registrar'}catch(_){}
-  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-NAVEGACION-66';
+  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-DISPONIBILIDAD-67';
   const errores=staDiagnosticoErrores.length?staDiagnosticoErrores.map(e=>`<li><strong>${escapeHtml(e.tipo)}</strong><small>${escapeHtml(new Date(e.fecha).toLocaleString('es-ES'))}</small><span>${escapeHtml(e.detalle)}</span></li>`).join(''):'<li><span>No se han detectado errores en esta sesión.</span></li>';
   abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
 }
 async function staCopiarDiagnosticoTecnico(boton){
-  const informe=[`Spirit to All · 2026-11-30-STA-NAVEGACION-66`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
+  const informe=[`Spirit to All · 2026-11-30-STA-DISPONIBILIDAD-67`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
   try{await navigator.clipboard.writeText(informe);boton.textContent='✓ Informe copiado'}catch(_){boton.textContent='No se pudo copiar'}
 }
