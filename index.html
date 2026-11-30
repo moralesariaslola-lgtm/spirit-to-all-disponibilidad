@@ -678,6 +678,7 @@
 #modalMaterialCoro .material-links{display:grid;gap:10px;margin:16px 0 0}
 #modalMaterialCoro .material-link{display:grid;grid-template-columns:36px minmax(0,1fr) 20px;align-items:center;gap:10px;text-decoration:none;color:#111827;background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:13px 12px;min-height:64px;box-sizing:border-box}
 #modalMaterialCoro .material-link:hover,#modalMaterialCoro .material-link:focus-visible{border-color:#ea580c;outline:2px solid #ea580c;outline-offset:2px}
+#modalMaterialCoro .material-link[aria-disabled=true]{opacity:.65;cursor:default}
 #modalMaterialCoro .material-link-icon{font-size:22px;text-align:center}
 #modalMaterialCoro .material-link strong,#modalMaterialCoro .material-link small{display:block}
 #modalMaterialCoro .material-link small{font-size:12px;color:#475569;margin-top:3px}
@@ -2431,7 +2432,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 <button id="btnGestionEncuestas" class="nav-shortcut hidden" onclick="abrirCrmComercial()" aria-label="Clientes y bolos" title="Clientes y bolos">💼</button>
 <button id="btnPresupuestos" class="nav-shortcut hidden" onclick="abrirPresupuestosDirecto()" aria-label="Presupuestos" title="Presupuestos">€</button>
 <button id="btnCalendario" class="nav-shortcut hidden" onclick="abrirCalendario()" aria-label="Calendario" title="Calendario">📅</button>
-<button id="btnMaterialCoro" class="nav-shortcut hidden" onclick="abrirMaterialCoro()" aria-label="Material del coro" title="Material del coro"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 6.5h6l1.8 2H20.5v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11Z" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 9h17" stroke-width="2" stroke-linecap="round"/></svg></button>
+<button id="btnMaterialCoro" class="nav-shortcut hidden" onclick="abrirMaterialCoro();staCargarEnlaceLetItBe()" aria-label="Material del coro" title="Material del coro"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 6.5h6l1.8 2H20.5v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11Z" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 9h17" stroke-width="2" stroke-linecap="round"/></svg></button>
 <button id="btnWhatsapp" class="nav-shortcut whatsapp-shortcut hidden" onclick="abrirPanelWhatsapp()" aria-label="WhatsApp" title="Preparar WhatsApp">💬</button>
 <button id="btnAdminUsuarios" class="nav-shortcut hidden" onclick="abrirGestionUsuarios()" aria-label="Gestión de usuarios" title="Gestión de usuarios">👥</button>
 <button id="btnInstalarApp" class="nav-shortcut install-shortcut hidden" onclick="abrirInstalacion()" aria-label="Instalar Spirit to All" title="Instalar app"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -3004,13 +3005,27 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <div class="material-links">
       <a class="material-link" href="https://drive.google.com/drive/folders/134aIwZA8aEgI0GPaPp7Jm_n9k33EKt-A" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">📁</span><span><strong>Material general</strong><small>Partituras, audios y recursos</small></span><span aria-hidden="true">↗</span></a>
       <a class="material-link" href="https://drive.google.com/drive/folders/1FymES2lpdug4CaYaiayA90z5RZLDZDvG" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">🎬</span><span><strong>Coreografías</strong><small>Vídeos de referencia y ensayos</small></span><span aria-hidden="true">↗</span></a>
-      <a class="material-link" href="https://drive.google.com/drive/u/0/search?q=Let%20it%20be" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">🎵</span><span><strong>Let It Be</strong><small>Buscar la carpeta compartida en Drive</small></span><span aria-hidden="true">↗</span></a>
+      <a id="staLetItBeLink" class="material-link" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1" onclick="if(!this.hasAttribute('href')){event.preventDefault();return;}cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">🎵</span><span><strong>Let It Be</strong><small id="staLetItBeEstado" aria-live="polite">Cargando acceso…</small></span><span aria-hidden="true">↗</span></a>
     </div>
     <p class="muted" style="font-size:13px;margin:14px 0 0">Utiliza tu cuenta de Google con acceso al material compartido.</p>
   </div>
 </div>
 </div>
 
+<script>
+async function staCargarEnlaceLetItBe(){
+  const link=document.getElementById('staLetItBeLink'), estado=document.getElementById('staLetItBeEstado');
+  if(!link||!estado)return;
+  link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.tabIndex=-1;
+  estado.textContent='Cargando acceso…';
+  try{
+    const {data,error}=await supabaseClient.from('sta_material_coro_enlaces').select('url').eq('clave','let_it_be').maybeSingle();
+    if(error||!data||!/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(data.url))throw new Error('Acceso no disponible');
+    link.href=data.url;link.removeAttribute('aria-disabled');link.tabIndex=0;
+    estado.textContent='Partituras, audios, karaokes y MIDIs';
+  }catch(e){estado.textContent='Acceso no disponible. Cierra y vuelve a abrir el menú.';}
+}
+</script>
 <div id="modalRepertorio" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalRepertorio" onclick="if(event.target===this)cerrarRepertorioEvento()">
   <div class="repertorio-modal-box">
     <div class="repertorio-head">
