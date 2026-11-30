@@ -318,11 +318,13 @@ function staTienePermiso(permiso){
   return Boolean(esAdmin()||previo||staPermisosPropios.includes(permiso));
 }
 const staPermisosMenu={crm:'comercial',comercial:'comercial',gestionEncuestas:'encuestas',
-  viabilidad:'viabilidad',dinero:'contabilidad',contabilidad:'contabilidad',informes:'informes',usuarios:'usuarios'};
+  viabilidad:'viabilidad',contabilidad:'contabilidad',informes:'informes',diagnostico:'diagnostico',usuarios:'usuarios'};
+function staPuedeGestionarComercialFinanzas(){return staTienePermiso('comercial')||staTienePermiso('contabilidad')}
 function staActualizarMenuPermisos(){
   document.querySelectorAll('#homeGestion [onclick^="staInicioAbrir"]').forEach(b=>{
-    const permiso=staPermisosMenu[b.getAttribute('onclick').split("'")[1]];
-    if(permiso)b.classList.toggle('hidden',!staTienePermiso(permiso));
+    const tipo=b.getAttribute('onclick').split("'")[1],permiso=staPermisosMenu[tipo];
+    if(tipo==='dinero')b.classList.toggle('hidden',!staPuedeGestionarComercialFinanzas());
+    else if(permiso)b.classList.toggle('hidden',!staTienePermiso(permiso));
   });
 }
 function staGestionaArea(area){

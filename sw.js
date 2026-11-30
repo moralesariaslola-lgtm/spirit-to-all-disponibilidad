@@ -1,14 +1,14 @@
-const CACHE_NAME = 'spirit-to-all-v64';
+const CACHE_NAME = 'spirit-to-all-v65';
 
 const APP_SHELL = [
   './',
   './index.html',
-  './app-core.js?v=64',
-  './app-ios.js?v=61',
-  './app-security-accounting.js?v=64',
-  './app-accounting-docs.js?v=64',
+  './app-core.js?v=65',
+  './app-ios.js?v=65',
+  './app-security-accounting.js?v=65',
+  './app-accounting-docs.js?v=65',
   './app-crm.js?v=61',
-  './app-collaboration.js?v=61',
+  './app-collaboration.js?v=65',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

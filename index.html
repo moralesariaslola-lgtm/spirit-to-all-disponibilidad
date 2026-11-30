@@ -2562,6 +2562,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
         <button class="sta-home-action" type="button" onclick="staInicioAbrir('whatsapp',this)"><span class="sta-home-icon">💬</span><span class="sta-home-label">WhatsApp</span><span class="sta-home-sub">Mensajes preparados</span></button>
         <button class="sta-home-action" type="button" onclick="staInicioAbrir('comercial',this)"><span class="sta-home-icon">✉️</span><span class="sta-home-label">Contacto comercial</span><span class="sta-home-sub">Captación y presentación</span></button>
         <button class="sta-home-action" type="button" onclick="staInicioAbrir('informes',this)"><span class="sta-home-icon">📊</span><span class="sta-home-label">Informes</span><span class="sta-home-sub">Asistencia y Excel</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('diagnostico',this)"><span class="sta-home-icon">🛠️</span><span class="sta-home-label">Diagnóstico técnico</span><span class="sta-home-sub">Versión, conexión y errores</span></button>
         <button id="homeUsuarios" class="sta-home-action hidden" type="button" onclick="staInicioAbrir('usuarios',this)"><span class="sta-home-icon">👥</span><span class="sta-home-label">Usuarios</span><span class="sta-home-sub">Accesos y permisos</span></button>
         <button id="homePublicarAviso" class="sta-home-action hidden" type="button" onclick="staAbrirRedactarAviso()"><span class="sta-home-icon">📣</span><span class="sta-home-label">Enviar mensaje</span><span class="sta-home-sub">Publicar · push opcional</span></button>
       </div>
@@ -2974,7 +2975,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=64"></script>
+<script src="./app-core.js?v=65"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
@@ -3043,7 +3044,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <div class="update-icon">↻</div>
     <div class="update-copy">
       <strong>Mejoras en Contabilidad</strong>
-      <p>Ahora aparecen todos los eventos confirmados, tengan o no encuesta. También se ha revisado la gestión de documentos.</p>
+      <p>Nuevo permiso Comercial para clientes, bolos, presupuestos, facturas y WhatsApp. También puedes consultar quién puede asistir después de responder.</p>
     </div>
   </div>
   <div class="update-actions">
@@ -3053,7 +3054,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 </div>
 
 
-<script id="sta-ios-management-v2-js" src="./app-ios.js?v=61"></script>
+<script id="sta-ios-management-v2-js" src="./app-ios.js?v=65"></script>
 
 <div id="staSheetBackdrop" class="hidden" role="presentation" onclick="if(event.target===this)cerrarStaSheet()">
   <section id="staSheet" role="dialog" aria-modal="true" aria-labelledby="staSheetTitle">
@@ -3066,9 +3067,9 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <div id="staSheetBody" class="sta-sheet-body"></div>
   </section>
 </div>
-<script id="sta-security-accounting-js" src="./app-security-accounting.js?v=64"></script>
+<script id="sta-security-accounting-js" src="./app-security-accounting.js?v=65"></script>
 
-<script id="sta-accounting-docs-v3-js" src="./app-accounting-docs.js?v=64"></script>
+<script id="sta-accounting-docs-v3-js" src="./app-accounting-docs.js?v=65"></script>
 <style id="sta-crm-opportunities-css">
 #infoAlojamientoEvento{margin:0!important;padding:0!important;border:0!important;background:transparent!important;display:block}
 #infoAlojamientoEvento.hidden{display:none!important}
@@ -3099,6 +3100,16 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 #staPermisosPersona .sta-permission-copy,#staActivarAccesosPersonaLabel .sta-permission-copy{display:block;min-width:0;flex:1}
 #staPermisosPersona .sta-permission-copy strong,#staPermisosPersona .sta-permission-copy small,#staActivarAccesosPersonaLabel .sta-permission-copy strong{display:block}
 #staPermisosPersona .sta-permission-copy small{font-size:12px;font-weight:400;color:#57534e;margin-top:3px}
+.sta-disponibilidad-coro{margin-top:14px;border-top:1px solid #e5e7eb;padding-top:12px}
+.sta-disponibilidad-coro>summary{cursor:pointer;font-weight:800;color:#7c2d12;min-height:44px;display:flex;align-items:center}
+.sta-disponibilidad-coro-contenido{padding-top:10px}
+.sta-disponibilidad-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.sta-disponibilidad-total{border-radius:10px;padding:9px 6px;text-align:center;font-size:12px;line-height:1.25}
+.sta-disponibilidad-total strong{display:block;font-size:19px}
+.sta-diagnostic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.sta-diagnostic-grid>div{border:1px solid #e8e3dc;border-radius:12px;padding:11px;min-width:0}
+.sta-diagnostic-grid small,.sta-diagnostic-grid strong{display:block;overflow-wrap:anywhere}.sta-diagnostic-grid strong{margin-top:4px}
+.sta-diagnostic-errors{list-style:none;padding:0;margin:8px 0 14px}.sta-diagnostic-errors li{display:grid;gap:3px;border-top:1px solid #eee7df;padding:10px 0}.sta-diagnostic-errors small{color:#6b7280}.sta-diagnostic-errors span{overflow-wrap:anywhere}
 .sta-sheet-body{padding:12px 14px 26px}
 .sta-crm-card,.sta-control-row,.sta-crm-contact{border-color:#ece7e0!important;border-radius:13px!important;box-shadow:0 1px 4px rgba(34,29,22,.035)!important;min-height:58px}
 .sta-crm-list{gap:8px!important}.sta-crm-card{padding:13px!important;align-items:center!important}
@@ -3216,7 +3227,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-quick-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:380px){.sta-quick-footer{grid-template-columns:1fr}}
 </style>
-<script id="sta-ux-colab-20261026" src="./app-collaboration.js?v=61"></script>
+<script id="sta-ux-colab-20261026" src="./app-collaboration.js?v=65"></script>
 <style id="sta-production-navigation-grid">
 @media(max-width:700px){
   .sta-prod-area-nav,.sta-prodopp-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;scroll-snap-type:none!important;scrollbar-width:auto!important;padding:0!important;margin:12px 0 16px!important}

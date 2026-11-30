@@ -51,6 +51,7 @@ async function cargarDatosEmisorForm(){
   if(document.getElementById('facturaEmisorDireccion'))document.getElementById('facturaEmisorDireccion').value=d.direccion||'';
 }
 async function guardarDatosEmisorDesdeForm(){
+  if(!staTienePermiso('contabilidad'))return;
   const m=document.getElementById('facturaMensaje');if(m)m.textContent='Guardando de forma segura…';
   const ok=await guardarDatosEmisor(datosEmisorForm());
   if(m)m.textContent=ok?'✅ Datos de la asociación guardados cifrados en Supabase.':'❌ No se han podido guardar los datos fiscales.';

@@ -585,8 +585,8 @@ async function comprobarUsuario(){
   await staCargarPermisosPropios();
   if(esGestor()){
     document.getElementById('btnGestionEncuestas').classList.toggle('hidden',!staTienePermiso('encuestas'));
-    document.getElementById('btnPresupuestos').classList.toggle('hidden',!staTienePermiso('contabilidad'));
-    document.getElementById('btnWhatsapp').classList.remove('hidden');
+    document.getElementById('btnPresupuestos').classList.toggle('hidden',!staPuedeGestionarComercialFinanzas());
+    document.getElementById('btnWhatsapp').classList.toggle('hidden',!staTienePermiso('comercial'));
     staActualizarMenuPermisos();
     document.getElementById('homeTabGestion')?.classList.remove('hidden');
   }
@@ -671,7 +671,7 @@ function configurarPantallaGestion(modo='gestion'){
 }
 function abrirGestionEncuestas(){if(!staTienePermiso('encuestas'))return;cerrarPantallasHerramientas('panelGestor');configurarPantallaGestion('gestion');document.getElementById('panelGestor').classList.remove('hidden');document.body.style.overflow='hidden';cambiarGestionPrincipal('crear');if(!document.querySelector('#fechasCreacion .fecha-creacion'))anadirFechaCreacion()}
 function cerrarGestionEncuestas(){document.getElementById('panelGestor').classList.add('hidden');configurarPantallaGestion('gestion');marcarNavActivo();document.body.style.overflow=''}
-function abrirPresupuestosDirecto(){if(!staTienePermiso('contabilidad'))return;staFacturaContextoBolo=null;cerrarPantallasHerramientas('panelGestor');document.getElementById('panelGestor').classList.remove('hidden');document.body.style.overflow='hidden';configurarPantallaGestion('dinero');cambiarDineroVista('presupuestos');cargarSelectorPresupuestos();document.getElementById('btnGestionEncuestas')?.classList.remove('nav-active');document.getElementById('btnPresupuestos')?.classList.add('nav-active');staActualizarHeroGestion();staPushEstadoPwa('dinero');}
+function abrirPresupuestosDirecto(){if(!staPuedeGestionarComercialFinanzas())return;staFacturaContextoBolo=null;cerrarPantallasHerramientas('panelGestor');document.getElementById('panelGestor').classList.remove('hidden');document.body.style.overflow='hidden';configurarPantallaGestion('dinero');cambiarDineroVista('presupuestos');cargarSelectorPresupuestos();document.getElementById('btnGestionEncuestas')?.classList.remove('nav-active');document.getElementById('btnPresupuestos')?.classList.add('nav-active');staActualizarHeroGestion();staPushEstadoPwa('dinero');}
 const MATERIAL_CORO_URL='https://drive.google.com/drive/folders/134aIwZA8aEgI0GPaPp7Jm_n9k33EKt-A';
 function abrirMaterialCoro(){
   const modal=document.getElementById('modalMaterialCoro');
@@ -689,7 +689,7 @@ function continuarMaterialCoro(){
 }
 function abrirCalendario(){cerrarPantallasHerramientas('panelCalendario');document.getElementById('panelCalendario').classList.remove('hidden');document.body.style.overflow='hidden';document.getElementById('staBarraEnsayosGestion')?.classList.toggle('hidden',!esGestor());document.getElementById('staEditorEnsayo')?.classList.add('hidden');void staCargarBolosCalendario()}
 function cerrarCalendario(){document.getElementById('panelCalendario').classList.add('hidden');marcarNavActivo();document.body.style.overflow=''}
-function abrirPanelWhatsapp(){if(!esGestor())return;cerrarPantallasHerramientas('panelWhatsapp');document.getElementById('panelWhatsapp').classList.remove('hidden');document.body.style.overflow='hidden';void cargarSelectorWhatsapp()}
+function abrirPanelWhatsapp(){if(!esGestor()||!staTienePermiso('comercial'))return;cerrarPantallasHerramientas('panelWhatsapp');document.getElementById('panelWhatsapp').classList.remove('hidden');document.body.style.overflow='hidden';void cargarSelectorWhatsapp()}
 function cerrarPanelWhatsapp(){document.getElementById('panelWhatsapp').classList.add('hidden');marcarNavActivo();document.body.style.overflow=''}
 function abrirGestionUsuarios(){if(!esAdmin())return;cerrarPantallasHerramientas('panelUsuarios');document.getElementById('panelUsuarios')?.classList.remove('hidden');document.body.style.overflow='hidden';cargarGestionUsuarios()}
 function cerrarGestionUsuarios(){document.getElementById('panelUsuarios')?.classList.add('hidden');marcarNavActivo();document.body.style.overflow='';if(location.search.includes('admin=')){history.replaceState({},'',location.pathname)}}
@@ -1498,6 +1498,7 @@ function staInicioAbrir(tipo,btn){
   if(tipo==='whatsapp'){abrirPanelWhatsapp();return}
   if(tipo==='comercial'){abrirContactoComercial();return}
   if(tipo==='informes'){abrirCentroInformes();return}
+  if(tipo==='diagnostico'){staAbrirDiagnosticoTecnico();return}
   if(tipo==='usuarios'){abrirGestionUsuarios();return}
 }
 
@@ -1830,7 +1831,8 @@ function renderSesionesVotacion(){
 
 async function responderFecha(fechaId,respuesta){
   if(!usuarioActual||!eventoActual||!['abierto','confirmado'].includes(eventoActual.estado))return;
-  if(respuestasFechasUsuario.get(Number(fechaId))===respuesta)return;
+  const anterior=respuestasFechasUsuario.get(Number(fechaId));
+  if(anterior===respuesta)return;
   const botones=[...document.querySelectorAll('.sesion-votacion button')];
   botones.forEach(b=>b.disabled=true);
   try{
@@ -1839,6 +1841,11 @@ async function responderFecha(fechaId,respuesta){
     respuestasFechasUsuario.set(Number(fechaId),respuesta);
     renderSesionesVotacion();
     await actualizarContadorPendientes();
+    if(eventoActual.estado==='confirmado'&&anterior&&anterior!==respuesta){
+      void supabaseClient.functions.invoke('enviar-notificaciones',{body:{tipo:'cambio_disponibilidad',fecha_evento_id:Number(fechaId),respuesta}})
+        .then(({data,error})=>{if(error||!data?.ok)console.warn('Respuesta guardada; no se confirmó el aviso de cambio.',error||data?.error)})
+        .catch(error=>console.warn('Respuesta guardada; no se confirmó el aviso de cambio.',error));
+    }
     if(esGestor())void cargarResumenFechasGestor().catch(error=>console.warn('Respuesta guardada. Error al actualizar el resumen:',error));
   }catch(err){
     console.error('Error guardando respuesta:',err);
@@ -4691,4 +4698,56 @@ async function guardarRepertorioEvento(){
 
   mensaje.textContent='✅ Repertorio guardado.';
   pintarRepertorioEvento();
+}
+
+// Disponibilidad visible para el coro: se consulta solo al desplegarla y nunca muestra datos de contacto.
+const staRenderSesionesVotacionBase=renderSesionesVotacion;
+renderSesionesVotacion=function(){
+  staRenderSesionesVotacionBase();
+  const tarjetas=[...document.querySelectorAll('#sesionesVotacion .sesion-voto')];
+  fechasEventoActual.forEach((fecha,i)=>{
+    const respondio=respuestasFechasUsuario.has(Number(fecha.id));
+    if(!respondio&&!esGestor())return;
+    const tarjeta=tarjetas[i];if(!tarjeta)return;
+    tarjeta.insertAdjacentHTML('beforeend',`<details class="sta-disponibilidad-coro" ontoggle="if(this.open)staCargarDisponibilidadCoro(${Number(fecha.id)},this)"><summary>👥 Ver disponibilidad del coro</summary><div class="sta-disponibilidad-coro-contenido muted" role="status">Pulsa para consultar las respuestas actuales.</div></details>`);
+  });
+};
+async function staCargarDisponibilidadCoro(fechaId,detalle){
+  if(!detalle?.open||detalle.dataset.cargando==='1'||detalle.dataset.cargado==='1')return;
+  const caja=detalle.querySelector('.sta-disponibilidad-coro-contenido');
+  detalle.dataset.cargando='1';caja.textContent='Consultando disponibilidad…';
+  try{
+    const {data,error}=await supabaseClient.rpc('sta_disponibilidad_coro',{p_fecha_evento_id:Number(fechaId)});
+    if(error)throw error;
+    const personas=data||[],estados=[['si','Sí pueden'],['no','No pueden'],['pendiente','Sin responder']];
+    const estado=p=>p.respuesta==='si'||p.respuesta==='no'?p.respuesta:'pendiente';
+    const resumen=estados.map(([id,label])=>`<span class="sta-disponibilidad-total sta-resultado-${id}"><strong>${personas.filter(p=>estado(p)===id).length}</strong> ${label}</span>`).join('');
+    const grupos=CUERDAS.map(c=>({nombre:c.nombre,personas:personas.filter(p=>Number(p.cuerda_id)===Number(c.id))}));
+    const sin={nombre:'Sin cuerda asignada',personas:personas.filter(p=>!CUERDAS.some(c=>Number(c.id)===Number(p.cuerda_id)))};
+    const listas=[...grupos,sin].filter(g=>g.personas.length).map(g=>`<section class="sta-resultados-grupo"><h5>${escapeHtml(g.nombre)}</h5><ul>${g.personas.sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es')).map(p=>`<li><div><strong>${escapeHtml(p.nombre||'Sin nombre')}</strong></div><span class="sta-resultados-respuesta sta-resultado-${estado(p)}">${estado(p)==='si'?'Sí puede':estado(p)==='no'?'No puede':'Sin responder'}</span></li>`).join('')}</ul></section>`).join('');
+    caja.classList.remove('muted');caja.innerHTML=`<div class="sta-disponibilidad-resumen">${resumen}</div>${listas}`;
+    detalle.dataset.cargado='1';
+  }catch(error){
+    console.error(error);caja.textContent=error?.code==='42501'?'Responde primero para ver la disponibilidad del coro.':'No se ha podido consultar la disponibilidad.';
+  }finally{detalle.dataset.cargando='0'}
+}
+
+const staDiagnosticoErrores=[];
+function staRegistrarErrorTecnico(tipo,detalle){
+  staDiagnosticoErrores.unshift({fecha:new Date().toISOString(),tipo,detalle:String(detalle||'Error sin detalle').slice(0,500)});
+  if(staDiagnosticoErrores.length>15)staDiagnosticoErrores.length=15;
+}
+window.addEventListener('error',e=>staRegistrarErrorTecnico('JavaScript',e.message));
+window.addEventListener('unhandledrejection',e=>staRegistrarErrorTecnico('Promesa',e.reason?.message||e.reason));
+async function staAbrirDiagnosticoTecnico(){
+  if(!staTienePermiso('diagnostico'))return;
+  let sw='No disponible';
+  try{const reg=await navigator.serviceWorker?.getRegistration();sw=reg?.waiting?'Actualización pendiente':reg?.active?'Activo':'Sin registrar'}catch(_){}
+  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-PERMISOS-COMERCIAL-65';
+  const errores=staDiagnosticoErrores.length?staDiagnosticoErrores.map(e=>`<li><strong>${escapeHtml(e.tipo)}</strong><small>${escapeHtml(new Date(e.fecha).toLocaleString('es-ES'))}</small><span>${escapeHtml(e.detalle)}</span></li>`).join(''):'<li><span>No se han detectado errores en esta sesión.</span></li>';
+  abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
+}
+async function staCopiarDiagnosticoTecnico(boton){
+  const informe=[`Spirit to All · 2026-11-30-STA-PERMISOS-COMERCIAL-65`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
+  try{await navigator.clipboard.writeText(informe);boton.textContent='✓ Informe copiado'}catch(_){boton.textContent='No se pudo copiar'}
 }

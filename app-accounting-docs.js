@@ -40,8 +40,14 @@ cambiarDineroVista=function(vista){
   document.getElementById('moneyFacturas')?.classList.toggle('hidden',!facturas);
   document.getElementById('moneyTabPresupuestos')?.classList.toggle('active',presupuestos);
   document.getElementById('moneyTabFacturas')?.classList.toggle('active',facturas);
-  if(facturas){cargarDatosEmisorSeguro();cargarFacturas()}else cargarSelectorPresupuestos();
+  if(facturas){cargarDatosEmisorSeguro().then(staAplicarDatosFiscalesSoloLectura);cargarFacturas()}else cargarSelectorPresupuestos();
 };
+function staAplicarDatosFiscalesSoloLectura(){
+  const puedeEditar=staTienePermiso('contabilidad');
+  ['facturaEmisorNombre','facturaEmisorCif','facturaEmisorDireccion'].forEach(id=>{const el=document.getElementById(id);if(el)el.readOnly=!puedeEditar});
+  const boton=document.querySelector('#facturaForm button[onclick="guardarDatosEmisorDesdeForm()"]');
+  if(boton){boton.classList.toggle('hidden',!puedeEditar);boton.disabled=!puedeEditar}
+}
 
 function cambiarVistaContabilidad(vista){
   staContaVistaActual=['movimientos','documentos','expedientes'].includes(vista)?vista:'movimientos';
