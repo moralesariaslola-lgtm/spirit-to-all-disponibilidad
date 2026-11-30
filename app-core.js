@@ -2166,28 +2166,7 @@ async function cargarResumenCuerdasFecha(fechaId){
 
 function staMostrarDisponibilidad(personas){
   const caja=document.getElementById('viabilidadEvento');
-  const orden=[...personas].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es',{sensitivity:'base'}));
-  const estados=[['si','Pueden'],['no','No pueden'],['pendiente','Sin responder']];
-  const estado=p=>p.respuesta==='si'||p.respuesta==='no'?p.respuesta:'pendiente';
-  const totales=estados.map(([id,titulo])=>{
-    const cantidad=orden.filter(p=>estado(p)===id).length;
-    return `<div class="sta-resultado-${id}"><dt>${titulo}</dt><dd>${cantidad}</dd></div>`;
-  }).join('');
-  const porCuerda=new Map(CUERDAS.map(c=>[c.id,{nombre:c.nombre,integrantes:[]}]));
-  const sinCuerda={nombre:'Sin cuerda asignada',integrantes:[]};
-  for(const persona of orden){
-    (porCuerda.get(Number(persona.cuerda_id))||sinCuerda).integrantes.push(persona);
-  }
-  const nombre=p=>{
-    const id=estado(p);
-    const respuesta=estados.find(([clave])=>clave===id)[1];
-    const roles=[p.puede_dirigir?'Dirección':'',Number(p.cuerda_id)===7?etiquetaInstrumento(p.instrumento):'',p.es_solista?'Solista':''].filter(Boolean).join(' · ');
-    return `<li><div><strong>${escapeHtml(p.nombre||'Sin nombre')}</strong>${roles?`<small>${escapeHtml(roles)}</small>`:''}</div><span class="sta-resultados-respuesta sta-resultado-${id}">${respuesta}</span></li>`;
-  };
-  const detalle=[...porCuerda.values(),sinCuerda].filter(c=>c.integrantes.length).map(c=>
-    `<section class="sta-resultados-grupo"><h5>${escapeHtml(c.nombre)}</h5><ul>${c.integrantes.map(nombre).join('')}</ul></section>`
-  ).join('');
-  caja.innerHTML=`<h4 class="sta-resultados-titulo">Resumen de respuestas</h4><dl class="sta-resultados-totales" aria-label="Resumen de respuestas">${totales}</dl>${detalle?`<details class="sta-resultados-detalle"><summary>Ver nombres</summary>${detalle}</details>`:''}<div class="sta-viabilidad-export"><button type="button" class="btn-light" onclick="staExportarViabilidadExcel(this)">⬇️ Exportar a Excel</button><small>Incluye todas las fechas del evento y las respuestas actuales. Genera otra copia para ver cambios posteriores.</small></div>`;
+  caja.innerHTML=`<h4 class="sta-resultados-titulo">Disponibilidad del coro</h4><div class="sta-disponibilidad-coro-contenido">${staDisponibilidadCoroHtml(personas)}</div><div class="sta-viabilidad-export"><button type="button" class="btn-light" onclick="staExportarViabilidadExcel(this)">⬇️ Exportar a Excel</button><small>Incluye todas las fechas del evento y las respuestas actuales. Genera otra copia para ver cambios posteriores.</small></div>`;
 }
 
 async function staExportarViabilidadExcel(boton){
@@ -2859,14 +2838,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Navegación revisada: el botón Atrás funciona de forma coherente y las cargas muestran una salida si la conexión no responde.';
+    if(texto)texto.textContent='Viabilidad organizada por cuerdas y Dirección. Hoy separa las prioridades inmediatas de las tareas próximas y sin asignar.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
-    if(titulo)titulo.textContent='Navegación y cargas mejoradas';
-    if(texto)texto.textContent='Se han corregido pantallas que podían quedarse cargando y se ha unificado el botón Atrás. Pulsa «Actualizar ahora» para aplicar los cambios.';
+    if(titulo)titulo.textContent='Viabilidad y Hoy mejorados';
+    if(texto)texto.textContent='Viabilidad muestra las respuestas por cuerdas y Hoy prioriza las tareas urgentes. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
@@ -4794,11 +4773,11 @@ async function staAbrirDiagnosticoTecnico(){
   if(!staTienePermiso('diagnostico'))return;
   let sw='No disponible';
   try{const reg=await navigator.serviceWorker?.getRegistration();sw=reg?.waiting?'Actualización pendiente':reg?.active?'Activo':'Sin registrar'}catch(_){}
-  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-DISPONIBILIDAD-67';
+  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-HOY-VIABILIDAD-68';
   const errores=staDiagnosticoErrores.length?staDiagnosticoErrores.map(e=>`<li><strong>${escapeHtml(e.tipo)}</strong><small>${escapeHtml(new Date(e.fecha).toLocaleString('es-ES'))}</small><span>${escapeHtml(e.detalle)}</span></li>`).join(''):'<li><span>No se han detectado errores en esta sesión.</span></li>';
   abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
 }
 async function staCopiarDiagnosticoTecnico(boton){
-  const informe=[`Spirit to All · 2026-11-30-STA-DISPONIBILIDAD-67`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
+  const informe=[`Spirit to All · 2026-11-30-STA-HOY-VIABILIDAD-68`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
   try{await navigator.clipboard.writeText(informe);boton.textContent='✓ Informe copiado'}catch(_){boton.textContent='No se pudo copiar'}
 }
