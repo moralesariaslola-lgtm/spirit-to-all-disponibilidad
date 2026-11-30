@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-11-30-STA-MATERIAL-CORO-73">
+<meta name="sta-build" content="2026-11-30-STA-MATERIAL-CORO-74">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2563,7 +2563,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
         <button id="homeProximosEventos" class="sta-home-action" type="button" onclick="staAbrirProximosEventos()"><span class="sta-home-icon">🎶</span><span class="sta-home-label">Próximos eventos</span><span class="sta-home-sub">Actuaciones confirmadas</span></button>
         <button id="homeCalendario" class="sta-home-action" type="button" onclick="staInicioAbrir('calendario',this)"><span class="sta-home-icon">📅</span><span class="sta-home-label">Calendario</span><span class="sta-home-sub">Eventos y fechas</span></button>
         <button id="homeAyudaCoro" class="sta-home-action sta-home-action-help" type="button" onclick="staInicioAbrir('ayuda',this)"><span class="sta-home-icon">🤝</span><span class="sta-home-label">Echa una mano <span id="staColabBadge" class="hidden"></span></span><span class="sta-home-sub">Tareas abiertas para todo el coro</span></button>
-         <button id="homeMaterial" class="sta-home-action" type="button" onclick="staInicioAbrir('material',this)"><span class="sta-home-icon">📁</span><span class="sta-home-label">Material</span><span class="sta-home-sub">Carpeta del coro</span></button>
+         <button id="homeMaterial" class="sta-home-action" type="button" onclick="staInicioAbrir('material',this)"><span class="sta-home-icon">📁</span><span class="sta-home-label">Material</span><span class="sta-home-sub">Próximamente</span></button>
         <button id="homeRedes" class="sta-home-action" type="button" onclick="staInicioAbrir('redes',this)"><span class="sta-home-icon">🔗</span><span class="sta-home-label">Redes</span><span class="sta-home-sub">Enlaces oficiales configurables</span></button>
         <button id="btnMisDispositivos" class="sta-home-action" type="button" onclick="staAbrirDispositivos()"><span class="sta-home-icon">🔔</span><span class="sta-home-label">Dispositivos y avisos push</span><span class="sta-home-sub">Activar y comprobar avisos</span></button>
         <button id="btnMisLlaves" class="sta-home-action" type="button" onclick="staAbrirLlaves()"><span class="sta-home-icon"><svg class="sta-biometria-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 0 1 18 0v2.5M7 12a5 5 0 0 1 10 0c0 3.8-.9 6.7-2.6 9M12 12c0 3.6-.7 6.2-2.5 9M3.3 16c.2-1 .7-2.6.7-4M7.1 16c-.3 1.5-.8 2.8-1.6 4M20.7 16a16 16 0 0 1-1.2 4"/></svg></span><span class="sta-home-label">Acceso con biometría</span><span class="sta-home-sub">Huella, rostro o PIN</span></button>
@@ -2995,18 +2995,13 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=73"></script>
+<script src="./app-core.js?v=74"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
     <button type="button" class="material-modal-close" aria-label="Cerrar" onclick="cerrarMaterialCoro()">×</button>
     <h2 id="tituloMaterialCoro" style="margin-top:0">📁 Material del coro</h2>
-    <p>Selecciona el material que quieres consultar en Google Drive.</p>
-    <div class="material-links">
-      <a class="material-link" href="https://drive.google.com/drive/folders/134aIwZA8aEgI0GPaPp7Jm_n9k33EKt-A" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">📁</span><span><strong>Material general</strong><small>Partituras, audios y recursos</small></span><span aria-hidden="true">↗</span></a>
-      <a class="material-link" href="https://drive.google.com/drive/folders/1FymES2lpdug4CaYaiayA90z5RZLDZDvG" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">🎬</span><span><strong>Coreografías</strong><small>Vídeos de referencia y ensayos</small></span><span aria-hidden="true">↗</span></a>
-    </div>
-    <p class="muted" style="font-size:13px;margin:14px 0 0">Utiliza tu cuenta de Google con acceso al material compartido.</p>
+    <div role="status" style="text-align:center;padding:24px 12px 20px;border-radius:14px;background:#fff7ed;border:1px solid #f1d9bf;margin:14px 0;color:#33251c"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#a64b13" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong style="display:block;font-size:21px;margin:10px 0 6px">Próximamente</strong><p style="font-size:14px;line-height:1.5;margin:0">El material del coro estará disponible cuando las personas responsables incorporen los recursos.</p></div><button type="button" class="btn-light btn-full" onclick="cerrarMaterialCoro()">Cerrar</button>
   </div>
 </div>
 </div>

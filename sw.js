@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spirit-to-all-v73';
+const CACHE_NAME = 'spirit-to-all-v74';
 
 const APP_SHELL = [
   './',

@@ -677,7 +677,6 @@ function configurarPantallaGestion(modo='gestion'){
 function abrirGestionEncuestas(){if(!staTienePermiso('encuestas'))return;cerrarPantallasHerramientas('panelGestor');configurarPantallaGestion('gestion');document.getElementById('panelGestor').classList.remove('hidden');document.body.style.overflow='hidden';cambiarGestionPrincipal('crear');if(!document.querySelector('#fechasCreacion .fecha-creacion'))anadirFechaCreacion()}
 function cerrarGestionEncuestas(){document.getElementById('panelGestor').classList.add('hidden');configurarPantallaGestion('gestion');marcarNavActivo();document.body.style.overflow=''}
 function abrirPresupuestosDirecto(){if(!staPuedeGestionarComercialFinanzas())return;staFacturaContextoBolo=null;cerrarPantallasHerramientas('panelGestor');document.getElementById('panelGestor').classList.remove('hidden');document.body.style.overflow='hidden';configurarPantallaGestion('dinero');cambiarDineroVista('presupuestos');cargarSelectorPresupuestos();document.getElementById('btnGestionEncuestas')?.classList.remove('nav-active');document.getElementById('btnPresupuestos')?.classList.add('nav-active');staActualizarHeroGestion();staPushEstadoPwa('dinero');}
-const MATERIAL_CORO_URL='https://drive.google.com/drive/folders/134aIwZA8aEgI0GPaPp7Jm_n9k33EKt-A';
 function abrirMaterialCoro(){
   const modal=document.getElementById('modalMaterialCoro');
   if(!modal)return;
@@ -688,10 +687,7 @@ function cerrarMaterialCoro(){
   document.getElementById('modalMaterialCoro')?.classList.add('hidden');
   document.body.style.overflow='';
 }
-function continuarMaterialCoro(){
-  window.open('https://drive.google.com/drive/folders/134aIwZA8aEgI0GPaPp7Jm_n9k33EKt-A','_blank','noopener,noreferrer');
-  cerrarMaterialCoro();
-}
+function continuarMaterialCoro(){cerrarMaterialCoro();}
 function abrirCalendario(){cerrarPantallasHerramientas('panelCalendario');document.getElementById('panelCalendario').classList.remove('hidden');document.body.style.overflow='hidden';document.getElementById('staBarraEnsayosGestion')?.classList.toggle('hidden',!esGestor());document.getElementById('staEditorEnsayo')?.classList.add('hidden');void staCargarBolosCalendario()}
 function cerrarCalendario(){document.getElementById('panelCalendario').classList.add('hidden');marcarNavActivo();document.body.style.overflow=''}
 function abrirPanelWhatsapp(){if(!esGestor())return;cerrarPantallasHerramientas('panelWhatsapp');document.getElementById('panelWhatsapp').classList.remove('hidden');document.body.style.overflow='hidden';void cargarSelectorWhatsapp()}
@@ -2839,14 +2835,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Se han actualizado los accesos de Material del coro.';
+    if(texto)texto.textContent='Material del coro estará disponible próximamente.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
     if(titulo)titulo.textContent='Material del coro actualizado';
-    if(texto)texto.textContent='Se han actualizado los accesos de Material del coro. Pulsa «Actualizar ahora».';
+    if(texto)texto.textContent='Material del coro estará disponible próximamente. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
