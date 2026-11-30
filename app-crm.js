@@ -98,16 +98,16 @@ function staCrmActualizarModalidad(){const m=document.getElementById('crmOppModa
 function staCrmCliente(id){return staCrmClientes.find(x=>Number(x.id)===Number(id))}
 function staCrmOportunidad(id){return staCrmOportunidades.find(x=>Number(x.id)===Number(id))}
 async function staCrmCargar(){
-  await staCargarUsuariosParaTareas();
-  await staEquipoCargar();
+  await staConLimite(staCargarUsuariosParaTareas(),12000,'No se pudo cargar la lista de responsables a tiempo.');
+  await staConLimite(staEquipoCargar(),12000,'No se pudo cargar el equipo a tiempo.');
   if(!staTienePermiso('comercial')){
-    const {data,error}=await supabaseClient.rpc('sta_bolos_produccion');
+    const {data,error}=await staConLimite(supabaseClient.rpc('sta_bolos_produccion'),12000,'No se pudieron cargar los bolos a tiempo.');
     if(error)throw error;
     staCrmClientes=[];staCrmOportunidades=data||[];
     await staOrdenCargar();
     return;
   }
-  const [c,o]=await Promise.all([supabaseClient.rpc('crm_listar_clientes',{p_busqueda:null,p_incluir_archivados:true}),supabaseClient.rpc('crm_listar_bolos_con_coste',{p_cliente_id:null,p_estado:null})]);
+  const [c,o]=await staConLimite(Promise.all([supabaseClient.rpc('crm_listar_clientes',{p_busqueda:null,p_incluir_archivados:true}),supabaseClient.rpc('crm_listar_bolos_con_coste',{p_cliente_id:null,p_estado:null})]),12000,'Clientes y bolos están tardando demasiado en responder.');
   if(c.error)throw c.error;if(o.error)throw o.error;staCrmClientes=c.data||[];staCrmOportunidades=o.data||[];await staOrdenCargar();
 }
 const STA_CRM_ESTADOS_ARCHIVADOS=['finalizado','facturado','cobrado','cerrado'];
@@ -208,7 +208,7 @@ function staCrmHubHtml(){
  <div class="sta-sort-toolbar"><span class="sta-sort-help">${staOrdenModo[staCrmVista==='oportunidades'?'bolos':'clientes']?'Toca una ficha y después su destino, o arrastra el símbolo ⠿. Se guarda automáticamente.':''}</span><div class="sta-sort-actions"><button class="sta-sort-btn" type="button" aria-pressed="${Boolean(staOrdenModo[staCrmVista==='oportunidades'?'bolos':'clientes'])}" onclick="staOrdenAlternar('${staCrmVista==='oportunidades'?'bolos':'clientes'}')">${staOrdenModo[staCrmVista==='oportunidades'?'bolos':'clientes']?'✓ Listo':'⠿ Editar orden manual'}</button></div></div>
  <div id="staCrmTarjetas" class="sta-crm-fichas">${staCrmVista==='oportunidades'?listaOpp:listaCli}</div><p id="staCrmSinResultados" class="sta-crm-empty" hidden>No hay bolos o clientes que coincidan con los filtros.</p></section>`;
 }
-async function abrirCrmComercial(){if(!staTienePermiso('comercial'))return;abrirStaSheet('Clientes y bolos','<div class="sta-sheet-intro"><strong>Cargando CRM…</strong></div>');const body=document.getElementById('staSheetBody'),carga=body.firstElementChild;try{await staCrmCargar();if(document.getElementById('staSheetBackdrop').classList.contains('hidden')||body.firstElementChild!==carga)return;body.innerHTML=staCrmHubHtml();staOrdenDecorar('crm');staCrmFiltrarLista()}catch(e){console.error(e);if(document.getElementById('staSheetBackdrop').classList.contains('hidden')||body.firstElementChild!==carga)return;body.innerHTML=`<div class="sta-sheet-intro"><strong>❌ No se ha podido cargar.</strong><p>${escapeHtml(e.message||'')}</p></div>`}}
+async function abrirCrmComercial(){if(!staTienePermiso('comercial'))return;abrirStaSheet('Clientes y bolos','<div class="sta-sheet-intro"><strong>Cargando CRM…</strong><p>Consultando clientes y actuaciones.</p></div>');const body=document.getElementById('staSheetBody'),carga=body.firstElementChild;try{await staCrmCargar();if(document.getElementById('staSheetBackdrop').classList.contains('hidden')||body.firstElementChild!==carga)return;body.innerHTML=staCrmHubHtml();staOrdenDecorar('crm');staCrmFiltrarLista()}catch(e){console.error(e);if(document.getElementById('staSheetBackdrop').classList.contains('hidden')||body.firstElementChild!==carga)return;body.innerHTML=`<div class="sta-sheet-intro"><strong>❌ No se ha podido cargar Clientes y bolos.</strong><p>${escapeHtml(e.message||'Comprueba la conexión y vuelve a intentarlo.')}</p></div><button class="btn-primary btn-full" type="button" onclick="abrirCrmComercial()">Reintentar</button>`}}
 function staCrmCambiarVista(v){if(!['oportunidades','clientes'].includes(v))return;staCrmVista=v;staCrmFiltroEstado=v==='oportunidades'?'confirmado':'';staCrmBusqueda='';staOrdenSeleccionado=null;const b=document.getElementById('staSheetBody');if(b){b.innerHTML=staCrmHubHtml();staOrdenDecorar('crm');staCrmFiltrarLista()}}
 function staCrmClienteOptions(id){return staCrmClientes.filter(c=>c.activo||Number(c.id)===Number(id)).map(c=>`<option value="${c.id}" ${Number(c.id)===Number(id)?'selected':''}>${escapeHtml(c.nombre)}</option>`).join('')}
 function staCrmEstadosOptions(v){return Object.entries(STA_CRM_ESTADOS).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${escapeHtml(n)}</option>`).join('')}

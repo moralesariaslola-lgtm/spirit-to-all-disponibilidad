@@ -112,8 +112,10 @@ function cerrarStaSheet(){
 function pushStaSheet(titulo,html,volverAction){
   const title=document.getElementById('staSheetTitle')?.textContent||'';
   const body=document.getElementById('staSheetBody')?.innerHTML||'';
+  const scroll=document.getElementById('staSheetBody')?.scrollTop||0;
+  const action=document.getElementById('staSheetBack')?.dataset.action||'close';
   const restaurar=document.getElementById('staFichaBoloContenido')?.staRestaurar;
-  staSheetHistory.push({title,body,restaurar});
+  staSheetHistory.push({title,body,scroll,action,restaurar});
   abrirStaSheet(titulo,html,volverAction||'history');
 }
 function volverStaSheet(){
@@ -122,8 +124,9 @@ function volverStaSheet(){
     document.getElementById('staSheetTitle').textContent=prev.title;
     document.getElementById('staSheetBody').innerHTML=prev.body;
     if(prev.restaurar)prev.restaurar(document.getElementById('staFichaBoloContenido'));
-    document.getElementById('staSheetBack').classList.remove('hidden');
-    document.getElementById('staSheetBody').scrollTop=0;
+    const atras=document.getElementById('staSheetBack');
+    atras.classList.remove('hidden');atras.dataset.action=prev.action||'close';
+    requestAnimationFrame(()=>{document.getElementById('staSheetBody').scrollTop=prev.scroll||0});
     return;
   }
   cerrarStaSheet();

@@ -8,6 +8,11 @@ let usuariosGestion=[],solicitudesGestion=[],pestanaUsuariosActual='pendientes',
 let direccionGestion=null;
 let fechasEventoActual=[],respuestasFechasUsuario=new Map(),fechaGestorSeleccionada=null,contadorFechaCreacion=0;
 let vapidPublicKeyCache=null;
+function staConLimite(promesa,ms=12000,mensaje='La operación está tardando demasiado.'){
+  let temporizador;
+  const limite=new Promise((_,reject)=>{temporizador=setTimeout(()=>reject(new Error(mensaje)),ms)});
+  return Promise.race([Promise.resolve(promesa),limite]).finally(()=>clearTimeout(temporizador));
+}
 // Avisos push de tareas: los destinatarios se eligen por ID, nunca por coincidencia aproximada de nombres.
 let staTaskUsuarios=[],staTaskUsuariosCargados=false,staTaskUsuariosPromesa=null;
 async function staCargarUsuariosParaTareas(){
@@ -1812,6 +1817,16 @@ window.addEventListener('popstate',()=>{
     origenDetalleEvento='encuestas';
     return;
   }
+  const pantallas=[
+    ['panelContabilidad',()=>cerrarContabilidad(false)],
+    ['panelUsuarios',()=>cerrarGestionUsuarios()],
+    ['panelWhatsapp',()=>cerrarPanelWhatsapp()],
+    ['panelCalendario',()=>cerrarCalendario()]
+  ];
+  for(const [id,cerrar] of pantallas){
+    const panel=document.getElementById(id);
+    if(panel&&!panel.classList.contains('hidden')){cerrar();return}
+  }
   if(staAtrasFisicoGestion())return;
 });
 
@@ -2844,14 +2859,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Contabilidad mejorada: ya aparecen todos los eventos confirmados, tengan o no encuesta, y se ha revisado la gestión de documentos.';
+    if(texto)texto.textContent='Navegación revisada: el botón Atrás funciona de forma coherente y las cargas muestran una salida si la conexión no responde.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
-    if(titulo)titulo.textContent='Mejoras en Contabilidad';
-    if(texto)texto.textContent='Ahora aparecen todos los eventos confirmados, tengan o no encuesta. También se ha revisado la gestión de documentos. Pulsa «Actualizar ahora» para aplicar los cambios.';
+    if(titulo)titulo.textContent='Navegación y cargas mejoradas';
+    if(texto)texto.textContent='Se han corregido pantallas que podían quedarse cargando y se ha unificado el botón Atrás. Pulsa «Actualizar ahora» para aplicar los cambios.';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
@@ -4234,7 +4249,7 @@ async function staAbrirProximosEventos(restaurar=false){
   abrirStaSheet('Próximos eventos','<p id="staProximosLista" role="status">Cargando actuaciones…</p>');
   const lista=document.getElementById('staProximosLista');
   try{
-    const {data,error}=await supabaseClient.rpc('sta_proximas_actuaciones');
+    const {data,error}=await staConLimite(supabaseClient.rpc('sta_proximas_actuaciones'),12000,'No se ha podido cargar a tiempo. Comprueba la conexión.');
     if(!lista?.isConnected)return;
     if(error)throw error;
     staActuacionesProximas=data||[];
@@ -4273,9 +4288,9 @@ async function staAbrirFichaBolo(origen,referencia,sesion=null){
 
 async function staCargarPanelFichaBolo(panel,origen,referencia,sesion){
   try{
-    const {data,error}=await supabaseClient.rpc('sta_ficha_bolo',{p_origen:origen,p_referencia:referencia});
+    const {data,error}=await staConLimite(supabaseClient.rpc('sta_ficha_bolo',{p_origen:origen,p_referencia:referencia}),12000,'La ficha está tardando demasiado en responder.');
     if(error||!data)throw error||new Error('Ficha no disponible');
-    const doc=await supabaseClient.rpc('sta_vestuario_documento',{p_origen:data.origen,p_referencia:data.referencia});
+    const doc=await staConLimite(supabaseClient.rpc('sta_vestuario_documento',{p_origen:data.origen,p_referencia:data.referencia}),12000,'No se pudo consultar el documento de vestuario a tiempo.');
     if(doc.error)console.warn('Documento de vestuario no disponible',doc.error);
     data.documento_vestuario=doc.data?.documento||null;
     if(!panel.isConnected)return;
@@ -4292,6 +4307,8 @@ async function staCargarPanelFichaBolo(panel,origen,referencia,sesion){
 }
 
 function staPintarFichaBolo(panel,f,sesion=null){
+  const tituloHoja=document.getElementById('staSheetTitle');
+  if(tituloHoja)tituloHoja.textContent=f.titulo||'Ficha del bolo';
   panel.staRestaurar=panelNuevo=>{
     staPintarFichaBolo(panelNuevo,f,sesion);
     void staCargarPanelFichaBolo(panelNuevo,f.origen,f.referencia,sesion);
@@ -4516,7 +4533,9 @@ async function staCargarBolosCalendario(){
   estado.hidden=false;
   estado.textContent='Cargando bolos confirmados…';
   renderCalendario();
-  const {data,error}=await supabaseClient.rpc('sta_bolos_confirmados_calendario');
+  let respuesta;
+  try{respuesta=await staConLimite(supabaseClient.rpc('sta_bolos_confirmados_calendario'),12000,'El calendario está tardando demasiado en responder.')}catch(error){respuesta={data:null,error}}
+  const {data,error}=respuesta;
   if(peticion!==staPeticionBolosCalendario||usuarioActual?.id!==usuarioId)return;
   if(error){
     console.error('Error cargando bolos confirmados:',error);
@@ -4743,11 +4762,11 @@ async function staAbrirDiagnosticoTecnico(){
   if(!staTienePermiso('diagnostico'))return;
   let sw='No disponible';
   try{const reg=await navigator.serviceWorker?.getRegistration();sw=reg?.waiting?'Actualización pendiente':reg?.active?'Activo':'Sin registrar'}catch(_){}
-  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-PERMISOS-COMERCIAL-65';
+  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-NAVEGACION-66';
   const errores=staDiagnosticoErrores.length?staDiagnosticoErrores.map(e=>`<li><strong>${escapeHtml(e.tipo)}</strong><small>${escapeHtml(new Date(e.fecha).toLocaleString('es-ES'))}</small><span>${escapeHtml(e.detalle)}</span></li>`).join(''):'<li><span>No se han detectado errores en esta sesión.</span></li>';
   abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
 }
 async function staCopiarDiagnosticoTecnico(boton){
-  const informe=[`Spirit to All · 2026-11-30-STA-PERMISOS-COMERCIAL-65`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
+  const informe=[`Spirit to All · 2026-11-30-STA-NAVEGACION-66`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
   try{await navigator.clipboard.writeText(informe);boton.textContent='✓ Informe copiado'}catch(_){boton.textContent='No se pudo copiar'}
 }
