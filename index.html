@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-11-30-STA-DIAGNOSTICO-ACCIONES-71">
+<meta name="sta-build" content="2026-11-30-STA-MATERIAL-CORO-72">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2995,7 +2995,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=71"></script>
+<script src="./app-core.js?v=72"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
@@ -3005,7 +3005,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <div class="material-links">
       <a class="material-link" href="https://drive.google.com/drive/folders/134aIwZA8aEgI0GPaPp7Jm_n9k33EKt-A" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">📁</span><span><strong>Material general</strong><small>Partituras, audios y recursos</small></span><span aria-hidden="true">↗</span></a>
       <a class="material-link" href="https://drive.google.com/drive/folders/1FymES2lpdug4CaYaiayA90z5RZLDZDvG" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">🎬</span><span><strong>Coreografías</strong><small>Vídeos de referencia y ensayos</small></span><span aria-hidden="true">↗</span></a>
-      <a id="staLetItBeLink" class="material-link" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1" onclick="if(!this.hasAttribute('href')){event.preventDefault();return;}cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">🎵</span><span><strong>Let It Be</strong><small id="staLetItBeEstado" aria-live="polite">Cargando acceso…</small></span><span aria-hidden="true">↗</span></a>
+      <a id="staLetItBeLink" class="material-link" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="0" onclick="if(!this.hasAttribute('href')){event.preventDefault();staCargarEnlaceLetItBe();return;}cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">🎵</span><span><strong>Let It Be</strong><small id="staLetItBeEstado" aria-live="polite">Cargando acceso…</small></span><span aria-hidden="true">↗</span></a>
     </div>
     <p class="muted" style="font-size:13px;margin:14px 0 0">Utiliza tu cuenta de Google con acceso al material compartido.</p>
   </div>
@@ -3016,14 +3016,14 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 async function staCargarEnlaceLetItBe(){
   const link=document.getElementById('staLetItBeLink'), estado=document.getElementById('staLetItBeEstado');
   if(!link||!estado)return;
-  link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.tabIndex=-1;
+  link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.tabIndex=0;
   estado.textContent='Cargando acceso…';
   try{
     const {data,error}=await supabaseClient.from('sta_material_coro_enlaces').select('url').eq('clave','let_it_be').maybeSingle();
     if(error||!data||!/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(data.url))throw new Error('Acceso no disponible');
     link.href=data.url;link.removeAttribute('aria-disabled');link.tabIndex=0;
     estado.textContent='Partituras, audios, karaokes y MIDIs';
-  }catch(e){estado.textContent='Acceso no disponible. Cierra y vuelve a abrir el menú.';}
+  }catch(e){estado.textContent='No se pudo cargar el enlace. Pulsa aquí para reintentar.';}
 }
 </script>
 <div id="modalRepertorio" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalRepertorio" onclick="if(event.target===this)cerrarRepertorioEvento()">
