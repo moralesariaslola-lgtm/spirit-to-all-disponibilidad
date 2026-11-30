@@ -2839,14 +2839,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Diagnóstico general, acceso con biometría y pantalla de notificaciones renovada.';
+    if(texto)texto.textContent='Diagnóstico con resultados pulsables, acciones de resolución y nuevo icono de biometría.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
-    if(titulo)titulo.textContent='Diagnóstico, biometría y avisos push';
-    if(texto)texto.textContent='Nuevo diagnóstico general, acceso con biometría y diseño de avisos push. Pulsa «Actualizar ahora».';
+    if(titulo)titulo.textContent='Diagnóstico interactivo y biometría';
+    if(texto)texto.textContent='Resultados del diagnóstico pulsables, recomprobación y nuevo icono de biometría. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
@@ -4779,13 +4779,13 @@ async function staAbrirDiagnosticoTecnico(){
   abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><section class="sta-diag-audit"><h3>Revisión general de la aplicación</h3><p>Comprueba las lecturas, la conexión y los componentes de cada módulo. No modifica datos ni envía avisos.</p><button class="btn-primary btn-full" type="button" onclick="staEjecutarDiagnosticoGeneral(this)">Revisar todos los apartados</button><div id="staDiagResultados" aria-label="Resultados del diagnóstico"></div></section><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
 }
 async function staCopiarDiagnosticoTecnico(boton){
-  const informe=[`Spirit to All · 2026-11-30-STA-DIAGNOSTICO-70`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo}`),...staDiagInformeGeneral()].join('\n');
+  const informe=[`Spirit to All · 2026-11-30-STA-DIAGNOSTICO-ACCIONES-71`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo}`),...staDiagInformeGeneral()].join('\n');
   try{await navigator.clipboard.writeText(informe);boton.textContent='✓ Informe copiado'}catch(_){boton.textContent='No se pudo copiar'}
 }
 
 
 // Diagnóstico de solo lectura.
-let staDiagnosticoUltimo=null;
+let staDiagnosticoUltimo=null,staDiagVista=null;
 function staDiagRes(estado,detalle){return {estado,detalle}}
 
 function staDiagError(e){
@@ -4877,25 +4877,98 @@ function staDiagResumen(resultados){
  return s;
 }
 
+function staDiagAccion(r){
+ if(r.estado==='correcto')return null;
+ const nombre=r.nombre,detalle=r.detalle;
+ if(/versión publicada|service worker|componentes de interfaz/i.test(nombre+' '+detalle)&&r.estado!=='no_probado')return {tipo:'actualizar',texto:'Actualizar aplicación',ayuda:'Comprueba si hay una versión disponible y recarga Spirit.'};
+ if(nombre==='Notificaciones push')return {tipo:'push',texto:'Abrir avisos push',ayuda:'Comprueba la activación del dispositivo. No se envían mensajes de prueba automáticamente.'};
+ if(nombre==='Acceso con biometría')return {tipo:'biometria',texto:'Ver acceso con biometría',ayuda:'Si no es compatible, utiliza Google o contraseña. No se puede activar a distancia.'};
+ if(/sin permiso|no autoriza|no autorizado/i.test(detalle))return {tipo:'permisos',texto:'Sincronizar mis permisos',ayuda:'Vuelve a consultar los permisos concedidos en Supabase. Si siguen sin estar disponibles, la Junta debe autorizarlos.'};
+ if(/sin .*muestra|no hay .*muestra|sin listas|sin encuesta vinculada/i.test(detalle))return {tipo:'reintentar',texto:'Volver a comprobar',ayuda:'No hay datos de muestra suficientes. No es necesariamente un fallo; se verificará cuando exista un registro accesible.'};
+ if(nombre==='Sesión autenticada')return {tipo:'reintentar',texto:'Volver a comprobar',ayuda:'Si persiste, cierra sesión y vuelve a entrar con tu cuenta.'};
+ if(nombre==='Conexión HTTPS')return {tipo:'reintentar',texto:'Volver a comprobar',ayuda:'Abre Spirit desde su dirección HTTPS oficial.'};
+ return {tipo:'reintentar',texto:'Volver a comprobar',ayuda:'Si persiste, copia la incidencia para revisión técnica. No se modifican datos ni políticas automáticamente.'};
+}
+
+function staDiagFiltrarDatos(resultados,filtro){
+ return resultados.map((g,i)=>({titulo:g.titulo,i,total:g.total,pruebas:g.pruebas.map((r,j)=>({...r,j})).filter(r=>filtro==='todos'||r.estado===filtro)})).filter(g=>filtro==='todos'||g.pruebas.length);
+}
+
 function staDiagPintar(zona,resultados,n,total,fin){
  const s=staDiagResumen(resultados),labels={correcto:'Correcto',mejora:'Mejora',incidencia:'Incidencia',no_probado:'No probado'};
+ const filtro=zona.dataset.filtro||'todos',filtrados=staDiagFiltrarDatos(resultados,filtro);
  const abiertos=new Set([...zona.querySelectorAll('details[open]')].map(e=>e.dataset.grupo));
- zona.innerHTML=`<div class="sta-diag-progress" role="status"><strong>${fin?'Revisión finalizada':'Revisando'} · ${n}/${total}</strong><progress max="${total}" value="${n}" aria-label="Progreso de revisión"></progress></div><div class="sta-diag-kpis">${Object.entries(s).map(([id,v])=>`<div class="sta-diag-${id}"><b>${v}</b><span>${labels[id]}</span></div>`).join('')}</div>${resultados.map((g,i)=>`<details class="sta-diag-module" data-grupo="${i}" ${abiertos.has(String(i))?'open':''}><summary><span>${escapeHtml(g.titulo)}</span><small>${g.pruebas.length}/${g.total}${g.pruebas.some(r=>r.estado==='incidencia')?' · Revisar':''}</small></summary>${g.pruebas.map(r=>`<div class="sta-diag-test"><strong>${escapeHtml(r.nombre)}</strong><span class="sta-diag-label sta-diag-${r.estado}">${labels[r.estado]}</span><p>${escapeHtml(r.detalle)}</p></div>`).join('')||'<p class="muted">Pendiente de comprobación.</p>'}</details>`).join('')}${fin?'<p class="sta-diag-note">Lecturas con tu perfil y datos de muestra. No verifica todas las acciones de escritura, entregas push, archivos reales, permisos de terceros ni cifrado integral.</p>':''}`;
+ const ocupado=zona.dataset.ocupado==='1';
+ zona.innerHTML=`<div class="sta-diag-progress" role="status"><strong>${fin?'Revisión finalizada':'Revisando'} · ${n}/${total}</strong><progress max="${total}" value="${n}" aria-label="Progreso de revisión"></progress></div><div class="sta-diag-kpis" aria-label="Filtrar resultados">${Object.entries(s).map(([id,v])=>`<button type="button" class="sta-diag-kpi sta-diag-${id}" aria-pressed="${filtro===id}" aria-label="${labels[id]}: ${v}. Ver detalle" onclick="staDiagFiltrar('${id}')"><b>${v}</b><span>${labels[id]}</span><small>Ver detalle ›</small></button>`).join('')}</div><div class="sta-diag-filterbar"><strong>${filtro==='todos'?'Todos los apartados':labels[filtro]+' · '+s[filtro]}</strong>${filtro!=='todos'?'<button type="button" class="btn-light" onclick="staDiagFiltrar(\'todos\')">Ver todo</button>':''}</div>${zona.dataset.feedback?`<p class="sta-diag-feedback" role="status">${escapeHtml(zona.dataset.feedback)}</p>`:''}${filtrados.map(g=>`<details class="sta-diag-module" data-grupo="${g.i}" ${filtro!=='todos'||abiertos.has(String(g.i))?'open':''}><summary><span>${escapeHtml(g.titulo)}</span><small>${g.pruebas.length}${filtro==='todos'?'/'+g.total:''}</small></summary>${g.pruebas.map(r=>{const a=staDiagAccion(r);return `<div class="sta-diag-test"><strong>${escapeHtml(r.nombre)}</strong><span class="sta-diag-label sta-diag-${r.estado}">${labels[r.estado]}</span><p>${escapeHtml(r.detalle)}</p>${a?`<div class="sta-diag-repair"><p>${escapeHtml(a.ayuda)}</p><div class="sta-diag-repair-actions"><button type="button" class="btn-light" ${!fin||ocupado?'disabled':''} onclick="staDiagResolver(${g.i},${r.j})">${escapeHtml(a.texto)}</button>${a.tipo!=='reintentar'?`<button type="button" class="btn-light" ${!fin||ocupado?'disabled':''} onclick="staDiagRecomprobar(${g.i},${r.j})">Recomprobar</button>`:''}<button type="button" class="btn-light" ${!fin?'disabled':''} onclick="staDiagCopiarCaso(${g.i},${r.j},this)">Copiar detalle</button></div></div>`:''}</div>`}).join('')||'<p class="muted">Pendiente de comprobación.</p>'}</details>`).join('')||'<p class="sta-diag-note">No hay resultados en esta categoría'+(fin?'.':' todavía.')+'</p>'}${fin?'<p class="sta-diag-note">Las pruebas usan tu perfil y datos de muestra. «No probado» no implica un fallo. Las correcciones locales son voluntarias; no se cambian permisos, registros ni la seguridad de Supabase automáticamente.</p>':''}`;
+}
+
+function staDiagVistaActual(){
+ const d=staDiagVista;
+ return d&&d.zona.isConnected&&d.uid===usuarioActual?.id&&staTienePermiso('diagnostico')?d:null;
+}
+
+function staDiagFiltrar(filtro){
+ if(!['todos','correcto','mejora','incidencia','no_probado'].includes(filtro))return;
+ const d=staDiagVistaActual();if(!d)return;
+ d.zona.dataset.filtro=d.zona.dataset.filtro===filtro?'todos':filtro;
+ staDiagPintar(d.zona,d.resultados,d.n,d.total,d.fin);
+}
+
+async function staDiagEvaluar(fn){
+ const inicio=performance.now();try{let r=await fn();if(r.estado==='correcto'&&performance.now()-inicio>3000)r=staDiagRes('mejora','Consulta correcta, pero superior a 3 segundos. Revisar rendimiento si se repite.');return r}catch(e){return staDiagError(e)}
+}
+
+async function staDiagRecomprobar(i,j,sincronizar=false){
+ const d=staDiagVistaActual(),r=d?.resultados[i]?.pruebas[j];
+ if(!d?.fin||!r||d.zona.dataset.ocupado==='1')return;
+ d.zona.dataset.ocupado='1';d.zona.dataset.feedback='Comprobando '+r.nombre+'…';
+ staDiagPintar(d.zona,d.resultados,d.n,d.total,true);
+ try{
+  if(sincronizar){await staConLimite(staCargarPermisosPropios(),12000,'Tiempo agotado');if(staDiagVistaActual()!==d)return;staActualizarMenuPermisos();}
+  const grupo=staDiagPruebas()[i];if(!grupo||!grupo.pruebas[j])throw new Error('Prueba no encontrada');
+  let resultado;
+  // Ejecutar primero las lecturas previas del mismo módulo para reconstruir los datos de muestra.
+  for(let k=0;k<=j;k++){if(staDiagVistaActual()!==d)return;const [nombre,fn]=grupo.pruebas[k];const evaluado=await staDiagEvaluar(fn);if(k===j)resultado={nombre,...evaluado};}
+  if(staDiagVistaActual()!==d)return;
+  d.resultados[i].pruebas[j]=resultado;
+  staDiagnosticoUltimo={uid:d.uid,fecha:new Date().toISOString(),resultados:d.resultados,total:d.total};
+  const nombres={correcto:'Correcto',mejora:'Mejora',incidencia:'Incidencia',no_probado:'No probado'};
+  d.zona.dataset.feedback=resultado.nombre+': '+nombres[resultado.estado]+'. '+resultado.detalle;
+ }catch(e){if(staDiagVistaActual()===d)d.zona.dataset.feedback='No se completó la comprobación. '+staDiagError(e).detalle}
+ finally{delete d.zona.dataset.ocupado;if(staDiagVistaActual()===d)staDiagPintar(d.zona,d.resultados,d.n,d.total,true)}
+}
+
+async function staDiagResolver(i,j){
+ const d=staDiagVistaActual(),r=d?.resultados[i]?.pruebas[j];
+ if(!d?.fin||!r||d.zona.dataset.ocupado==='1')return;
+ const a=staDiagAccion(r);if(!a)return;
+ if(a.tipo==='actualizar'){if(confirm('¿Comprobar actualización y recargar Spirit?'))await actualizarSpiritAhora();return;}
+ if(a.tipo==='push'){await staAbrirDispositivos();return;}
+ if(a.tipo==='biometria'){await staAbrirLlaves();return;}
+ await staDiagRecomprobar(i,j,a.tipo==='permisos');
+}
+
+async function staDiagCopiarCaso(i,j,boton){
+ const d=staDiagVistaActual(),g=d?.resultados[i],r=g?.pruebas[j];if(!d?.fin||!r)return;
+ const a=staDiagAccion(r);
+ const informe=['Spirit to All · '+STA_BUILD,new Date().toLocaleString('es-ES'),g.titulo+' / '+r.nombre,r.estado.toUpperCase()+': '+r.detalle,a?.ayuda||''].join('\n');
+ try{await navigator.clipboard.writeText(informe);boton.textContent='Detalle copiado'}catch(_){boton.textContent='No se pudo copiar'}
 }
 
 async function staEjecutarDiagnosticoGeneral(boton){
  if(!staTienePermiso('diagnostico')||boton.disabled)return;
  const zona=document.getElementById('staDiagResultados'),uid=usuarioActual?.id;
- if(!zona||!uid)return;
- boton.disabled=true;boton.textContent='Revisando…';staDiagnosticoUltimo=null;
+ if(!zona||!uid||zona.dataset.ocupado==='1')return;
+ boton.disabled=true;boton.textContent='Revisando…';staDiagnosticoUltimo=null;delete zona.dataset.feedback;
  const grupos=staDiagPruebas(),resultados=grupos.map(g=>({titulo:g.titulo,total:g.pruebas.length,pruebas:[]}));
- const total=grupos.reduce((n,g)=>n+g.pruebas.length,0);let n=0,siguiente=0;
- const vigente=()=>zona.isConnected&&usuarioActual?.id===uid&&staTienePermiso('diagnostico');
- staDiagPintar(zona,resultados,n,total,false);
+ const total=grupos.reduce((n,g)=>n+g.pruebas.length,0);
+ const d={zona,uid,resultados,total,n:0,fin:false};staDiagVista=d;let siguiente=0;
+ const vigente=()=>staDiagVistaActual()===d;
+ staDiagPintar(zona,resultados,d.n,total,false);
  try{
-  async function worker(){while(vigente()&&siguiente<grupos.length){const i=siguiente++;for(const [nombre,fn] of grupos[i].pruebas){if(!vigente())return;let r;const inicio=performance.now();try{r=await fn();if(r.estado==='correcto'&&performance.now()-inicio>3000)r=staDiagRes('mejora','Consulta correcta, pero superior a 3 segundos. Revisar rendimiento si se repite.')}catch(e){r=staDiagError(e)}if(!vigente())return;resultados[i].pruebas.push({nombre,...r});n++;staDiagPintar(zona,resultados,n,total,false)}}}
+  async function worker(){while(vigente()&&siguiente<grupos.length){const i=siguiente++;for(const [nombre,fn] of grupos[i].pruebas){if(!vigente())return;const r=await staDiagEvaluar(fn);if(!vigente())return;resultados[i].pruebas.push({nombre,...r});d.n++;staDiagPintar(zona,resultados,d.n,total,false)}}}
   await Promise.all([worker(),worker(),worker()]);
-  if(!vigente())return;staDiagnosticoUltimo={uid,fecha:new Date().toISOString(),resultados,total};staDiagPintar(zona,resultados,n,total,true);
+  if(!vigente())return;d.fin=true;staDiagnosticoUltimo={uid,fecha:new Date().toISOString(),resultados,total};staDiagPintar(zona,resultados,d.n,total,true);
  }finally{if(boton.isConnected){boton.disabled=false;boton.textContent='Repetir revisión general'}}
 }
 
