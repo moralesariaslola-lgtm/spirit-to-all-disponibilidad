@@ -2839,14 +2839,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Diagnóstico con resultados pulsables, acciones de resolución y nuevo icono de biometría.';
+    if(texto)texto.textContent='Acceso directo a la carpeta específica de Let It Be en Material del coro.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
-    if(titulo)titulo.textContent='Diagnóstico interactivo y biometría';
-    if(texto)texto.textContent='Resultados del diagnóstico pulsables, recomprobación y nuevo icono de biometría. Pulsa «Actualizar ahora».';
+    if(titulo)titulo.textContent='Material del coro actualizado';
+    if(texto)texto.textContent='Se ha corregido el acceso a la carpeta de Let It Be. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
