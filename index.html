@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-11-30-STA-DIAGNOSTICO-70">
+<meta name="sta-build" content="2026-11-30-STA-DIAGNOSTICO-ACCIONES-71">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2440,7 +2440,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 <section id="login" class="card auth-card sta-access">
   <h2>Accede a Spirit to All</h2>
   <button class="btn-dark btn-full" type="button" onclick="iniciarGoogle()">Continuar con Google</button>
-  <button id="btnEntrarLlave" class="btn-light btn-full" type="button" onclick="staEntrarConLlave()">Entrar con biometría</button>
+  <button id="btnEntrarLlave" class="btn-light btn-full" type="button" onclick="staEntrarConLlave()"><svg class="sta-biometria-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 0 1 18 0v2.5M7 12a5 5 0 0 1 10 0c0 3.8-.9 6.7-2.6 9M12 12c0 3.6-.7 6.2-2.5 9M3.3 16c.2-1 .7-2.6.7-4M7.1 16c-.3 1.5-.8 2.8-1.6 4M20.7 16a16 16 0 0 1-1.2 4"/></svg> Entrar con biometría</button>
   <div class="sta-access-divider">O entra con tu correo</div>
   <form onsubmit="event.preventDefault();iniciarSesion()">
     <label class="sta-access-label" for="email">Correo electrónico</label>
@@ -2531,7 +2531,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     </div>
   </dialog>
   <dialog id="staDialogLlaves" aria-labelledby="staLlavesTitulo" onclick="if(event.target===this)this.close()" style="width:min(94vw,520px);border:1px solid #e5dcd2;border-radius:18px;padding:20px;background:#fff;color:#241b16">
-    <h2 id="staLlavesTitulo">Acceso con biometría</h2>
+    <h2 id="staLlavesTitulo"><svg class="sta-biometria-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 0 1 18 0v2.5M7 12a5 5 0 0 1 10 0c0 3.8-.9 6.7-2.6 9M12 12c0 3.6-.7 6.2-2.5 9M3.3 16c.2-1 .7-2.6.7-4M7.1 16c-.3 1.5-.8 2.8-1.6 4M20.7 16a16 16 0 0 1-1.2 4"/></svg> Acceso con biometría</h2>
     <p>Registra este dispositivo para entrar con huella, reconocimiento facial o PIN, según el método de desbloqueo disponible. Spirit no recibe ni guarda tu huella ni tu rostro.</p>
     <button id="staRegistrarLlave" class="btn-primary btn-full" type="button" onclick="staRegistrarLlave()">Activar acceso con biometría</button>
     <div id="staListaLlaves" aria-live="polite" style="margin:14px 0"></div>
@@ -2559,7 +2559,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
          <button id="homeMaterial" class="sta-home-action" type="button" onclick="staInicioAbrir('material',this)"><span class="sta-home-icon">📁</span><span class="sta-home-label">Material</span><span class="sta-home-sub">Carpeta del coro</span></button>
         <button id="homeRedes" class="sta-home-action" type="button" onclick="staInicioAbrir('redes',this)"><span class="sta-home-icon">🔗</span><span class="sta-home-label">Redes</span><span class="sta-home-sub">Enlaces oficiales configurables</span></button>
         <button id="btnMisDispositivos" class="sta-home-action" type="button" onclick="staAbrirDispositivos()"><span class="sta-home-icon">🔔</span><span class="sta-home-label">Dispositivos y avisos push</span><span class="sta-home-sub">Activar y comprobar avisos</span></button>
-        <button id="btnMisLlaves" class="sta-home-action" type="button" onclick="staAbrirLlaves()"><span class="sta-home-icon">🔑</span><span class="sta-home-label">Acceso con biometría</span><span class="sta-home-sub">Huella, rostro o PIN</span></button>
+        <button id="btnMisLlaves" class="sta-home-action" type="button" onclick="staAbrirLlaves()"><span class="sta-home-icon"><svg class="sta-biometria-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 0 1 18 0v2.5M7 12a5 5 0 0 1 10 0c0 3.8-.9 6.7-2.6 9M12 12c0 3.6-.7 6.2-2.5 9M3.3 16c.2-1 .7-2.6.7-4M7.1 16c-.3 1.5-.8 2.8-1.6 4M20.7 16a16 16 0 0 1-1.2 4"/></svg></span><span class="sta-home-label">Acceso con biometría</span><span class="sta-home-sub">Huella, rostro o PIN</span></button>
         <button id="homeManual" class="sta-home-action sta-home-action-manual" type="button" onclick="staInicioAbrir('manual',this)"><span class="sta-home-icon">📖</span><span class="sta-home-label">Manual</span><span class="sta-home-sub">Ayuda y guía de uso</span></button>
         <button id="homeSeguridad" class="sta-home-action" type="button" onclick="staInicioAbrir('seguridad',this)"><span class="sta-home-icon">🔐</span><span class="sta-home-label">Seguridad</span><span class="sta-home-sub">Privacidad y cifrado</span></button>
       </div>
@@ -2988,7 +2988,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=70"></script>
+<script src="./app-core.js?v=71"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
@@ -3056,8 +3056,8 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <div class="update-row">
     <div class="update-icon">↻</div>
     <div class="update-copy">
-      <strong>Diagnóstico, biometría y avisos push</strong>
-      <p>Revisión general de la app, acceso con biometría y pantalla de notificaciones renovada.</p>
+      <strong>Diagnóstico interactivo y biometría</strong>
+      <p>Consulta cada resultado, recomprueba incidencias y accede con el nuevo icono de huella.</p>
     </div>
   </div>
   <div class="update-actions">
@@ -3394,6 +3394,22 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-diag-note{font-size:11px;line-height:1.45;color:#61574e;margin:13px 0 0}
 @media(min-width:520px){.sta-diag-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:380px){#staDialogDispositivos .sta-dev-body{padding-inline:13px}.sta-diag-audit{padding:11px}}
+</style>
+<style id="sta-diag-interactivo-v71">
+.sta-biometria-icon{display:inline-block;width:25px;height:25px;vertical-align:middle;flex-shrink:0}.sta-home-icon .sta-biometria-icon{width:26px;height:26px}
+#btnEntrarLlave .sta-biometria-icon{width:20px;height:20px;margin-right:5px}
+#staLlavesTitulo .sta-biometria-icon{margin-right:5px;color:#b45309}
+.sta-diag-kpis>.sta-diag-kpi{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;min-width:0;width:100%;margin:0;padding:9px 5px;border:1px solid currentColor;border-radius:12px;text-align:center;line-height:1.15;cursor:pointer}
+.sta-diag-kpi small{font-size:10px;font-weight:650;opacity:.85}
+.sta-diag-kpi[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:1px;box-shadow:0 2px 6px #0001}
+.sta-diag-kpi:focus-visible,.sta-diag-repair button:focus-visible,.sta-diag-filterbar button:focus-visible{outline:3px solid #a34a0b;outline-offset:2px}
+.sta-diag-filterbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;font-size:13px}
+.sta-diag-filterbar button{width:auto;margin:0;padding:7px 10px;min-height:36px;font-size:11px}
+.sta-diag-repair{grid-column:1/-1;background:#f8f6f3;border-radius:10px;padding:9px;margin-top:3px}
+.sta-diag-repair p{font-size:11px;margin:0 0 8px;line-height:1.45}
+.sta-diag-repair-actions{display:flex;flex-wrap:wrap;gap:6px}
+.sta-diag-repair-actions button{width:auto;flex:1 1 105px;min-height:42px;font-size:11px;padding:8px;margin:0;white-space:normal;line-height:1.25}
+.sta-diag-feedback{border:1px solid #e8dfd1;background:#fff9ed;color:#57402d;font-size:12px;padding:10px;border-radius:10px;line-height:1.45}
 </style>
 </body>
 </html>
