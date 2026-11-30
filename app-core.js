@@ -586,7 +586,7 @@ async function comprobarUsuario(){
   if(esGestor()){
     document.getElementById('btnGestionEncuestas').classList.toggle('hidden',!staTienePermiso('encuestas'));
     document.getElementById('btnPresupuestos').classList.toggle('hidden',!staPuedeGestionarComercialFinanzas());
-    document.getElementById('btnWhatsapp').classList.toggle('hidden',!staTienePermiso('comercial'));
+    document.getElementById('btnWhatsapp').classList.toggle('hidden',!esGestor());
     staActualizarMenuPermisos();
     document.getElementById('homeTabGestion')?.classList.remove('hidden');
   }
@@ -689,7 +689,7 @@ function continuarMaterialCoro(){
 }
 function abrirCalendario(){cerrarPantallasHerramientas('panelCalendario');document.getElementById('panelCalendario').classList.remove('hidden');document.body.style.overflow='hidden';document.getElementById('staBarraEnsayosGestion')?.classList.toggle('hidden',!esGestor());document.getElementById('staEditorEnsayo')?.classList.add('hidden');void staCargarBolosCalendario()}
 function cerrarCalendario(){document.getElementById('panelCalendario').classList.add('hidden');marcarNavActivo();document.body.style.overflow=''}
-function abrirPanelWhatsapp(){if(!esGestor()||!staTienePermiso('comercial'))return;cerrarPantallasHerramientas('panelWhatsapp');document.getElementById('panelWhatsapp').classList.remove('hidden');document.body.style.overflow='hidden';void cargarSelectorWhatsapp()}
+function abrirPanelWhatsapp(){if(!esGestor())return;cerrarPantallasHerramientas('panelWhatsapp');document.getElementById('panelWhatsapp').classList.remove('hidden');document.body.style.overflow='hidden';void cargarSelectorWhatsapp()}
 function cerrarPanelWhatsapp(){document.getElementById('panelWhatsapp').classList.add('hidden');marcarNavActivo();document.body.style.overflow=''}
 function abrirGestionUsuarios(){if(!esAdmin())return;cerrarPantallasHerramientas('panelUsuarios');document.getElementById('panelUsuarios')?.classList.remove('hidden');document.body.style.overflow='hidden';cargarGestionUsuarios()}
 function cerrarGestionUsuarios(){document.getElementById('panelUsuarios')?.classList.add('hidden');marcarNavActivo();document.body.style.overflow='';if(location.search.includes('admin=')){history.replaceState({},'',location.pathname)}}
