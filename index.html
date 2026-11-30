@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-11-30-STA-AVISOS-69">
+<meta name="sta-build" content="2026-11-30-STA-DIAGNOSTICO-70">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2440,7 +2440,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 <section id="login" class="card auth-card sta-access">
   <h2>Accede a Spirit to All</h2>
   <button class="btn-dark btn-full" type="button" onclick="iniciarGoogle()">Continuar con Google</button>
-  <button id="btnEntrarLlave" class="btn-light btn-full" type="button" onclick="staEntrarConLlave()">🔑 Entrar con la llave de acceso</button>
+  <button id="btnEntrarLlave" class="btn-light btn-full" type="button" onclick="staEntrarConLlave()">Entrar con biometría</button>
   <div class="sta-access-divider">O entra con tu correo</div>
   <form onsubmit="event.preventDefault();iniciarSesion()">
     <label class="sta-access-label" for="email">Correo electrónico</label>
@@ -2515,24 +2515,25 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </section>
   <section id="zonaNotificaciones" class="card"><h3>🔔 Avisos push</h3><p id="estadoNotificaciones" role="status" class="muted">Activa los avisos push para recibir encuestas, ensayos y nuevas tareas de colaboración.</p><button id="btnNotificaciones" class="btn-primary btn-full" type="button" onclick="activarNotificaciones()">🔔 ACTIVAR AVISOS PUSH</button><button id="staInstalarParaAvisosInicio" class="btn-light btn-full hidden" type="button" onclick="abrirInstalacion()">Añadir Spirit a la pantalla de inicio</button><button type="button" id="btnGestionarDispositivo" onclick="staAbrirDispositivos(usuarioActual?.id)">⚙️ Dispositivos y avisos push</button></section>
   <dialog id="staDialogDispositivos" aria-labelledby="staDialogDispositivosTitulo" onclick="if(event.target===this)staCerrarDispositivos()">
-    <div class="sta-dev-head"><div><h2 id="staDialogDispositivosTitulo">🔔 Dispositivos</h2><p id="staDialogDispositivosSubtitulo">Notificaciones de Spirit to All</p></div><button type="button" class="sta-dev-close" aria-label="Cerrar Mis dispositivos" onclick="staCerrarDispositivos()">Cerrar</button></div>
+    <div class="sta-dev-head"><div class="sta-dev-title"><h2 id="staDialogDispositivosTitulo">Dispositivos y avisos push</h2><p id="staDialogDispositivosSubtitulo">Notificaciones de Spirit to All</p></div><button type="button" class="sta-dev-close" aria-label="Cerrar Mis dispositivos" onclick="staCerrarDispositivos()">×</button></div>
     <div class="sta-dev-body">
+      <div class="sta-dev-eyebrow">ESTADO DE NOTIFICACIONES</div>
       <div id="staDispositivosEstado" class="sta-dev-status" role="status" aria-live="polite">Comprobando dispositivos...</div>
       <p id="staDispositivosExplicacion" class="sta-dev-help"></p>
       <div class="sta-dev-actions">
         <button type="button" id="staBtnRegistrarEste" class="btn-primary" onclick="staRegistrarDispositivoPropio()">🔔 Activar avisos en este dispositivo</button>
         <button type="button" id="staBtnDesactivarEste" class="sta-dev-secondary hidden" onclick="staDesactivarDispositivoPropio()">Desactivar avisos en este dispositivo</button>
         <button type="button" id="staBtnProbarPush" class="sta-dev-secondary hidden" onclick="staProbarPushIndividual()">🧪 Enviar push de prueba solo a esta persona</button>
-        <button type="button" id="staBtnCompartirDispositivos" class="sta-dev-secondary" onclick="staCompartirActivacionUsuario()">📲 Compartir instrucciones por WhatsApp</button>
+        <div class="sta-dev-eyebrow sta-dev-separator">AYUDA Y ACTIVACIÓN</div><button type="button" id="staBtnCompartirDispositivos" class="sta-dev-secondary" onclick="staCompartirActivacionUsuario()">📲 Compartir instrucciones por WhatsApp</button>
         <button type="button" id="staBtnCopiarDispositivos" class="sta-dev-secondary" onclick="staCopiarActivacionUsuario()">📋 Copiar instrucciones y enlace</button>
       </div>
       <div id="staDispositivosFeedback" class="sta-dev-feedback" role="status" aria-live="polite"></div>
     </div>
   </dialog>
   <dialog id="staDialogLlaves" aria-labelledby="staLlavesTitulo" onclick="if(event.target===this)this.close()" style="width:min(94vw,520px);border:1px solid #e5dcd2;border-radius:18px;padding:20px;background:#fff;color:#241b16">
-    <h2 id="staLlavesTitulo">🔑 Llaves de acceso</h2>
-    <p>Registra este móvil u otro dispositivo para entrar con su huella, cara o desbloqueo. Hazlo mientras tienes la sesión abierta.</p>
-    <button id="staRegistrarLlave" class="btn-primary btn-full" type="button" onclick="staRegistrarLlave()">Registrar una llave de acceso</button>
+    <h2 id="staLlavesTitulo">Acceso con biometría</h2>
+    <p>Registra este dispositivo para entrar con huella, reconocimiento facial o PIN, según el método de desbloqueo disponible. Spirit no recibe ni guarda tu huella ni tu rostro.</p>
+    <button id="staRegistrarLlave" class="btn-primary btn-full" type="button" onclick="staRegistrarLlave()">Activar acceso con biometría</button>
     <div id="staListaLlaves" aria-live="polite" style="margin:14px 0"></div>
     <p id="staLlavesMensaje" role="status" aria-live="polite" class="muted"></p>
     <button class="btn-light btn-full" type="button" onclick="document.getElementById('staDialogLlaves').close()">Cerrar</button>
@@ -2558,7 +2559,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
          <button id="homeMaterial" class="sta-home-action" type="button" onclick="staInicioAbrir('material',this)"><span class="sta-home-icon">📁</span><span class="sta-home-label">Material</span><span class="sta-home-sub">Carpeta del coro</span></button>
         <button id="homeRedes" class="sta-home-action" type="button" onclick="staInicioAbrir('redes',this)"><span class="sta-home-icon">🔗</span><span class="sta-home-label">Redes</span><span class="sta-home-sub">Enlaces oficiales configurables</span></button>
         <button id="btnMisDispositivos" class="sta-home-action" type="button" onclick="staAbrirDispositivos()"><span class="sta-home-icon">🔔</span><span class="sta-home-label">Dispositivos y avisos push</span><span class="sta-home-sub">Activar y comprobar avisos</span></button>
-        <button id="btnMisLlaves" class="sta-home-action" type="button" onclick="staAbrirLlaves()"><span class="sta-home-icon">🔑</span><span class="sta-home-label">Llave de acceso</span><span class="sta-home-sub">Entrar con el móvil</span></button>
+        <button id="btnMisLlaves" class="sta-home-action" type="button" onclick="staAbrirLlaves()"><span class="sta-home-icon">🔑</span><span class="sta-home-label">Acceso con biometría</span><span class="sta-home-sub">Huella, rostro o PIN</span></button>
         <button id="homeManual" class="sta-home-action sta-home-action-manual" type="button" onclick="staInicioAbrir('manual',this)"><span class="sta-home-icon">📖</span><span class="sta-home-label">Manual</span><span class="sta-home-sub">Ayuda y guía de uso</span></button>
         <button id="homeSeguridad" class="sta-home-action" type="button" onclick="staInicioAbrir('seguridad',this)"><span class="sta-home-icon">🔐</span><span class="sta-home-label">Seguridad</span><span class="sta-home-sub">Privacidad y cifrado</span></button>
       </div>
@@ -2987,7 +2988,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=69"></script>
+<script src="./app-core.js?v=70"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
@@ -3055,8 +3056,8 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <div class="update-row">
     <div class="update-icon">↻</div>
     <div class="update-copy">
-      <strong>Viabilidad, Hoy y permisos de avisos</strong>
-      <p>Respuestas por cuerdas, prioridades de Hoy y permiso individual para corregir comunicados.</p>
+      <strong>Diagnóstico, biometría y avisos push</strong>
+      <p>Revisión general de la app, acceso con biometría y pantalla de notificaciones renovada.</p>
     </div>
   </div>
   <div class="update-actions">
@@ -3360,6 +3361,39 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 <style id="sta-route-pending-v36">
 .sta-route-pending{margin:12px 0;padding:13px 15px;border:1px solid #fed7aa;border-radius:15px;background:#fff7ed;color:#4d321d}
 .sta-route-pending h4{margin:0 0 6px;font-size:16px}.sta-route-pending p{margin:6px 0;font-size:12px;line-height:1.4}.sta-route-pending ul{margin:8px 0 0;padding-left:19px;display:grid;gap:5px;font-size:13px;line-height:1.4}
+</style>
+<style id="sta-diagnostic-push-v70">
+#staDialogDispositivos .sta-dev-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:7px;align-items:center;padding:max(15px,env(safe-area-inset-top)) max(14px,calc((100% - 650px)/2)) 15px}
+#staDialogDispositivos .sta-dev-title{grid-column:2;text-align:center;min-width:0}
+#staDialogDispositivos .sta-dev-head h2{font-size:clamp(17px,4.6vw,23px)!important;line-height:1.18!important;overflow-wrap:anywhere}
+#staDialogDispositivos .sta-dev-close{grid-column:3;width:44px;min-width:44px;height:44px;display:grid;place-items:center;font-size:26px;font-weight:600;line-height:1;margin:0;padding:0}
+#staDialogDispositivos .sta-dev-body{gap:12px;padding:24px 18px max(24px,env(safe-area-inset-bottom))}
+#staDialogDispositivos .sta-dev-eyebrow{font-size:10px;letter-spacing:.11em;font-weight:850;color:#79614f}
+#staDialogDispositivos .sta-dev-status{padding:16px;border-radius:16px;box-shadow:0 3px 14px #4c33200a}
+#staDialogDispositivos .sta-dev-status[data-estado="activo"]{background:#f0f9f2;border-color:#cce5d2;color:#176033}
+#staDialogDispositivos .sta-dev-status[data-estado="inactivo"]{background:#f7f5f3;border-color:#e3ddd7;color:#594c41}
+#staDialogDispositivos .sta-dev-actions{gap:10px;margin-top:8px}
+#staDialogDispositivos .sta-dev-actions button{min-height:51px;border-radius:14px;padding:12px 14px}
+#staDialogDispositivos .sta-dev-separator{border-top:1px solid #e6dfd8;padding-top:17px;margin-top:5px}
+#staDialogDispositivos .sta-dev-feedback:empty{display:none}
+#staDialogDispositivos .sta-dev-feedback:not(:empty){border-radius:12px;background:#fff;border:1px solid #e5dfd9;padding:12px;color:#403329}
+#staDialogDispositivos button:focus-visible,#staDiagResultados summary:focus-visible{outline:3px solid #a34a0b;outline-offset:2px}
+#staDialogLlaves h2{text-align:center}
+.sta-diag-audit{margin:18px 0;padding:15px;border:1px solid #e7ded4;border-radius:17px;background:#fff}
+.sta-diag-audit h3{margin:0 0 8px;font-size:18px}.sta-diag-audit>p{font-size:13px;line-height:1.5;color:#60564e;margin:0 0 14px}
+.sta-diag-progress{margin:16px 0 12px;font-size:13px}.sta-diag-progress progress{display:block;width:100%;height:9px;margin-top:8px;accent-color:#f97316}
+.sta-diag-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.sta-diag-kpis>div{border:1px solid currentColor;border-radius:10px;padding:9px;text-align:center;min-width:0}
+.sta-diag-kpis b,.sta-diag-kpis span{display:block}.sta-diag-kpis b{font-size:21px}.sta-diag-kpis span{font-size:11px}
+.sta-diag-correcto{color:#17643b;background:#eff8f1}.sta-diag-mejora{color:#80500d;background:#fff6e3}.sta-diag-incidencia{color:#a12727;background:#fff1f1}.sta-diag-no_probado{color:#575f6b;background:#f4f5f7}
+.sta-diag-module{border:1px solid #e9e1d8;border-radius:12px;margin:8px 0;overflow:hidden}
+.sta-diag-module summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:49px;cursor:pointer;padding:9px 11px;font-size:13px;font-weight:800;list-style:none}
+.sta-diag-module summary::-webkit-details-marker{display:none}.sta-diag-module summary::after{content:'›';font-size:19px;color:#a55518}.sta-diag-module[open] summary::after{transform:rotate(90deg)}
+.sta-diag-module summary small{margin-left:auto;font-size:10px;color:#65584e;flex:none}.sta-diag-module summary span{overflow-wrap:anywhere;min-width:0}
+.sta-diag-test{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 8px;border-top:1px solid #eee8e2;padding:11px;font-size:12px}.sta-diag-test strong{overflow-wrap:anywhere}.sta-diag-test p{grid-column:1/-1;color:#62584f;line-height:1.4;margin:0}.sta-diag-label{padding:4px 6px;border-radius:7px;font-size:10px;font-weight:800;white-space:nowrap}
+.sta-diag-note{font-size:11px;line-height:1.45;color:#61574e;margin:13px 0 0}
+@media(min-width:520px){.sta-diag-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:380px){#staDialogDispositivos .sta-dev-body{padding-inline:13px}.sta-diag-audit{padding:11px}}
 </style>
 </body>
 </html>
