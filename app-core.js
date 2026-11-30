@@ -61,15 +61,15 @@ function abrirRecuperarPassword(){ocultarPantallasAuth();const e=document.getEle
 function alternarPassword(id,boton){const input=document.getElementById(id);if(!input)return;input.type=input.type==='password'?'text':'password';if(boton)boton.textContent=input.type==='password'?'👁️':'🙈'}
 function staLlaveDisponible(){return !!(window.isSecureContext&&window.PublicKeyCredential&&supabaseClient.auth.signInWithPasskey)}
 function staMensajeErrorLlave(error){
-  if(error?.code==='passkey_disabled')return 'Las llaves de acceso aún no están activadas en Spirit. Usa Google o tu contraseña por ahora.';
+  if(error?.code==='passkey_disabled')return 'El acceso con biometría aún no está activado en Spirit. Usa Google o tu contraseña por ahora.';
   if(error?.code==='webauthn_credential_exists')return 'Esta llave ya está registrada en tu cuenta.';
   if(error?.code==='webauthn_credential_not_found')return 'No hay una llave registrada para Spirit en este dispositivo o gestor de contraseñas.';
   if(error?.name==='NotAllowedError'||error?.code==='ERROR_CEREMONY_ABORTED')return 'Se canceló la comprobación del dispositivo. Puedes volver a intentarlo.';
-  return 'No se pudo usar la llave de acceso. Inténtalo otra vez o entra con Google o tu contraseña.';
+  return 'No se pudo utilizar el acceso con biometría. Inténtalo otra vez o entra con Google o tu contraseña.';
 }
 async function staEntrarConLlave(){
   const mensaje=document.getElementById('loginMensaje'),boton=document.getElementById('btnEntrarLlave');
-  if(!staLlaveDisponible()){mensaje.textContent='Este navegador no admite llaves de acceso. Usa Google o tu contraseña.';return}
+  if(!staLlaveDisponible()){mensaje.textContent='Este navegador no admite el acceso con biometría. Usa Google o tu contraseña.';return}
   if(boton.disabled)return;
   boton.disabled=true;mensaje.textContent='Abriendo el desbloqueo del dispositivo…';
   try{
@@ -83,19 +83,19 @@ async function staAbrirLlaves(){
   if(!usuarioActual||!perfilActual?.aprobado)return;
   const dialogo=document.getElementById('staDialogLlaves');
   dialogo.showModal();
-  document.getElementById('staLlavesMensaje').textContent=staLlaveDisponible()?'Puedes registrar más de un dispositivo para conservar otra vía de entrada.':'Este navegador no admite llaves de acceso.';
+  document.getElementById('staLlavesMensaje').textContent=staLlaveDisponible()?'Puedes registrar más de un dispositivo para conservar otra vía de entrada.':'Este navegador no admite el acceso con biometría.';
   document.getElementById('staRegistrarLlave').disabled=!staLlaveDisponible();
   await staCargarLlaves();
 }
 async function staCargarLlaves(){
   const lista=document.getElementById('staListaLlaves');
-  lista.textContent='Consultando tus llaves…';
+  lista.textContent='Consultando tus métodos de acceso…';
   try{
     const {data,error}=await supabaseClient.auth.passkey.list();
     if(error)throw error;
     const llaves=Array.isArray(data)?data:(data?.passkeys||[]);
     lista.replaceChildren();
-    if(!llaves.length){lista.textContent='Todavía no has registrado ninguna llave de acceso.';return}
+    if(!llaves.length){lista.textContent='Todavía no has registrado ningún método de acceso con biometría.';return}
     llaves.forEach((llave,i)=>{
       const fila=document.createElement('div');
       fila.style.cssText='padding:12px 0;border-top:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:10px';
@@ -125,7 +125,7 @@ async function staRegistrarLlave(){
   try{
     const {error}=await supabaseClient.auth.registerPasskey();
     if(error)throw error;
-    mensaje.textContent='✅ Llave registrada. Ya puedes entrar con este método.';
+    mensaje.textContent='✅ Método registrado. Ya puedes entrar con este método.';
     await staCargarLlaves();
   }catch(error){console.warn('Registro de llave:',error?.code||error?.name);mensaje.textContent=staMensajeErrorLlave(error)}
   finally{boton.disabled=false}
@@ -1198,7 +1198,7 @@ function staRenderDispositivosEstado(){
   const esYo=staEsMiDispositivoObjetivo();
   const u=usuariosGestion.find(x=>String(x.usuario_id)===String(staDispositivoObjetivoId));
   const nombre=esYo?(perfilActual?.nombre||'Mi cuenta'):(u?.nombre||'Este usuario');
-  titulo.textContent=esYo?'🔔 Mis dispositivos y avisos push':'🔔 Dispositivos y avisos push';
+  titulo.textContent=esYo?'Mis dispositivos y avisos push':'Dispositivos y avisos push';
   sub.textContent=esYo?'Mi cuenta · '+nombre:nombre+' · Registro personal';
   const n=dispositivosNotificaciones(staDispositivoObjetivoId);
   estado.textContent=esYo?(avisosDesactivadosAqui()?'Avisos desactivados en este dispositivo.':
@@ -1208,6 +1208,7 @@ function staRenderDispositivosEstado(){
     n===null?'El número de dispositivos no está disponible. Puedes actualizarlo.':
     n===0?'🔕 No hay dispositivos registrados en esta cuenta.':
     `✅ ${n} ${n===1?'dispositivo registrado':'dispositivos registrados'} para recibir avisos.`;
+  estado.dataset.estado=esYo?(avisosDesactivadosAqui()||((typeof Notification!=='undefined')&&Notification.permission==='denied')?'inactivo':document.getElementById('zonaNotificaciones')?.classList.contains('config-ok')?'activo':'pendiente'):(n===null?'pendiente':n>0?'activo':'inactivo');
   document.getElementById('staBtnDesactivarEste')?.classList.toggle('hidden',!esYo||!soportePushDisponible()||avisosDesactivadosAqui());
   document.getElementById('staBtnProbarPush')?.classList.toggle('hidden',!esAdmin()||!staDispositivoObjetivoId);
   if(esYo){
@@ -2838,14 +2839,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Viabilidad y Hoy mejorados. Se ha añadido un permiso individual para corregir comunicados sin enviar otro push.';
+    if(texto)texto.textContent='Diagnóstico general, acceso con biometría y pantalla de notificaciones renovada.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
-    if(titulo)titulo.textContent='Viabilidad, Hoy y permisos de avisos';
-    if(texto)texto.textContent='Viabilidad por cuerdas, prioridades de Hoy y permiso individual para editar avisos. Pulsa «Actualizar ahora».';
+    if(titulo)titulo.textContent='Diagnóstico, biometría y avisos push';
+    if(texto)texto.textContent='Nuevo diagnóstico general, acceso con biometría y diseño de avisos push. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
@@ -4773,11 +4774,133 @@ async function staAbrirDiagnosticoTecnico(){
   if(!staTienePermiso('diagnostico'))return;
   let sw='No disponible';
   try{const reg=await navigator.serviceWorker?.getRegistration();sw=reg?.waiting?'Actualización pendiente':reg?.active?'Activo':'Sin registrar'}catch(_){}
-  const version=typeof STA_VERSION!=='undefined'?STA_VERSION:'2026-11-30-STA-AVISOS-69';
+  const version=STA_BUILD;
   const errores=staDiagnosticoErrores.length?staDiagnosticoErrores.map(e=>`<li><strong>${escapeHtml(e.tipo)}</strong><small>${escapeHtml(new Date(e.fecha).toLocaleString('es-ES'))}</small><span>${escapeHtml(e.detalle)}</span></li>`).join(''):'<li><span>No se han detectado errores en esta sesión.</span></li>';
-  abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
+  abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><section class="sta-diag-audit"><h3>Revisión general de la aplicación</h3><p>Comprueba las lecturas, la conexión y los componentes de cada módulo. No modifica datos ni envía avisos.</p><button class="btn-primary btn-full" type="button" onclick="staEjecutarDiagnosticoGeneral(this)">Revisar todos los apartados</button><div id="staDiagResultados" aria-label="Resultados del diagnóstico"></div></section><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
 }
 async function staCopiarDiagnosticoTecnico(boton){
-  const informe=[`Spirit to All · 2026-11-30-STA-AVISOS-69`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo} · ${e.detalle}`)].join('\n');
+  const informe=[`Spirit to All · 2026-11-30-STA-DIAGNOSTICO-70`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo}`),...staDiagInformeGeneral()].join('\n');
   try{await navigator.clipboard.writeText(informe);boton.textContent='✓ Informe copiado'}catch(_){boton.textContent='No se pudo copiar'}
+}
+
+
+// Diagnóstico de solo lectura.
+let staDiagnosticoUltimo=null;
+function staDiagRes(estado,detalle){return {estado,detalle}}
+
+function staDiagError(e){
+ const code=String(e?.code||'');
+ if(e?.name==='AbortError'||code==='57014'||/tiempo agotado/i.test(String(e?.message||'')))return staDiagRes('mejora','Tiempo de respuesta agotado. Comprueba la conexión y repite.');
+ if(['42501','PGRST301','PGRST302'].includes(code)||/no autorizado|sin permiso|acceso denegado/i.test(String(e?.message||'')))return staDiagRes('no_probado','El servidor no autoriza esta consulta con el perfil actual.');
+ return staDiagRes('incidencia','No se completó la consulta'+(/^[A-Z0-9]{5,12}$/.test(code)?' (código '+code+')':'')+'. Reintenta o comparte el informe.');
+}
+
+async function staDiagRpc(nombre,args={},forma='array'){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+ try{
+  const {data,error}=await supabaseClient.rpc(nombre,args).abortSignal(c.signal);
+  if(c.signal.aborted)throw Object.assign(new Error('Tiempo agotado'),{name:'AbortError'});
+  if(error)throw error;
+  if(forma==='array'&&!Array.isArray(data)||forma==='objeto'&&(!data||typeof data!=='object'||Array.isArray(data))||forma==='booleano'&&typeof data!=='boolean')throw new Error('Formato inesperado');
+  return data;
+ }finally{clearTimeout(t)}
+}
+
+function staDiagPruebas(){
+ const ok=d=>staDiagRes('correcto',d),no=d=>staDiagRes('no_probado',d),mej=d=>staDiagRes('mejora',d),mal=d=>staDiagRes('incidencia',d);
+ const perm=p=>staTienePermiso(p);
+ const ui=(nombre,nombres)=>[nombre,async()=>nombres.every(n=>typeof window[n]==='function')?ok('Componentes de interfaz cargados; acciones no ejecutadas.'):mal('Faltan componentes de interfaz. Actualiza la app.')];
+ const rpc=(nombre,fn,args={},p=null,forma='array')=>[nombre,async()=>{if(p&&!p())return no('Sin permiso para probar esta lectura.');await staDiagRpc(fn,args,forma);return ok('Consulta y formato correctos.')}];
+ let enc=null,acts=null,ficha=null,clientes=null,bolos=null;
+ const fecha=()=>enc?.fechas?.find(f=>Number(f.id)>0&&enc.eventos.some(e=>Number(e.id)===Number(f.evento_id)&&['abierto','confirmado'].includes(e.estado)));
+ const act=()=>acts?.find(f=>f.origen&&Number(f.referencia)>0);
+ const bolo=()=>bolos?.find(b=>Number(b.id)>0);
+ const btest=(nombre,fn,args,p=()=>perm('comercial'),forma='array')=>[nombre,async()=>{if(!p())return no('Sin permiso para esta lectura.');const b=bolo();if(!b)return no('No hay bolo de muestra accesible.');await staDiagRpc(fn,args(b),forma);return ok('Consulta de un bolo de muestra correcta.')}];
+ return [
+ {titulo:'Acceso, instalación y seguridad',pruebas:[
+ ['Conexión HTTPS',async()=>window.isSecureContext&&location.protocol==='https:'?ok('Contexto HTTPS seguro.'):mal('Contexto no seguro.')],
+ ['Sesión autenticada',async()=>{const {data,error}=await staConLimite(supabaseClient.auth.getUser(),10000,'Tiempo agotado');if(error)throw error;return data?.user?.id===usuarioActual?.id?ok('Sesión validada con el servidor.'):mal('La sesión no coincide. Inicia sesión de nuevo.')}],
+ rpc('Permisos individuales','sta_mis_permisos'),rpc('Configuración de accesos','sta_accesos_activados',{},null,'booleano'),
+ ['Versión publicada',async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);try{const r=await fetch('./version.json?diagnostico='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('Versión no disponible');const v=await r.json();return !v.build?mal('Versión remota no identificada.'):v.build===STA_BUILD?ok('Versión actualizada.'):mej('Existe otra versión publicada. Actualiza y repite.')}finally{clearTimeout(t)}}],
+ ['Service worker PWA',async()=>{if(!navigator.serviceWorker)return no('Navegador no compatible.');const r=await navigator.serviceWorker.getRegistration();return r?.active?ok('Service worker activo.'):mej('Service worker no activo.')}],
+ ['Notificaciones push',async()=>{if(typeof Notification==='undefined'||!navigator.serviceWorker)return no('Navegador no compatible con push.');if(Notification.permission!=='granted')return mej('Permiso de notificaciones no concedido en este dispositivo.');const r=await navigator.serviceWorker.getRegistration();return await r?.pushManager?.getSubscription()?ok('Suscripción local disponible. No se envió un push.'):mej('Sin suscripción local. Revisa Dispositivos y avisos push.')}],
+ ['Acceso con biometría',async()=>staLlaveDisponible()?ok('El navegador ofrece acceso mediante credencial del dispositivo. No se ha iniciado sesión ni registrado credenciales.'):no('Método no compatible en esta instalación.')],
+ ui('Usuarios, validación y permisos de gestión',['abrirGestionUsuarios','cargarSolicitudes','staPermisosAbrirEditor','staAbrirDispositivos'])
+ ]},
+ {titulo:'Encuestas, disponibilidad y viabilidad',pruebas:[
+ ['Encuestas, fechas y respuestas',async()=>{enc=await staDiagRpc('cargar_encuestas_usuario',{},'objeto');return ['eventos','fechas','respuestas'].every(k=>Array.isArray(enc[k]))?ok('Las tres listas se han leído.'):mal('La respuesta de encuestas está incompleta.')}],
+ ['Duplicados de encuestas y fechas',async()=>{if(!Array.isArray(enc?.eventos)||!Array.isArray(enc?.fechas))return no('Sin listas disponibles.');return ['eventos','fechas'].some(k=>new Set(enc[k].map(x=>String(x.id))).size!==enc[k].length)?mal('Hay identificadores duplicados.'):ok('Sin identificadores duplicados en las listas recibidas.')}],
+ ['Viabilidad por cuerda',async()=>{if(!perm('viabilidad'))return no('Sin permiso de viabilidad.');const f=fecha();if(!f)return no('No hay fecha activa de muestra.');await staDiagRpc('sta_respuestas_viabilidad',{p_fecha_evento_id:Number(f.id)});return ok('Respuestas por cuerda consultadas.')}],
+ ['Disponibilidad visible para el coro',async()=>{const f=fecha();if(!f)return no('No hay fecha activa de muestra.');await staDiagRpc('sta_disponibilidad_coro',{p_fecha_evento_id:Number(f.id)});return ok('Disponibilidad consultada.')}],
+ ui('Exportación, decisión y asistencia',['staMostrarDisponibilidad','staExportarViabilidadExcel','staDisponibilidadCoroHtml','abrirAsistenciaRealFecha'])
+ ]},
+ {titulo:'Próximos eventos, calendario y ensayos',pruebas:[
+ ['Próximas actuaciones',async()=>{acts=await staDiagRpc('sta_proximas_actuaciones');return ok('Listado recibido.')}],
+ ['Ficha del bolo',async()=>{const a=act();if(!a)return no('Sin actuación próxima de muestra.');ficha=await staDiagRpc('sta_ficha_bolo',{p_origen:a.origen,p_referencia:Number(a.referencia),p_seccion:null,p_datos:null},'objeto');return ok('Ficha de muestra recibida en modo lectura.')}],
+ ['Convocatoria, repertorio, vestuario y logística',async()=>ficha?['convocatoria','repertorio','vestuario','logistica'].every(k=>Object.prototype.hasOwnProperty.call(staCamposFicha,k))?ok('Definiciones de las cuatro secciones disponibles.'):mal('Faltan definiciones de secciones.'):no('Sin ficha de muestra.')],
+ ['Documento de vestuario',async()=>{const a=act();if(!a)return no('Sin actuación de muestra.');await staDiagRpc('sta_vestuario_documento',{p_origen:a.origen,p_referencia:Number(a.referencia),p_guardar:false},'objeto');return ok('Consulta de metadatos de vestuario correcta.')}],
+ ['Encuesta vinculada a la ficha',async()=>{if(!ficha?.evento_id)return no('Sin encuesta vinculada a la ficha de muestra.');await staDiagRpc('sta_fechas_disponibilidad_evento',{p_evento_id:Number(ficha.evento_id)});return ok('Vínculo consultado.')}],
+ rpc('Calendario de actuaciones','sta_bolos_confirmados_calendario'),rpc('Ensayos','listar_ensayos'),ui('Calendario y exportación de citas',['abrirCalendario','descargarICS','staAbrirFichaBolo'])
+ ]},
+ {titulo:'Hoy, producción y departamentos',pruebas:[
+ rpc('Tareas de Hoy','sta_tareas_hoy',{},()=>esGestor()),rpc('Listado de producción','sta_bolos_produccion',{},()=>esGestor()),rpc('Responsables y departamentos','sta_equipo_responsables',{},()=>esGestor()),
+ ['Marketing, Comercial, Creatividad y Logística',async()=>['marketing','comercial','creatividad','logistica'].every(id=>STA_PRODOPP_AREAS.some(a=>a.id===id))?ok('Los cuatro departamentos están definidos.'):mal('Falta una definición de departamento.')],
+ ['Lectura de tareas por área',async()=>{if(!esGestor())return no('Sin acceso a producción.');const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);try{const {error}=await supabaseClient.from('produccion_oportunidad_tareas').select('id,area').limit(1).abortSignal(c.signal);if(error)throw error;return ok('Consulta de tareas con los permisos del perfil correcta.')}finally{clearTimeout(t)}}],
+ ui('Producción, vestuario, alojamiento y hoja de ruta',['staProdOppAbrir','staProdOppVestuarioHtml','staProdOppLogisticaHtml','staProdOppHotelHtml','staCrmAbrirHojaRuta'])
+ ]},
+ {titulo:'Distribución comercial',pruebas:[
+ ['Clientes',async()=>{if(!perm('comercial'))return no('Sin permiso comercial.');clientes=await staDiagRpc('crm_listar_clientes',{p_busqueda:null,p_incluir_archivados:false});return ok('Listado de clientes recibido.')}],
+ ['Bolos y oportunidades',async()=>{if(!perm('comercial'))return no('Sin permiso comercial.');bolos=await staDiagRpc('crm_listar_bolos_con_coste',{p_cliente_id:null,p_estado:null});return ok('Listado de bolos recibido.')}],
+ ['Contactos',async()=>{if(!perm('comercial'))return no('Sin permiso comercial.');const c=clientes?.find(c=>Number(c.id)>0);if(!c)return no('Sin cliente de muestra.');await staDiagRpc('crm_listar_contactos',{p_cliente_id:Number(c.id)});return ok('Contactos de muestra consultados.')}],
+ btest('Seguimientos','crm_listar_seguimientos',b=>({p_oportunidad_id:Number(b.id)})),btest('Presupuesto vinculado','crm_obtener_presupuesto_oportunidad',b=>({p_oportunidad_id:Number(b.id)})),
+ btest('Logística y alojamiento','obtener_logistica_oportunidad',b=>({p_oportunidad_id:Number(b.id)}),()=>perm('logistica')),
+ ui('Formularios, presupuestos y facturas',['staCrmGuardarCliente','staCrmGuardarSeguimiento','staCrmPresupuesto','abrirPresupuestosDirecto','editarFactura'])
+ ]},
+ {titulo:'Contabilidad e informes',pruebas:[
+ rpc('Movimientos contables','listar_movimientos_contables',{p_anio:null,p_evento_id:null,p_area:null,p_tipo:null},()=>perm('contabilidad')),
+ rpc('Documentos y expedientes','listar_documentos_contables',{p_anio:null,p_evento_id:null,p_movimiento_id:null,p_area:null},()=>perm('contabilidad')),
+ rpc('Facturación','listar_facturas',{},()=>perm('contabilidad')||perm('comercial')),
+ rpc('Historial de informes','listar_informes_generados',{p_busqueda:null},()=>perm('informes')),
+ ui('Adjuntos, historial y generación de informes',['abrirNuevoDocumentoContable','abrirDocumentoContable','descargarDocumentoContable','abrirHistorialFacturaActual','abrirInformeAsistencia'])
+ ]},
+ {titulo:'Comunicados, colaboración y comunicaciones',pruebas:[
+ rpc('Comunicados del coro','sta_listar_avisos_con_imagen'),rpc('Échame una mano','sta_colab_listar'),rpc('Redes sociales','listar_redes_sociales'),
+ ui('Edición de avisos y adjuntos',['staEditarAvisoCoro','staGuardarEdicionAviso','staAvisoAdjuntosEditor']),
+ ui('WhatsApp y colaboración',['abrirPanelWhatsapp','prepararWhatsappRapido','staColabAbrir','staColabCompletar']),ui('Manual interactivo y búsqueda',['abrirManualUsuario','staResponderManual'])
+ ]}
+ ];
+}
+
+function staDiagResumen(resultados){
+ const s={correcto:0,mejora:0,incidencia:0,no_probado:0};
+ for(const g of resultados)for(const r of g.pruebas)if(Object.prototype.hasOwnProperty.call(s,r.estado))s[r.estado]++;
+ return s;
+}
+
+function staDiagPintar(zona,resultados,n,total,fin){
+ const s=staDiagResumen(resultados),labels={correcto:'Correcto',mejora:'Mejora',incidencia:'Incidencia',no_probado:'No probado'};
+ const abiertos=new Set([...zona.querySelectorAll('details[open]')].map(e=>e.dataset.grupo));
+ zona.innerHTML=`<div class="sta-diag-progress" role="status"><strong>${fin?'Revisión finalizada':'Revisando'} · ${n}/${total}</strong><progress max="${total}" value="${n}" aria-label="Progreso de revisión"></progress></div><div class="sta-diag-kpis">${Object.entries(s).map(([id,v])=>`<div class="sta-diag-${id}"><b>${v}</b><span>${labels[id]}</span></div>`).join('')}</div>${resultados.map((g,i)=>`<details class="sta-diag-module" data-grupo="${i}" ${abiertos.has(String(i))?'open':''}><summary><span>${escapeHtml(g.titulo)}</span><small>${g.pruebas.length}/${g.total}${g.pruebas.some(r=>r.estado==='incidencia')?' · Revisar':''}</small></summary>${g.pruebas.map(r=>`<div class="sta-diag-test"><strong>${escapeHtml(r.nombre)}</strong><span class="sta-diag-label sta-diag-${r.estado}">${labels[r.estado]}</span><p>${escapeHtml(r.detalle)}</p></div>`).join('')||'<p class="muted">Pendiente de comprobación.</p>'}</details>`).join('')}${fin?'<p class="sta-diag-note">Lecturas con tu perfil y datos de muestra. No verifica todas las acciones de escritura, entregas push, archivos reales, permisos de terceros ni cifrado integral.</p>':''}`;
+}
+
+async function staEjecutarDiagnosticoGeneral(boton){
+ if(!staTienePermiso('diagnostico')||boton.disabled)return;
+ const zona=document.getElementById('staDiagResultados'),uid=usuarioActual?.id;
+ if(!zona||!uid)return;
+ boton.disabled=true;boton.textContent='Revisando…';staDiagnosticoUltimo=null;
+ const grupos=staDiagPruebas(),resultados=grupos.map(g=>({titulo:g.titulo,total:g.pruebas.length,pruebas:[]}));
+ const total=grupos.reduce((n,g)=>n+g.pruebas.length,0);let n=0,siguiente=0;
+ const vigente=()=>zona.isConnected&&usuarioActual?.id===uid&&staTienePermiso('diagnostico');
+ staDiagPintar(zona,resultados,n,total,false);
+ try{
+  async function worker(){while(vigente()&&siguiente<grupos.length){const i=siguiente++;for(const [nombre,fn] of grupos[i].pruebas){if(!vigente())return;let r;const inicio=performance.now();try{r=await fn();if(r.estado==='correcto'&&performance.now()-inicio>3000)r=staDiagRes('mejora','Consulta correcta, pero superior a 3 segundos. Revisar rendimiento si se repite.')}catch(e){r=staDiagError(e)}if(!vigente())return;resultados[i].pruebas.push({nombre,...r});n++;staDiagPintar(zona,resultados,n,total,false)}}}
+  await Promise.all([worker(),worker(),worker()]);
+  if(!vigente())return;staDiagnosticoUltimo={uid,fecha:new Date().toISOString(),resultados,total};staDiagPintar(zona,resultados,n,total,true);
+ }finally{if(boton.isConnected){boton.disabled=false;boton.textContent='Repetir revisión general'}}
+}
+
+function staDiagInformeGeneral(){
+ const d=staDiagnosticoUltimo;if(!d||d.uid!==usuarioActual?.id)return [];
+ const s=staDiagResumen(d.resultados);
+ return ['','REVISIÓN GENERAL · '+new Date(d.fecha).toLocaleString('es-ES'),`${d.total} pruebas: ${s.correcto} correctas, ${s.mejora} mejoras, ${s.incidencia} incidencias, ${s.no_probado} no probadas.`,...d.resultados.flatMap(g=>['',g.titulo,...g.pruebas.map(r=>`${r.estado.toUpperCase()} · ${r.nombre}: ${r.detalle}`)]),'Solo lectura y comprobación de componentes; no certifica todas las operaciones ni la seguridad integral.'];
 }
