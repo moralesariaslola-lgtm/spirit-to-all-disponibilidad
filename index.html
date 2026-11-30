@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-11-30-STA-DISPONIBILIDAD-67">
+<meta name="sta-build" content="2026-11-30-STA-HOY-VIABILIDAD-68">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2258,6 +2258,18 @@ html:has(#staDialogDispositivos[open]){overflow:hidden}
 .sta-aviso-push-opcion small{color:#66594f}
 @media(max-width:350px){.sta-aviso-admin-acciones{grid-template-columns:1fr}}
 </style>
+<style id="sta-hoy-prioridades-v68">
+.sta-hoy-fold{margin:10px 0;border:1px solid #e8ded4;border-radius:13px;background:#fff;overflow:hidden}
+.sta-hoy-fold>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 13px;color:#47382c;font-size:14px;font-weight:800;cursor:pointer;list-style:none;overflow-wrap:anywhere}
+.sta-hoy-fold>summary::-webkit-details-marker{display:none}
+.sta-hoy-fold>summary::after{content:'›';margin-left:auto;font-size:22px;color:#a55518;flex:none}
+.sta-hoy-fold[open]>summary::after{transform:rotate(90deg)}
+.sta-hoy-fold>summary b{font-size:12px;border-radius:999px;background:#fff1e2;padding:4px 8px;flex:none}
+.sta-hoy-fold-body,.sta-hoy-event>.sta-control-list{padding:9px 10px 12px;border-top:1px solid #eee5dc}
+.sta-hoy-fold .sta-hoy-event{margin:6px 0}
+.sta-hoy-fold>summary:focus-visible{outline:2px solid #a34a0b;outline-offset:-3px}
+#viabilidadEvento .sta-disponibilidad-coro-contenido{padding-top:2px}
+</style>
 </head>
 
 <style id="sta-v14-polish">
@@ -2975,7 +2987,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=67"></script>
+<script src="./app-core.js?v=68"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
@@ -3043,8 +3055,8 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <div class="update-row">
     <div class="update-icon">↻</div>
     <div class="update-copy">
-      <strong>Disponibilidad del coro</strong>
-      <p>Ya puedes consultar quién va, quién no y quién está pendiente, agrupado por cuerda, banda y Dirección.</p>
+      <strong>Viabilidad y Hoy mejorados</strong>
+      <p>Respuestas por cuerdas y Dirección; tareas inmediatas separadas de las demás gestiones.</p>
     </div>
   </div>
   <div class="update-actions">
@@ -3188,7 +3200,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-crm-kpi-accion .sta-crm-kpi-hint{display:block!important;color:#a8581d!important;font-size:9px!important;font-weight:750!important;line-height:1.3;margin-top:5px}
 @media(hover:hover){.sta-crm-overview .sta-crm-kpi-accion:hover{border-color:#e89c52!important;background:#fffaf4!important}}
 </style>
-<script id="sta-crm-opportunities-js" src="./app-crm.js?v=66"></script>
+<script id="sta-crm-opportunities-js" src="./app-crm.js?v=68"></script>
 
 <style id="sta-event-ux-20261026">
 .sta-prod-active-panel{border-radius:15px!important;overflow:visible!important}
