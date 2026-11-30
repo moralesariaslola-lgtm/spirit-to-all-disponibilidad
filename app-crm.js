@@ -641,8 +641,45 @@ async function staAbrirTareaHoy(bolo,area,tarea){
   staProdOppCambiarArea(area);
   staProdOppEditarTarea(tarea);
 }
+function staHoyFechaLocal(){
+  return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+
+function staHoyPlegable(titulo,contenido){
+  return contenido?`<details class="sta-hoy-fold"><summary>${escapeHtml(titulo)}</summary><div class="sta-hoy-fold-body">${contenido}</div></details>`:'';
+}
+
+function staHoyAgruparTareas(tareas,render){
+  const grupos=new Map();
+  for(const t of tareas){
+    const id=String(t.oportunidad_id);
+    if(!grupos.has(id))grupos.set(id,{titulo:t.oportunidad||'Evento',tareas:[]});
+    grupos.get(id).tareas.push(t);
+  }
+  return [...grupos.values()].map(g=>`<details class="sta-hoy-fold sta-hoy-event"><summary><span>${escapeHtml(g.titulo)}</span><b>${g.tareas.length}</b></summary><div class="sta-control-list">${g.tareas.map(render).join('')}</div></details>`).join('');
+}
+
+function staHoyClasificarTareas(tareas,hoy){
+  const vencidas=[],dia=[],proximas=[],sinAsignar=[];
+  for(const t of tareas){
+    const fecha=t.fecha_limite?String(t.fecha_limite).slice(0,10):'';
+    if(t.grupo==='sin_asignar'){sinAsignar.push(t);continue}
+    if(fecha&&fecha<hoy)vencidas.push(t);
+    else if(fecha===hoy)dia.push(t);
+    else if(fecha)proximas.push(t);
+    else sinAsignar.push(t);
+  }
+  return {vencidas,dia,proximas,sinAsignar};
+}
+
+function staHoyTareasHtml(tareas,render){
+  const hoy=staHoyFechaLocal(),{vencidas,dia,proximas,sinAsignar}=staHoyClasificarTareas(tareas,hoy);
+  const seccion=(titulo,items)=>items.length?`<section class="sta-control-section"><div class="sta-control-title"><strong>${escapeHtml(titulo)}</strong></div>${staHoyAgruparTareas(items,render)}</section>`:'';
+  return `<div class="sta-hoy-dashboard"><div class="sta-sheet-intro"><strong>Prioridades de hoy</strong><p>Solo vencimientos inmediatos. Las demás tareas siguen disponibles más abajo.</p></div>${seccion('Vencen hoy',dia)}${seccion('Vencidas',vencidas)}${!dia.length&&!vencidas.length?'<p class="sta-hoy-clear">No hay tareas con vencimiento inmediato.</p>':''}${staHoyPlegable('Próximos 7 días · '+proximas.length,seccion('Próximas',proximas))}${staHoyPlegable('Sin asignar · '+sinAsignar.length,seccion('Por organizar',sinAsignar))}</div>`;
+}
+
 async function staMostrarHoyGestor(){
-  abrirStaSheet('Hoy','<p class="sta-sheet-intro">Cargando tareas de tus áreas…</p>');
+  abrirStaSheet('Hoy','<p class="sta-sheet-intro">Cargando prioridades de tus áreas…</p>');
   const body=document.getElementById('staSheetBody');
   const carga=body.firstElementChild;
   const {data,error}=await supabaseClient.rpc('sta_tareas_hoy');
@@ -650,14 +687,13 @@ async function staMostrarHoyGestor(){
   if(error){body.textContent='No se pudieron cargar las tareas de tus áreas.';staHoyPrepararCambios();return}
   const areas=STA_PRODOPP_AREAS;
   const tareas=(data||[]).filter(t=>areas.some(a=>a.id===t.area));
-  body.innerHTML=[['vencida','Vencidas','🔴'],['proxima','Vencen en los próximos 7 días','🟠'],['sin_asignar','Sin asignar','📋']]
-    .map(([id,titulo,ico])=>staControlBloque(titulo,ico,tareas.filter(t=>t.grupo===id),t=>{
-      const area=areas.find(a=>a.id===t.area);
-      return staControlFila(ico,t.titulo,[area.nombre,t.oportunidad,t.fecha_limite?staFmtFechaCorta(t.fecha_limite):''].filter(Boolean).join(' · '),
-        "staAbrirTareaHoy("+Number(t.oportunidad_id)+",'"+area.id+"',"+Number(t.tarea_id)+")");
-    },'Sin tareas.')).join('');
+  body.innerHTML=staHoyTareasHtml(tareas,t=>{
+    const area=areas.find(a=>a.id===t.area);
+    return staControlFila('📋',t.titulo,[area.nombre,t.responsable,t.fecha_limite?staFmtFechaCorta(t.fecha_limite):'Sin fecha'].filter(Boolean).join(' · '),"staAbrirTareaHoy("+Number(t.oportunidad_id)+",'"+area.id+"',"+Number(t.tarea_id)+")");
+  });
   staHoyPrepararCambios();
 }
+
 function staHoyPrepararCambios(){
   const cuerpo=document.getElementById('staSheetBody');
   const zona=document.createElement('div');
@@ -699,23 +735,26 @@ async function abrirCentroControl(){
   if(!esGestor())return;
   if(!esAdmin())return staMostrarHoyGestor();
   abrirStaSheet('Hoy','<div class="sta-sheet-intro"><strong>📍 Centro de control</strong><p>Reuniendo lo que necesita atención…</p></div>');
-  const body=document.getElementById('staSheetBody');
+  const body=document.getElementById('staSheetBody'),carga=body.firstElementChild;
+  const vigente=()=>body.firstElementChild===carga&&!document.getElementById('staSheetBackdrop').classList.contains('hidden');
   try{
     const {data,error}=await supabaseClient.rpc('crm_centro_control');if(error)throw error;
+    if(!vigente())return;
     const d=data||{},acciones=d.acciones||[],encuestas=d.encuestas||[],tareas=d.tareas||[],aloj=d.alojamiento||[],pres=d.presupuestos||[],prox=d.proximos||[];
-    const total=acciones.length+encuestas.length+tareas.length+aloj.length+pres.length;
-    body.innerHTML=`<div class="sta-hoy-dashboard"><div class="sta-control-hero ${total?'attention':'ok'}"><span class="ico">${total?'📍':'✅'}</span><div><strong>${total?`${total} asunto${total===1?'':'s'} para revisar`:'Todo controlado'}</strong><small>${total?'Abre cada asunto para resolverlo en su apartado.':'No hay asuntos que requieran atención ahora.'}</small></div></div><div class="sta-hoy-metrics"><span><b>${encuestas.length}</b> Encuestas</span><span><b>${tareas.length}</b> Tareas</span><span><b>${aloj.length}</b> Alojamientos</span></div><h3 class="sta-hoy-heading">Necesita atención</h3>`+
-      staControlBloque('Encuestas por responder','⏳',encuestas,e=>staControlFila('⏳',e.titulo,`${staFmtFechaCorta(e.fecha)} · ${Number(e.pendientes||0)} pendiente${Number(e.pendientes||0)===1?'':'s'} · Ver viabilidad`,`staControlAbrirViabilidad(${Number(e.evento_id)},${Number(e.fecha_id)})`),'',true)+
-      staControlBloque('Tareas de Producción','🎬',tareas,t=>staControlFila(t.prioridad===0?'🔴':'🟠',t.titulo,`${t.oportunidad}${t.responsable?' · '+t.responsable:''} · ${staFmtFechaCorta(t.fecha_limite)}`,`staControlAbrirProduccion(${Number(t.oportunidad_id)})`,t.prioridad===0?'danger':''),'',true)+
-      staControlBloque('Alojamiento','🏨',aloj,a=>staControlFila('🏨',a.titulo,`${a.cliente} · ${staFmtFechaCorta(a.fecha_prevista)} · ${String(a.pernocta_estado||'pendiente').replaceAll('_',' ')} · Gestionar alojamiento`,`staControlAbrirAlojamiento(${Number(a.oportunidad_id)})`),'',true)+
-      staControlBloque('Acciones comerciales','🤝',acciones,a=>staControlFila(a.prioridad===0?'🔴':a.prioridad===1?'🟠':'🟡',a.titulo,`${a.cliente}${a.fecha?' · '+staFmtFechaCorta(a.fecha):''}${a.detalle?' · '+a.detalle:''}`,`staCrmAbrirOportunidad(${Number(a.oportunidad_id)})`,a.prioridad===0?'danger':''),'',true)+
-      staControlBloque('Presupuestos esperando respuesta','€',pres,p=>staControlFila('€',p.oportunidad,`${p.cliente} · enviado hace varios días`,`staCrmAbrirOportunidad(${Number(p.oportunidad_id)})`),'',true)+
-      (total?'':'<p class="sta-hoy-clear">✅ Sin gestiones pendientes. Consulta las próximas actuaciones abajo.</p>')+
-      `<h3 class="sta-hoy-heading sta-hoy-secondary">En el horizonte</h3>`+
-      staControlBloque('Próximos eventos','📅',prox,e=>staControlFila('📅',e.titulo,`${staFmtFechaCorta(e.fecha)}${e.hora?' · '+staFmtHora(e.hora):''}${e.lugar?' · '+e.lugar:''}`,`staControlAbrirEncuesta(${Number(e.evento_id)},${Number(e.fecha_id)})`),'No hay eventos confirmados en los próximos 14 días.')+'</div>';
+    const hoy=staHoyFechaLocal();
+    const tarea=t=>staControlFila('📋',t.titulo,[STA_PRODOPP_AREAS.find(a=>a.id===t.area)?.nombre||t.area,t.responsable,staFmtFechaCorta(t.fecha_limite)].filter(Boolean).join(' · '),`staControlAbrirProduccion(${Number(t.oportunidad_id)})`,t.prioridad===0?'danger':'');
+    const accion=a=>staControlFila(a.prioridad===0?'🔴':'🟠',a.titulo,`${a.cliente}${a.fecha?' · '+staFmtFechaCorta(a.fecha):''}${a.detalle?' · '+a.detalle:''}`,`staCrmAbrirOportunidad(${Number(a.oportunidad_id)})`,a.prioridad===0?'danger':'');
+    const encuesta=e=>staControlFila('⏳',e.titulo,`${staFmtFechaCorta(e.fecha)} · ${Number(e.pendientes||0)} pendientes · Ver viabilidad`,`staControlAbrirViabilidad(${Number(e.evento_id)},${Number(e.fecha_id)})`);
+    const ahora=acciones.filter(a=>a.fecha&&String(a.fecha).slice(0,10)<=hoy);
+    const luego=acciones.filter(a=>!ahora.includes(a));
+    const encHoy=encuestas.filter(e=>e.fecha&&String(e.fecha).slice(0,10)===hoy);
+    const encResto=encuestas.filter(e=>!encHoy.includes(e));
+    const bloque=(titulo,ico,items,render)=>staControlBloque(titulo,ico,items,render,'',true);
+    body.innerHTML=staHoyTareasHtml(tareas,tarea)+`<div class="sta-hoy-dashboard">${bloque('Acciones comerciales de hoy y vencidas','🤝',ahora,accion)}${bloque('Encuestas de eventos de hoy','⏳',encHoy,encuesta)}${staHoyPlegable('Otras gestiones de las áreas',bloque('Encuestas por responder','⏳',encResto,encuesta)+bloque('Alojamiento','🏨',aloj,a=>staControlFila('🏨',a.titulo,`${a.cliente} · ${staFmtFechaCorta(a.fecha_prevista)} · ${String(a.pernocta_estado||'pendiente').replaceAll('_',' ')}`,`staControlAbrirAlojamiento(${Number(a.oportunidad_id)})`))+bloque('Próximas acciones comerciales','🤝',luego,accion)+bloque('Presupuestos esperando respuesta','€',pres,p=>staControlFila('€',p.oportunidad,`${p.cliente} · enviado hace varios días`,`staCrmAbrirOportunidad(${Number(p.oportunidad_id)})`)))}${staHoyPlegable('Próximos eventos',staControlBloque('Próximos eventos','📅',prox,e=>staControlFila('📅',e.titulo,`${staFmtFechaCorta(e.fecha)}${e.hora?' · '+staFmtHora(e.hora):''}${e.lugar?' · '+e.lugar:''}`,`staControlAbrirEncuesta(${Number(e.evento_id)},${Number(e.fecha_id)})`),'No hay eventos confirmados en los próximos 14 días.'))}</div>`;
     staHoyPrepararCambios();
-  }catch(e){console.error(e);body.innerHTML=`<div class="sta-sheet-intro"><strong>❌ No se ha podido cargar el centro de control.</strong><p>${escapeHtml(e.message||'')}</p></div>`;staHoyPrepararCambios()}
+  }catch(e){if(!vigente())return;console.error(e);body.innerHTML=`<div class="sta-sheet-intro"><strong>❌ No se ha podido cargar el centro de control.</strong><p>${escapeHtml(e.message||'')}</p></div>`;staHoyPrepararCambios()}
 }
+
 function staControlAbrirEncuesta(eventoId,fechaId){cerrarStaSheet();seleccionarEvento(Number(eventoId),'encuestas');setTimeout(()=>{if(fechaId){try{seleccionarFechaEvento?.(Number(fechaId))}catch(_){}}},250)}
 async function staControlAbrirViabilidad(eventoId,fechaId){
   if(!staTienePermiso('viabilidad'))return;
