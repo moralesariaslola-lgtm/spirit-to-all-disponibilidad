@@ -91,7 +91,7 @@ async function staPermisosGuardarEditor(uid,boton){
 }
 function staUsuariosAreasEditor(uid){
  const u=staEquipoResponsables.find(x=>x.id===uid),areas=u?.areas||[];
- return `<div class="sta-user-depts"><button class="btn-light" type="button" onclick="staPermisosAbrirEditor('${escapeHtml(uid)}')">Permisos individuales</button><fieldset><legend>Departamentos de gestión</legend>${STA_DEPARTAMENTOS.map(a=>`<label><input type="checkbox" data-sta-area="${a.id}" data-sta-user="${escapeHtml(uid)}" ${areas.includes(a.id)?'checked':''}> ${escapeHtml(a.label)}</label>`).join('')}</fieldset><button type="button" class="btn-light" onclick="staUsuariosGuardarAreas('${escapeHtml(uid)}')">Guardar departamentos</button><small id="staAreasMsg-${escapeHtml(uid)}" class="muted"></small></div>`;
+ return `<div class="sta-user-depts"><button class="btn-light" type="button" onclick="staPermisosAbrirEditor('${escapeHtml(uid)}')">Permisos individuales</button><fieldset><legend>Departamentos de gestión</legend>${STA_DEPARTAMENTOS.map(a=>`<label><input type="checkbox" data-sta-area="${a.id}" data-sta-user="${escapeHtml(uid)}" ${areas.includes(a.id)?'checked':''}> ${escapeHtml(staVisualTitulo(a.label))}</label>`).join('')}</fieldset><button type="button" class="btn-light" onclick="staUsuariosGuardarAreas('${escapeHtml(uid)}')">Guardar departamentos</button><small id="staAreasMsg-${escapeHtml(uid)}" class="muted"></small></div>`;
 }
 async function staUsuariosGuardarAreas(uid){
  if(!esAdmin())return;
@@ -151,7 +151,7 @@ function staColabRender(){
  const areaBtn=(v,l)=>`<button type="button" class="sta-help-tab ${staColabArea===v?'active':''}" onclick="staColabArea='${v}';staColabRender()">${l}</button>`;
  b.innerHTML=`<div class="sta-help-head"><strong>🤝 Echa una mano</strong><p>Pequeñas tareas para sacar adelante el coro. No tienes que pertenecer al departamento. Pulsa «Me apunto» y quedará registrado tu nombre.</p></div>
  <div class="sta-help-tabs" aria-label="Ver tareas">${filtro('abiertas','Disponibles')}${filtro('mias','Mis tareas')}${filtro('todas','Todas')}</div>
- <div class="sta-help-tabs" aria-label="Filtrar departamento">${areaBtn('todas','Todos')}${STA_DEPARTAMENTOS.map(a=>areaBtn(a.id,a.ico+' '+a.label)).join('')}</div>
+ <div class="sta-help-tabs" aria-label="Filtrar departamento">${areaBtn('todas','Todos')}${STA_DEPARTAMENTOS.map(a=>areaBtn(a.id,a.ico+' '+staVisualTitulo(a.label))).join('')}</div>
  ${gestor?`<button class="btn-primary btn-full" style="margin:0 0 12px" type="button" onclick="staColabEditar(null)">＋ Publicar tarea para el coro</button>`:''}
  ${tareas.length?tareas.map(staColabTarjeta).join(''):'<div class="sta-crm-empty">Por ahora no hay tareas con este filtro.</div>'}`;
 }
@@ -197,7 +197,7 @@ function staColabEditar(id){
  const areas=STA_DEPARTAMENTOS.filter(a=>staGestionaArea(a.id));
  if(!areas.length||(id&&!staGestionaArea(t.area)))return;
  pushStaSheet(id?'Editar tarea pública':'Publicar tarea',`<div class="sta-help-editor"><div class="sta-sheet-intro"><strong>Una tarea abierta para ayudar</strong><p>Esta información será visible para todas las personas aprobadas del coro. No escribas datos privados ni decisiones de Junta.</p></div>
- <label>Departamento<select id="colabArea">${areas.map(a=>`<option value="${a.id}" ${t.area===a.id?'selected':''}>${escapeHtml(a.label)}</option>`).join('')}</select></label>
+ <label>Departamento<select id="colabArea">${areas.map(a=>`<option value="${a.id}" ${t.area===a.id?'selected':''}>${escapeHtml(staVisualTitulo(a.label))}</option>`).join('')}</select></label>
  <label>¿Qué hay que hacer?<input id="colabTitulo" maxlength="160" value="${escapeHtml(t.titulo||'')}" placeholder="Ej.: Ayudar con los carteles"></label>
  <label>Descripción<textarea id="colabDescripcion" maxlength="1500" rows="3" placeholder="Explica la tarea y qué se necesita">${escapeHtml(t.descripcion||'')}</textarea></label>
  <label>Fecha límite (opcional)<input id="colabFecha" type="date" value="${escapeHtml(t.fecha_limite||'')}"></label>
