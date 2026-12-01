@@ -50,7 +50,87 @@ let whatsappBolosDisponibles=[],whatsappSeleccion=null,whatsappCargaEnCurso=fals
 let ensayosActuales=[],respuestasEnsayosUsuario=new Map(),fechaCalendarioActiva=null,contadorFechaEdicion=0,limiteHistorial=20;
 let staInfoTecnicaPublicaCache=new Map(),staVestuarioPublicoCache=new Map();
 let origenDetalleEvento='encuestas';
-const CUERDAS=[{id:1,nombre:'Soprano 1'},{id:2,nombre:'Soprano 2'},{id:3,nombre:'Alto 1'},{id:4,nombre:'Alto 2'},{id:5,nombre:'Tenores'},{id:6,nombre:'Bajos'},{id:7,nombre:'Banda'}];
+const CUERDAS=[{id:1,nombre:'Soprano 1'},{id:2,nombre:'Soprano 2'},{id:3,nombre:'Alto 1'},{id:4,nombre:'Alto 2'},{id:5,nombre:'Tenor'},{id:6,nombre:'Bajo'},{id:7,nombre:'Banda'}];
+
+const STA_VISUAL_CATALOGO={"t_dziszs":{"base":"Accede a Spirit to All","group":"Títulos y apartados"},"t_1v5c7qz":{"base":"¿Es tu primera vez?","group":"Títulos y apartados"},"t_1w5u7kg":{"base":"Crear cuenta","group":"Títulos y apartados"},"t_1woctck":{"base":"Opciones de acceso","group":"Títulos y apartados"},"t_cb7bqx":{"base":"Nueva contraseña","group":"Títulos y apartados"},"t_ak61pp":{"base":"Completa tu perfil","group":"Títulos y apartados"},"t_1oj021z":{"base":"Solicitud enviada","group":"Títulos y apartados"},"t_1ab48jf":{"base":"Activa el aviso de aprobación","group":"Títulos y apartados"},"t_qnluf2":{"base":"Cuenta inactiva","group":"Títulos y apartados"},"t_8dzoae":{"base":"Solicitudes de acceso","group":"Títulos y apartados"},"t_sir8dw":{"base":"Usuarios","group":"Títulos y apartados"},"t_jo4s4g":{"base":"Avisos push","group":"Títulos y apartados"},"t_14f2cia":{"base":"Nueva encuesta","group":"Títulos y apartados"},"t_1n5mqpi":{"base":"Editar encuesta","group":"Títulos y apartados"},"t_12oy6re":{"base":"Fechas, respuestas y viabilidad","group":"Títulos y apartados"},"t_azj5tp":{"base":"Administrar ensayos","group":"Títulos y apartados"},"t_1s4uxpf":{"base":"Presupuestos y facturación","group":"Títulos y apartados"},"t_1v46fyc":{"base":"Facturas","group":"Títulos y apartados"},"t_16w61nj":{"base":"Contabilidad","group":"Títulos y apartados"},"t_tkhcee":{"base":"Documentación","group":"Títulos y apartados"},"t_1frhw49":{"base":"Expedientes","group":"Títulos y apartados"},"t_10f77fb":{"base":"Calendario","group":"Títulos y apartados"},"t_1idc5xj":{"base":"WhatsApp","group":"Títulos y apartados"},"t_1i84jht":{"base":"Mis encuestas","group":"Títulos y apartados"},"t_1x9xzyx":{"base":"Ensayos por confirmar","group":"Títulos y apartados"},"t_3yiiba":{"base":"Spirit to All","group":"Títulos y apartados"},"t_142xd9u":{"base":"Material del coro","group":"Títulos y apartados"},"t_r96sfw":{"base":"Repertorio","group":"Títulos y apartados"},"t_7bgomg":{"base":"Canciones","group":"Títulos y apartados"},"t_5km6mj":{"base":"Solistas","group":"Títulos y apartados"},"t_134ij42":{"base":"Vídeos / playlist","group":"Títulos y apartados"},"t_1i37ik3":{"base":"Editar repertorio","group":"Títulos y apartados"},"t_1eitk3u":{"base":"Pendientes y respuestas","group":"Inicio y accesos"},"t_nwpn43":{"base":"Mensajes","group":"Inicio y accesos"},"t_1n0eofk":{"base":"Avisos para el coro","group":"Inicio y accesos"},"t_1mipdtm":{"base":"Próximos eventos","group":"Inicio y accesos"},"t_r80eqp":{"base":"Actuaciones confirmadas","group":"Inicio y accesos"},"t_bzdjr4":{"base":"Eventos y fechas","group":"Inicio y accesos"},"t_es9sxt":{"base":"Echa una mano","group":"Inicio y accesos"},"t_xvq5wy":{"base":"Tareas abiertas para todo el coro","group":"Inicio y accesos"},"t_1mik50g":{"base":"Material","group":"Inicio y accesos"},"t_1unq9p2":{"base":"Google Drive","group":"Inicio y accesos"},"t_1cas3fc":{"base":"Redes","group":"Inicio y accesos"},"t_11eahhp":{"base":"Enlaces oficiales configurables","group":"Inicio y accesos"},"t_1897y33":{"base":"Dispositivos y avisos push","group":"Inicio y accesos"},"t_1lkg0f2":{"base":"Activar y comprobar avisos","group":"Inicio y accesos"},"t_3t9jr3":{"base":"Acceso con biometría","group":"Inicio y accesos"},"t_naz35p":{"base":"Huella, rostro o PIN","group":"Inicio y accesos"},"t_9baacj":{"base":"Manual","group":"Inicio y accesos"},"t_9dn8ay":{"base":"Ayuda y guía de uso","group":"Inicio y accesos"},"t_ql4mdt":{"base":"Seguridad","group":"Inicio y accesos"},"t_1mgokxp":{"base":"Privacidad y cifrado","group":"Inicio y accesos"},"t_1vmw2gz":{"base":"Hoy","group":"Inicio y accesos"},"t_8fjkng":{"base":"Qué necesita atención ahora","group":"Inicio y accesos"},"t_ufg2vq":{"base":"Clientes","group":"Inicio y accesos"},"t_134b40h":{"base":"Crear cliente, bolos y seguimiento","group":"Inicio y accesos"},"t_1e78491":{"base":"Producción","group":"Inicio y accesos"},"t_1xv2ct7":{"base":"Trabajar el bolo aunque aún no haya encuesta","group":"Inicio y accesos"},"t_150ir8u":{"base":"Viabilidad","group":"Inicio y accesos"},"t_1v5h1i2":{"base":"Respuestas y decisión de Dirección","group":"Inicio y accesos"},"t_cx6oo6":{"base":"Encuestas","group":"Inicio y accesos"},"t_914epb":{"base":"Disponibilidad y gestión de eventos","group":"Inicio y accesos"},"t_1i6cic0":{"base":"Gestión económica","group":"Inicio y accesos"},"t_1uqh73m":{"base":"Gastos, ingresos y documentación","group":"Inicio y accesos"},"t_xhcj62":{"base":"Mensajes preparados","group":"Inicio y accesos"},"t_1i7ni0r":{"base":"Contacto comercial","group":"Inicio y accesos"},"t_ia25jd":{"base":"Captación y presentación","group":"Inicio y accesos"},"t_gs0jd8":{"base":"Informes","group":"Inicio y accesos"},"t_13ewodz":{"base":"Asistencia y Excel","group":"Inicio y accesos"},"t_1ti7ai8":{"base":"Diagnóstico técnico","group":"Inicio y accesos"},"t_1wrp93z":{"base":"Versión, conexión y errores","group":"Inicio y accesos"},"t_3cw9tt":{"base":"Accesos y permisos","group":"Inicio y accesos"},"t_abnxvl":{"base":"Enviar mensaje","group":"Inicio y accesos"},"t_1ym9sr5":{"base":"Publicar · push opcional","group":"Inicio y accesos"},"t_nob7yk":{"base":"Disponibilidad del coro","group":"Títulos y apartados"},"t_1r42ll0":{"base":"Decisión de Dirección","group":"Títulos y apartados"},"t_qgz14a":{"base":"Datos del contacto","group":"Títulos y apartados"},"t_agbs0w":{"base":"Canales incluidos","group":"Títulos y apartados"},"t_1jp8zgv":{"base":"Hora de llegada de cada grupo","group":"Títulos y apartados"},"t_1wbfbit":{"base":"Gestión del bolo","group":"Títulos y apartados"},"t_jebr66":{"base":"Economía","group":"Títulos y apartados"},"t_15b386g":{"base":"Próximos ensayos","group":"Títulos y apartados"},"t_bipxvd":{"base":"Revisión general de la aplicación","group":"Títulos y apartados"},"t_r79dmq":{"base":"Errores recientes de esta sesión","group":"Títulos y apartados"},"t_1urmbij":{"base":"Mensajes de Spirit","group":"Ventanas y fichas"},"t_kkte4z":{"base":"Editar mensaje","group":"Ventanas y fichas"},"t_1mrvgeh":{"base":"Nuevo mensaje","group":"Ventanas y fichas"},"t_1o8lfqt":{"base":"Pendientes de responder","group":"Ventanas y fichas"},"t_ot22z5":{"base":"Informe anual de eventos","group":"Ventanas y fichas"},"t_v5zztc":{"base":"Informe de asistencia","group":"Ventanas y fichas"},"t_jxww0c":{"base":"Control de participantes","group":"Ventanas y fichas"},"t_53rvwy":{"base":"Cómo llegar","group":"Ventanas y fichas"},"t_1qk02cf":{"base":"Ficha del bolo","group":"Ventanas y fichas"},"t_12kuw4y":{"base":"Quién va","group":"Ventanas y fichas"},"t_1b89yfe":{"base":"Esto es lo que he encontrado","group":"Títulos y apartados"},"t_1p0dtjp":{"base":"Vestuario del evento","group":"Títulos y apartados"},"t_13n2qp2":{"base":"Sonido, montaje y desmontaje","group":"Títulos y apartados"},"t_oan8te":{"base":"Manual de usuario","group":"Ventanas y fichas"},"t_19rk0lk":{"base":"Pendientes","group":"Ventanas y fichas"},"t_1l7h9z5":{"base":"Enviar recordatorio","group":"Ventanas y fichas"},"t_19dlb71":{"base":"Asistencia real","group":"Ventanas y fichas"},"t_1ri4n1x":{"base":"Vestuario","group":"Ventanas y fichas"},"t_yl5253":{"base":"Información técnica","group":"Ventanas y fichas"},"t_1ewxqlt":{"base":"Movimientos","group":"Títulos y apartados"},"t_vcziom":{"base":"Documentos","group":"Títulos y apartados"},"t_143y1js":{"base":"Archivar documentación","group":"Ventanas y fichas"},"t_5pegdd":{"base":"Documento","group":"Ventanas y fichas"},"t_1e0yo44":{"base":"Documentos del movimiento","group":"Ventanas y fichas"},"t_17reko5":{"base":"Historial de auditoría","group":"Ventanas y fichas"},"t_1gbcosx":{"base":"Historial comercial","group":"Títulos y apartados"},"t_1fz5qed":{"base":"Qué falta por revisar","group":"Títulos y apartados"},"t_bqtvwc":{"base":"Cliente y contactos","group":"Títulos y apartados"},"t_6c7r9s":{"base":"Evento","group":"Títulos y apartados"},"t_oe54vm":{"base":"Logística","group":"Títulos y apartados"},"t_1r6pmss":{"base":"Alojamiento","group":"Títulos y apartados"},"t_v9mcdc":{"base":"Presupuesto","group":"Títulos y apartados"},"t_1djjs9e":{"base":"Clientes y bolos","group":"Ventanas y fichas"},"t_gt5kuv":{"base":"Nuevo seguimiento","group":"Ventanas y fichas"},"t_hq0etz":{"base":"Crear encuesta desde bolo","group":"Ventanas y fichas"},"t_k46dse":{"base":"Tarea","group":"Ventanas y fichas"},"t_xz4iuu":{"base":"Hoja de ruta","group":"Ventanas y fichas"},"t_11n1j28":{"base":"Permisos individuales","group":"Ventanas y fichas"},"t_1r6pkhp":{"base":"Ver disponibilidad","group":"Títulos y apartados"},"t_1sf3e5r":{"base":"Marketing","group":"Títulos y apartados"},"t_1bm4gyr":{"base":"Distribución comercial","group":"Títulos y apartados"},"t_k8nmjw":{"base":"Creatividad y vestuario","group":"Títulos y apartados"},"t_q5x6o7":{"base":"Tareas","group":"Títulos y apartados"},"t_vcvkrr":{"base":"Ensayos","group":"Títulos y apartados"},"t_1f99i95":{"base":"Presupuestos","group":"Títulos y apartados"},"t_1ku2y3a":{"base":"Facturación","group":"Títulos y apartados"},"t_1h8vxcq":{"base":"Comunicados","group":"Títulos y apartados"},"t_1mnfx4n":{"base":"Seguridad y privacidad","group":"Títulos y apartados"},"t_113y2qx":{"base":"Permisos","group":"Títulos y apartados"},"t_15noj74":{"base":"Historial de cambios de cuerda","group":"Títulos y apartados"}};
+const STA_VISUAL_FUENTES={actual:'Arial,Helvetica,sans-serif',sistema:'system-ui,-apple-system,"Segoe UI",sans-serif',humanista:'Verdana,Tahoma,sans-serif',serif:'Georgia,"Times New Roman",serif'};
+const STA_VISUAL_NOMBRES={1:'Soprano 1',2:'Soprano 2',3:'Alto 1',4:'Alto 2',5:'Tenor',6:'Bajo',7:'Banda'};
+let staVisualConfig={nombres:{...STA_VISUAL_NOMBRES},textos:{},color:'#f97316',fuente:'actual',revision:0},staVisualBorrador=null,staVisualConsultando=false,staVisualUltima=0;
+function staVisualClave(t){let h=2166136261;const s=String(t).trim().toLocaleLowerCase('es');for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return 't_'+h.toString(36)}
+function staVisualTitulo(t){const k=staVisualClave(t);return STA_VISUAL_CATALOGO[k]&&staVisualConfig.textos?.[k]||t}
+function staVisualContraste(hex){
+ const n=parseInt(hex.slice(1),16),rgb=[n>>16,(n>>8)&255,n&255],lum=a=>a.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+ let a=rgb.slice();while(lum(a)>.18)a=a.map(v=>Math.floor(v*.92));return '#'+a.map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function staVisualPintarNodo(el){
+ const k=el.dataset.staEdit,c=STA_VISUAL_CATALOGO[k];if(!c)return;
+ const t=(el.dataset.staPrefix||'')+(staVisualConfig.textos?.[k]||c.base),n=Array.from(el.childNodes).find(n=>n.nodeType===3&&n.textContent.trim());
+ if(n&&n.textContent!==t){n.textContent=t;}else if(!n){el.prepend(document.createTextNode(t));}
+}
+function staVisualPintarEtiquetas(root=document){if(root.nodeType===1&&root.matches('[data-sta-edit]'))staVisualPintarNodo(root);root.querySelectorAll?.('[data-sta-edit]').forEach(staVisualPintarNodo)}
+function staVisualAplicar(){
+ for(const c of CUERDAS){c.nombre=staVisualConfig.nombres?.[c.id]||STA_VISUAL_NOMBRES[c.id]||c.nombre;}
+ for(const id of ['registroCuerda','cuerdaPerfil']){const el=document.getElementById(id);if(el)for(const o of el.options){if(o.value&&staVisualConfig.nombres?.[o.value])o.textContent=staVisualConfig.nombres[o.value];}}
+ const root=document.documentElement,color=/^#[0-9a-f]{6}$/i.test(staVisualConfig.color)?staVisualConfig.color:'#f97316';
+ root.toggleAttribute('data-sta-custom-color',color.toLowerCase()!=='#f97316');root.toggleAttribute('data-sta-custom-font',staVisualConfig.fuente!=='actual');
+ root.style.setProperty('--sta-personal-color',color);root.style.setProperty('--sta-personal-ink',staVisualContraste(color));root.style.setProperty('--sta-personal-font',STA_VISUAL_FUENTES[staVisualConfig.fuente]||STA_VISUAL_FUENTES.actual);
+ staVisualPintarEtiquetas();
+}
+async function staVisualSync(force=false){
+ if(staVisualConsultando||!usuarioActual||(!force&&Date.now()-staVisualUltima<30000))return;
+ staVisualConsultando=true;
+ try{const {data,error}=await supabaseClient.from('sta_apariencia').select('nombres,textos,color,fuente,revision').eq('id',1).maybeSingle();
+ if(error||!data)throw error||new Error('Sin configuración');staVisualConfig=data;staVisualUltima=Date.now();staVisualAplicar();}
+ catch(e){console.warn('Configuración visual no disponible');}
+ finally{staVisualConsultando=false;}
+}
+function staVisualEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function staVisualAbrir(){
+ if(!esAdmin())return;
+ const el=document.getElementById('staVisualDialog');if(!el)return;
+ if(!staVisualConfig.revision){void staVisualSync(true).then(()=>{if(staVisualConfig.revision)staVisualAbrir();else alert('No se pudo consultar la configuración. Comprueba la conexión.');});return;}
+ staVisualBorrador=JSON.parse(JSON.stringify(staVisualConfig));staVisualRender();
+ if(!el.open)el.showModal();
+}
+function staVisualRender(){
+ const d=staVisualBorrador;if(!d)return;
+ const lista=document.getElementById('staVisualCuerdas'),textos=document.getElementById('staVisualTextos');
+ lista.innerHTML=Object.entries(STA_VISUAL_NOMBRES).map(([id,base])=>'<label class="sta-visual-field"><span>'+staVisualEsc(base)+'</span><input type="text" maxlength="35" data-visual-cuerda="'+id+'" value="'+staVisualEsc(d.nombres[id]||base)+'" autocomplete="off"></label>').join('');
+ const rows=Object.entries(STA_VISUAL_CATALOGO).sort((a,b)=>a[1].base.localeCompare(b[1].base,'es'));
+ textos.innerHTML=rows.map(([k,o])=>'<label class="sta-visual-field sta-visual-texto" data-visual-busqueda="'+staVisualEsc(o.base.toLowerCase())+'"><span>'+staVisualEsc(o.base)+'</span><input type="text" maxlength="80" data-visual-texto="'+k+'" value="'+staVisualEsc(d.textos[k]||o.base)+'" autocomplete="off"></label>').join('');
+ document.getElementById('staVisualColor').value=d.color;document.getElementById('staVisualFuente').value=d.fuente;
+ document.getElementById('staVisualBuscar').value='';document.getElementById('staVisualMensaje').textContent='';
+ staVisualPreview();
+}
+function staVisualLeer(){
+ const d=staVisualBorrador;if(!d)return;
+ document.querySelectorAll('[data-visual-cuerda]').forEach(e=>d.nombres[e.dataset.visualCuerda]=e.value.trim());
+ d.textos={};document.querySelectorAll('[data-visual-texto]').forEach(e=>{const k=e.dataset.visualTexto,v=e.value.trim();if(v!==STA_VISUAL_CATALOGO[k].base)d.textos[k]=v;});
+ d.color=document.getElementById('staVisualColor').value;d.fuente=document.getElementById('staVisualFuente').value;
+}
+function staVisualPreview(){staVisualLeer();const d=staVisualBorrador;if(!d)return;const p=document.getElementById('staVisualPreview');
+ p.style.fontFamily=STA_VISUAL_FUENTES[d.fuente]||STA_VISUAL_FUENTES.actual;p.style.setProperty('--preview-color',staVisualContraste(d.color));
+ const t=k=>d.textos[staVisualClave(k)]||k;
+ p.innerHTML='<strong>'+staVisualEsc(t('Viabilidad'))+'</strong><div class="sta-visual-preview-pills">'+[3,5,6].map(i=>'<span>'+staVisualEsc(d.nombres[i]||'—')+'</span>').join('')+'</div><span class="sta-visual-preview-button">'+staVisualEsc(t('Quién va'))+'</span>';
+}
+function staVisualBuscar(){const q=document.getElementById('staVisualBuscar').value.trim().toLocaleLowerCase('es');document.querySelectorAll('.sta-visual-texto').forEach(e=>e.hidden=!!q&&!e.dataset.visualBusqueda.includes(q));}
+function staVisualRestablecer(){if(!staVisualBorrador||!confirm('¿Preparar los nombres, textos y estilo originales? No se aplicarán hasta guardar.'))return;staVisualBorrador={...staVisualBorrador,nombres:{...STA_VISUAL_NOMBRES},textos:{},color:'#f97316',fuente:'actual'};staVisualRender()}
+async function staVisualGuardar(){
+ if(!esAdmin()||!staVisualBorrador)return;staVisualLeer();const d=staVisualBorrador,msg=document.getElementById('staVisualMensaje'),btn=document.getElementById('staVisualGuardar');
+ const nombres=Object.values(d.nombres);if(nombres.some(v=>!v||v.length>35||!(/^[\p{L}\p{N}][\p{L}\p{N} .-]*$/u.test(v)))||new Set(nombres.map(v=>v.toLocaleLowerCase('es'))).size!==nombres.length){msg.textContent='Revisa las cuerdas: nombres únicos, sin símbolos especiales ni campos vacíos.';return;}
+ if(Object.values(d.textos).some(v=>!v||v.length>80||/[<>\x00-\x1f]/.test(v))){msg.textContent='Revisa los textos: no pueden estar vacíos ni contener etiquetas.';return;}
+ if(!confirm('¿Guardar estos cambios para todos los usuarios de Spirit?'))return;
+ btn.disabled=true;msg.textContent='Guardando configuración…';
+ try{
+ const {data,error}=await supabaseClient.from('sta_apariencia').update({nombres:d.nombres,textos:d.textos,color:d.color,fuente:d.fuente}).eq('id',1).eq('revision',d.revision).select('nombres,textos,color,fuente,revision').maybeSingle();
+ if(error)throw error;if(!data){msg.textContent='Otro administrador ha modificado la configuración. Cierra y vuelve a abrir el editor.';staVisualUltima=0;void staVisualSync(true);return;}
+ staVisualConfig=data;staVisualAplicar();staVisualBorrador=null;document.getElementById('staVisualDialog').close();alert('Cambios guardados. Se aplicarán al resto del coro al actualizar sus pantallas.');location.reload();
+ }catch(e){msg.textContent='No se ha podido guardar. '+String(e?.message||'Comprueba la conexión.');}finally{btn.disabled=false;}
+}
+window.addEventListener('focus',()=>{if(usuarioActual)void staVisualSync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&usuarioActual)void staVisualSync()});
+document.addEventListener('DOMContentLoaded',()=>{staVisualAplicar();new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1)staVisualPintarEtiquetas(n);}).observe(document.body,{childList:true,subtree:true});});
+
 function esGestor(){return perfilActual&&perfilActual.aprobado===true&&['admin','gestor'].includes(perfilActual.rol)}
 function esValidador(){return perfilActual&&perfilActual.aprobado===true&&['admin','validador'].includes(perfilActual.rol)}
 function esAdmin(){return perfilActual&&perfilActual.aprobado===true&&perfilActual.rol==='admin'}
@@ -220,7 +300,7 @@ function staAvisosCoroHtml(){
 }
 async function staAbrirAvisos(){
   await staActualizarAvisosCoro();
-  abrirStaSheet('Mensajes de Spirit','<div class="sta-sheet-intro"><strong>Comunicados del coro</strong><p>Aquí quedan guardados los mensajes aunque no tengas las notificaciones activadas.</p></div><div id="staListaAvisosCoro">'+staAvisosCoroHtml()+'</div>');
+  abrirStaSheet(staVisualTitulo("Mensajes de Spirit"),'<div class="sta-sheet-intro"><strong>Comunicados del coro</strong><p>Aquí quedan guardados los mensajes aunque no tengas las notificaciones activadas.</p></div><div id="staListaAvisosCoro">'+staAvisosCoroHtml()+'</div>');
 }
 async function staLeerAvisoCoro(id){
   const aviso=staAvisosCoroCache.find(a=>Number(a.id)===Number(id));
@@ -289,7 +369,7 @@ async function staAvisoAdjuntosActualesV63(aviso){
 function staEditarAvisoCoro(id){
   if(!staTienePermiso('editar_avisos'))return;
   const aviso=staAvisosCoroCache.find(a=>Number(a.id)===Number(id));if(!aviso)return;
-  pushStaSheet('Editar mensaje',`<div class="sta-sheet-intro"><strong>Corregir el comunicado</strong><p>Puedes cambiar el texto y los adjuntos sin enviar otra notificación push.</p></div><label class="control-label">Título<input id="staAvisoEditarTitulo" maxlength="80" value="${escapeHtml(aviso.titulo)}"></label>${staAvisoEditorHtml('staAvisoEditarContenido',aviso.contenido)}${staAvisoAdjuntosEditor('staAvisoEditar',true)}<button id="staAvisoEditarGuardar" class="btn-primary btn-full" type="button" onclick="staGuardarEdicionAviso(${Number(id)})">Guardar cambios sin push</button><p id="staAvisoEditarEstado" role="status" class="muted"></p>`,'history');
+  pushStaSheet(staVisualTitulo("Editar mensaje"),`<div class="sta-sheet-intro"><strong>Corregir el comunicado</strong><p>Puedes cambiar el texto y los adjuntos sin enviar otra notificación push.</p></div><label class="control-label">Título<input id="staAvisoEditarTitulo" maxlength="80" value="${escapeHtml(aviso.titulo)}"></label>${staAvisoEditorHtml('staAvisoEditarContenido',aviso.contenido)}${staAvisoAdjuntosEditor('staAvisoEditar',true)}<button id="staAvisoEditarGuardar" class="btn-primary btn-full" type="button" onclick="staGuardarEdicionAviso(${Number(id)})">Guardar cambios sin push</button><p id="staAvisoEditarEstado" role="status" class="muted"></p>`,'history');
   staAvisoVistaTexto('staAvisoEditarContenido');
   void staAvisoAdjuntosActualesV63(aviso);
 }
@@ -334,7 +414,7 @@ async function staEliminarAvisoCoro(id){
 async function staAbrirRedactarAviso(){
   if(!esAdmin())return;
   if(staAvisoVistaPreviaUrl){URL.revokeObjectURL(staAvisoVistaPreviaUrl);staAvisoVistaPreviaUrl=null}
-  abrirStaSheet('Nuevo mensaje',`<div class="sta-sheet-intro"><strong>Mensaje para todo Spirit</strong><p>Quedará en Mensajes para todos los miembros aprobados. Puedes elegir si también se envía una alerta al móvil. WhatsApp sigue disponible por separado.</p></div>
+  abrirStaSheet(staVisualTitulo("Nuevo mensaje"),`<div class="sta-sheet-intro"><strong>Mensaje para todo Spirit</strong><p>Quedará en Mensajes para todos los miembros aprobados. Puedes elegir si también se envía una alerta al móvil. WhatsApp sigue disponible por separado.</p></div>
     <label class="control-label">Título<input id="staAvisoTitulo" maxlength="80" placeholder="Ej.: Nueva forma de entrar en Spirit"></label>
     ${staAvisoEditorHtml('staAvisoContenido')}
     ${staAvisoAdjuntosEditor('staAviso')}
@@ -543,7 +623,7 @@ async function comprobarUsuario(){
   perfilActual=null;
   document.body.classList.add('auth-pending');
   staCambiarHomeMenu('rapidos');
-  ['homeTabGestion','homeUsuarios','homePublicarAviso','panelCalendario','panelWhatsapp'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
+  ['homeTabGestion','homeUsuarios','homePublicarAviso','homeEditorVisual','panelCalendario','panelWhatsapp'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
   ['btnGestionEncuestas','btnPresupuestos','btnCalendario','btnMaterialCoro','btnWhatsapp','btnAdminUsuarios','btnInstalarApp','btnLogout'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
   ['login','crearCuenta','recuperarPassword','nuevaPassword','completarPerfil','accesoPendiente','accesoEliminado','app','panelSolicitudes','panelUsuarios','panelGestor'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
   const{data:{user},error}=await supabaseClient.auth.getUser();
@@ -553,6 +633,7 @@ async function comprobarUsuario(){
     return;
   }
   usuarioActual=user;
+  await Promise.race([staVisualSync(true),new Promise(r=>setTimeout(r,3500))]);
   const{data:perfil,error:errorPerfil}=await supabaseClient.from('perfiles').select('nombre, cuerda_id, rol, aprobado, eliminado').eq('id',user.id).maybeSingle();
   if(errorPerfil){console.error(errorPerfil);document.getElementById('login').classList.remove('hidden');document.getElementById('loginMensaje').textContent='No se ha podido comprobar tu perfil.';return}
   if(!perfil){
@@ -595,7 +676,7 @@ async function comprobarUsuario(){
     staActualizarMenuPermisos();
     document.getElementById('homeTabGestion')?.classList.remove('hidden');
   }
-  if(esAdmin()){document.getElementById('btnAdminUsuarios').classList.remove('hidden');document.getElementById('homeUsuarios')?.classList.remove('hidden');document.getElementById('homePublicarAviso')?.classList.remove('hidden');await cargarGestionUsuarios()}
+  if(esAdmin()){document.getElementById('homeEditorVisual')?.classList.remove('hidden');document.getElementById('btnAdminUsuarios').classList.remove('hidden');document.getElementById('homeUsuarios')?.classList.remove('hidden');document.getElementById('homePublicarAviso')?.classList.remove('hidden');await cargarGestionUsuarios()}
   else if(esValidador()){document.getElementById('panelSolicitudes').classList.remove('hidden');await cargarSolicitudes()}
   cambiarPestana('enCurso');
   await cargarTodo();
@@ -778,8 +859,8 @@ function htmlEstadoNotificaciones(usuarioId){
     : '🔕 Ningún dispositivo registrado';
   return `<span class="notif-badge notif-${tono}" data-estado-dispositivo="${escapeHtml(usuarioId)}">${texto}</span>`;
 }
-function cuerdaIdPorNombre(nombre){const c=CUERDAS.find(x=>x.nombre===nombre);return c?c.id:null}
-function opcionesCuerdas(nombreActual){const actual=cuerdaIdPorNombre(nombreActual);return `<option value=""${actual===null?' selected':''}>⚠️ Sin cuerda</option>`+CUERDAS.map(c=>`<option value="${c.id}"${actual===c.id?' selected':''}>${c.nombre}</option>`).join('')}
+function cuerdaIdPorNombre(nombre){const c=CUERDAS.find(x=>x.nombre===nombre);return c?c.id:({'Tenores':5,'Bajos':6,'Tenor':5,'Bajo':6,'Banda':7}[nombre]||null)}
+function opcionesCuerdas(nombreActual){const actual=cuerdaIdPorNombre(nombreActual);return `<option value=""${actual===null?' selected':''}>⚠️ Sin cuerda</option>`+CUERDAS.map(c=>`<option value="${c.id}"${actual===c.id?' selected':''}>${escapeHtml(c.nombre)}</option>`).join('')}
 
 function actualizarResumenUsuarios(){
   const activos=usuariosGestion.filter(u=>u.aprobado===true&&u.eliminado!==true);
@@ -898,7 +979,7 @@ function renderGestionUsuarios(){
     const rolActual=['miembro','gestor','admin'].includes(u.rol)?u.rol:'miembro';
     const cuerda=u.cuerda_nombre?'🎵 '+escapeHtml(u.cuerda_nombre):'⚠️ Sin cuerda asignada';
     const rolTexto=rolActual==='admin'?'Administrador':rolActual==='gestor'?'Gestor':'Miembro';
-    const esBanda=(u.cuerda_nombre||'').trim()==='Banda';
+    const esBanda=Number(u.cuerda_id||cuerdaIdPorNombre(u.cuerda_nombre))===7;
     const instrumento=instrumentoGestion(u.usuario_id);
     return `<div class="usuario-row" id="usuario-${u.usuario_id}"><button type="button" class="usuario-summary" aria-expanded="false" onclick="toggleUsuarioDetalles('${u.usuario_id}')"><div class="usuario-summary-main"><div class="usuario-summary-name">${escapeHtml(u.nombre||'Sin nombre')}${esYo?' <span class="badge badge-respondida">Tú</span>':''}</div><div class="usuario-summary-meta">${cuerda} · ${rolTexto}${esBanda&&instrumento?' · '+escapeHtml(etiquetaInstrumento(instrumento)):''}</div></div><span class="usuario-chevron">⌄</span></button><div class="usuario-details">${staUsuarioAccesoHtml(u.usuario_id)}<div class="sta-user-devices">${htmlEstadoNotificaciones(u.usuario_id)}<button type="button" onclick="staAbrirDispositivos('${u.usuario_id}')">🔔 Gestionar dispositivos</button></div><div class="usuario-controles"><label class="control-label">Cuerda<select onchange="cambiarCuerdaUsuario('${u.usuario_id}',this.value,'${escapeHtml(u.cuerda_nombre||'')}',this)">${opcionesCuerdas(u.cuerda_nombre)}</select></label><label class="control-label">Permiso<select class="rol-select" onchange="cambiarRolUsuario('${u.usuario_id}',this.value,'${rolActual}',this)"><option value="miembro"${rolActual==='miembro'?' selected':''}>Miembro</option><option value="gestor"${rolActual==='gestor'?' selected':''}>Gestor</option><option value="admin"${rolActual==='admin'?' selected':''}>Administrador</option></select></label><label class="control-label">Solista<select class="solista-select" onchange="cambiarFuncionVocalUsuario('${u.usuario_id}',this.value,this)"><option value="coro"${!esSolistaGestion(u.usuario_id)?' selected':''}>No</option><option value="solista"${esSolistaGestion(u.usuario_id)?' selected':''}>Sí</option></select></label><label class="control-label">Posible dirección<select onchange="cambiarDireccionUsuario('${u.usuario_id}',this)" ${direccionGestion?'':'disabled'}>${direccionGestion?`<option value="no" ${direccionGestion.has(String(u.usuario_id))?'':'selected'}>No</option><option value="si" ${direccionGestion.has(String(u.usuario_id))?'selected':''}>Sí</option>`:'<option>No disponible</option>'}</select></label>${rolActual!=='miembro'?staUsuariosAreasEditor(u.usuario_id):`<button class="btn-light" type="button" onclick="staPermisosAbrirEditor('${u.usuario_id}')">Permisos individuales</button>`}${esBanda?`<label class="control-label instrumento-wrap">Instrumento<select onchange="cambiarInstrumentoUsuario('${u.usuario_id}',this.value,this)">${opcionesInstrumento(instrumento)}</select><span class="instrumento-help">Necesario para calcular la base instrumental.</span></label>`:''}<button class="btn-no btn-delete-user" onclick="eliminarUsuario('${u.usuario_id}')" ${esYo?'disabled title="No puedes quitar tu propia cuenta"':''}>🗑️ Quitar</button></div></div></div>`;
   }).join('')||'<p class="muted">No hay usuarios en esta sección.</p>';
@@ -2090,7 +2171,7 @@ function abrirPendientesEventoDestacado(){
   }
   const total=rows.reduce((n,r)=>n+Number(r.pendientes||0),0);
   const lista=rows.map(r=>`<button class="sta-pending-date-row" type="button" onclick="abrirPendientesFechaDestacada(${Number(r.fecha_evento_id)},${Number(r.pendientes||0)})"><span><strong>${escapeHtml(formatearFechaCorta(r.fecha||''))}${r.hora?' · '+escapeHtml(formatearHora(r.hora)):''}</strong><small>${r.lugar?escapeHtml(r.lugar)+' · ':''}${Number(r.pendientes||0)} pendiente${Number(r.pendientes||0)===1?'':'s'}</small></span><b>›</b></button>`).join('');
-  abrirStaSheet('Pendientes de responder',`<div class="sta-sheet-intro"><strong>⏳ ${total} respuestas pendientes</strong><p>Elige una fecha para ver exactamente quién falta. El recordatorio general avisa a las personas que todavía tengan alguna respuesta pendiente en esta encuesta.</p></div><div class="sta-pending-date-list">${lista}</div><div class="sta-sheet-actions"><button class="sta-action-primary" type="button" onclick="recordarPendientesEventoDestacado()">🔔 Recordar a todos los pendientes</button></div>`);
+  abrirStaSheet(staVisualTitulo("Pendientes de responder"),`<div class="sta-sheet-intro"><strong>⏳ ${total} respuestas pendientes</strong><p>Elige una fecha para ver exactamente quién falta. El recordatorio general avisa a las personas que todavía tengan alguna respuesta pendiente en esta encuesta.</p></div><div class="sta-pending-date-list">${lista}</div><div class="sta-sheet-actions"><button class="sta-action-primary" type="button" onclick="recordarPendientesEventoDestacado()">🔔 Recordar a todos los pendientes</button></div>`);
 }
 
 async function abrirPendientesFechaDestacada(fechaId,total){
@@ -2185,7 +2266,7 @@ async function cargarResumenCuerdasFecha(fechaId){
 
 function staMostrarDisponibilidad(personas){
   const caja=document.getElementById('viabilidadEvento');
-  caja.innerHTML=`<h4 class="sta-resultados-titulo">Disponibilidad del coro</h4><div class="sta-disponibilidad-coro-contenido">${staDisponibilidadCoroHtml(personas)}</div><div class="sta-viabilidad-export"><button type="button" class="btn-light" onclick="staExportarViabilidadExcel(this)">⬇️ Exportar a Excel</button><small>Incluye todas las fechas del evento y las respuestas actuales. Genera otra copia para ver cambios posteriores.</small></div>`;
+  caja.innerHTML=`<h4 class="sta-resultados-titulo" data-sta-edit="t_nob7yk">Disponibilidad del coro</h4><div class="sta-disponibilidad-coro-contenido">${staDisponibilidadCoroHtml(personas)}</div><div class="sta-viabilidad-export"><button type="button" class="btn-light" onclick="staExportarViabilidadExcel(this)">⬇️ Exportar a Excel</button><small>Incluye todas las fechas del evento y las respuestas actuales. Genera otra copia para ver cambios posteriores.</small></div>`;
 }
 
 async function staExportarViabilidadExcel(boton){
@@ -2265,7 +2346,7 @@ async function staCargarDecisionVisible(eventoId){
 
 function staPintarDecision(eventoId,decision,puedePublicar,mensaje='',puedeReintentar=false){
   const caja=document.getElementById('staDecisionViabilidad');
-  caja.innerHTML=`<div class="sta-decision-cabecera"><h4>Decisión de Dirección</h4>
+  caja.innerHTML=`<div class="sta-decision-cabecera"><h4 data-sta-edit="t_1r42ll0">Decisión de Dirección</h4>
     <span class="sta-decision-estado sta-decision-${staTextoDecision[decision]?decision:'pendiente'}">${staTextoDecision[decision]||'Pendiente de valorar'}</span></div>
     ${puedePublicar?`<button type="button" class="btn-primary sta-decision-publicar" onclick="staAbrirDecision(${eventoId},this)">${decision?'Cambiar decisión':'Publicar decisión'}</button>`:
       '<p class="muted sta-decision-mensaje">Solo Dirección puede publicar la decisión desde su cuenta.</p>'}
@@ -2857,14 +2938,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Historial de cambios de cuerda y avisos agrupados a Logística y Dirección.';
+    if(texto)texto.textContent='Editor global de nombres, textos, color y tipografía.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
-    if(titulo)titulo.textContent='Cambios de cuerda y avisos';
-    if(texto)texto.textContent='Nuevo historial de cuerdas y avisos automáticos a Logística y Dirección. Pulsa «Actualizar ahora».';
+    if(titulo)titulo.textContent='Personalización de Spirit';
+    if(texto)texto.textContent='Nombres de cuerdas en singular y nuevo editor global. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
@@ -3364,9 +3445,9 @@ async function abrirContactoComercial(){
   if(!staTienePermiso('comercial'))return;
   if(!(staRedesSociales||[]).length){try{await cargarRedesSociales()}catch(_){}}
   const redesHtml=staRedesComercialesHtml();
-  abrirStaSheet('Contacto comercial',`<div class="sta-sheet-intro"><strong>✉️ Captación de clientes</strong><p>Prepara un correo profesional, revísalo y ábrelo en Gmail o en la app de correo del dispositivo.</p></div>
-  <div class="sta-commercial-card"><h3>Datos del contacto</h3><p>Solo el correo es obligatorio. El resto sirve para personalizar el mensaje.</p><div class="sta-commercial-grid" style="margin-top:10px"><label class="control-label">Correo de destino<input id="staComercialEmail" type="email" inputmode="email" placeholder="contacto@empresa.com"></label><label class="control-label">Empresa / entidad<input id="staComercialEmpresa" type="text" placeholder="Nombre de la empresa"></label><label class="control-label">Persona de contacto<input id="staComercialContacto" type="text" placeholder="Nombre (opcional)"></label><label class="control-label">Plantilla<select id="staComercialTipo" onchange="staActualizarPlantillaComercial()"><option value="general">Presentación general</option><option value="empresa">Empresas y eventos</option><option value="cultura">Ayuntamientos y cultura</option></select></label><label class="control-label">Caché de referencia<input id="staComercialCache" type="text" value="1.950 €" oninput="staActualizarPlantillaComercial()"></label><label class="control-label">Zona<input id="staComercialZona" type="text" value="Madrid y alrededores" oninput="staActualizarPlantillaComercial()"></label></div></div>
-  <div class="sta-commercial-card"><h3>Canales incluidos</h3><p>Se toman automáticamente de las redes configuradas en la app.</p>${redesHtml}</div>
+  abrirStaSheet(staVisualTitulo("Contacto comercial"),`<div class="sta-sheet-intro"><strong>✉️ Captación de clientes</strong><p>Prepara un correo profesional, revísalo y ábrelo en Gmail o en la app de correo del dispositivo.</p></div>
+  <div class="sta-commercial-card"><h3 data-sta-edit="t_qgz14a">Datos del contacto</h3><p>Solo el correo es obligatorio. El resto sirve para personalizar el mensaje.</p><div class="sta-commercial-grid" style="margin-top:10px"><label class="control-label">Correo de destino<input id="staComercialEmail" type="email" inputmode="email" placeholder="contacto@empresa.com"></label><label class="control-label">Empresa / entidad<input id="staComercialEmpresa" type="text" placeholder="Nombre de la empresa"></label><label class="control-label">Persona de contacto<input id="staComercialContacto" type="text" placeholder="Nombre (opcional)"></label><label class="control-label">Plantilla<select id="staComercialTipo" onchange="staActualizarPlantillaComercial()"><option value="general">Presentación general</option><option value="empresa">Empresas y eventos</option><option value="cultura">Ayuntamientos y cultura</option></select></label><label class="control-label">Caché de referencia<input id="staComercialCache" type="text" value="1.950 €" oninput="staActualizarPlantillaComercial()"></label><label class="control-label">Zona<input id="staComercialZona" type="text" value="Madrid y alrededores" oninput="staActualizarPlantillaComercial()"></label></div></div>
+  <div class="sta-commercial-card"><h3 data-sta-edit="t_agbs0w">Canales incluidos</h3><p>Se toman automáticamente de las redes configuradas en la app.</p>${redesHtml}</div>
   <div class="sta-commercial-warning"><strong>📎 Antes de enviar:</strong> Gmail no permite que esta web adjunte automáticamente el dossier. Cuando se abra el correo, pulsa el clip y añade el dossier de Spirit to All antes de enviarlo.</div>
   <div class="sta-commercial-preview"><label class="control-label">Asunto<input id="staComercialAsunto" type="text"></label><label class="control-label">Texto del correo<textarea id="staComercialTexto" rows="16"></textarea></label><small class="muted">Puedes modificar libremente el asunto y el texto antes de abrir Gmail.</small></div>
   <div class="sta-commercial-signature"><img src="logo-header.png" alt="Logo Spirit to All"><small>Firma visual de Spirit to All. La imagen se muestra aquí como referencia.</small></div>
@@ -3418,7 +3499,7 @@ function staEventosAnio(a){return (eventosActuales||[]).filter(e=>!e.eliminado&&
 function staEstadoNombre(e){return({abierto:'Abierto',confirmado:'Confirmado',cancelado:'Cancelado',finalizado:'Finalizado'})[e]||String(e||'Sin estado')}
 function staMesNombre(n){return['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][n-1]||''}
 function staResumenAnual(a){const ev=staEventosAnio(a),total=ev.length,c=s=>ev.filter(e=>e.estado===s).length,p=n=>total?Math.round(n*1000/total)/10:0;return{ev,total,fin:c('finalizado'),can:c('cancelado'),con:c('confirmado'),abi:c('abierto'),pFin:p(c('finalizado')),pCan:p(c('cancelado')),pCon:p(c('confirmado')),pAbi:p(c('abierto'))}}
-function abrirInformeAnualEventos(){const y=staAniosEventosDisponibles()[0]||String(new Date().getFullYear());pushStaSheet('Informe anual de eventos',staInformeAnualHtml(y),'history')}
+function abrirInformeAnualEventos(){const y=staAniosEventosDisponibles()[0]||String(new Date().getFullYear());pushStaSheet(staVisualTitulo("Informe anual de eventos"),staInformeAnualHtml(y),'history')}
 function staInformeAnualHtml(y){const ys=staAniosEventosDisponibles(),r=staResumenAnual(y),pc=v=>Number(v).toFixed(1).replace('.',',')+'%';return `<div class="sta-sheet-intro"><strong>Actividad anual de Spirit to All</strong><p>Indicadores, porcentajes, evolución mensual y relación completa de eventos.</p></div><label class="control-label">Año<select id="staInformeAnualYear" onchange="staCambiarInformeAnualYear(this.value)">${ys.map(a=>`<option ${a==y?'selected':''}>${a}</option>`).join('')}</select></label><div class="sta-annual-preview"><div class="sta-annual-kpi orange"><strong>${r.total}</strong><small>Eventos del año</small></div><div class="sta-annual-kpi green"><strong>${pc(r.pFin)}</strong><small>Finalizados · ${r.fin}</small></div><div class="sta-annual-kpi red"><strong>${pc(r.pCan)}</strong><small>Cancelados · ${r.can}</small></div><div class="sta-annual-kpi"><strong>${pc(r.pCon)}</strong><small>Confirmados · ${r.con}</small></div></div><div class="sta-annual-status">Excel con <strong>Dashboard</strong>, <strong>Eventos</strong>, <strong>Por estado</strong> y <strong>Por mes</strong>, porcentajes, filtros y cabeceras congeladas.</div><div class="sta-report-email-box"><label class="control-label">Correo de destino<input id="staInformeAnualEmail" type="email" inputmode="email" placeholder="nombre@correo.com"></label><small>Al pulsar «Enviar informe», el XLSX se guardará en el dispositivo y se abrirá Gmail/correo con destinatario, asunto y texto preparados. Adjunta el archivo descargado, revisa el mensaje y envíalo.</small></div><div class="sta-save-dock"><button class="sta-action-primary" onclick="generarInformeAnualEventos(null,false,'email')">✉️ Enviar informe</button><button class="btn-light btn-full" onclick="generarInformeAnualEventos(null,false,'download')">⬇️ Descargar Excel</button><button class="btn-light btn-full" onclick="generarInformeAnualEventos(null,false,'share')">📤 Abrir / compartir</button></div>`}
 function staCambiarInformeAnualYear(y){document.getElementById('staSheetBody').innerHTML=staInformeAnualHtml(y)}
 async function generarInformeAnualEventos(anio=null,desdeHistorial=false,modo='download'){const y=String(anio||document.getElementById('staInformeAnualYear')?.value||new Date().getFullYear()),email=document.getElementById('staInformeAnualEmail')?.value?.trim()||'',r=staResumenAnual(y);if(modo==='email'&&(!email||!/^\S+@\S+\.\S+$/.test(email))){alert('Escribe un correo electrónico válido.');return}if(!r.total){alert(`No hay eventos registrados en ${y}.`);return}const body=document.getElementById('staSheetBody'),old=body?.innerHTML||'';if(body)body.innerHTML='<div class="sta-sheet-intro"><strong>Preparando informe anual…</strong><p>Calculando indicadores y porcentajes.</p></div>';try{const bytes=await staCrearXlsxAnualEventos(y,r.ev);const entrega=await staEntregarInformeExcel(bytes,`Spirit_to_All_Informe_Anual_Eventos_${y}.xlsx`,email,modo);if(!desdeHistorial)await staRegistrarInforme('eventos_anual',`Informe anual de eventos · ${y}`,{anio:y});if(body)body.innerHTML=old;if(entrega==='mail-opened')console.log('Excel guardado y correo abierto')}catch(e){console.error(e);if(body)body.innerHTML=old;alert('No se ha podido generar el informe anual. '+(e?.message||''))}}
@@ -3497,11 +3578,11 @@ let staInformeUnaFechaSeleccionada=null;
 async function abrirCentroInformes(){
   if(!staTienePermiso('informes'))return;
   if(!todasFechasEventos?.length)await cargarTodasFechasEventos();
-  abrirStaSheet('Informes',staCentroInformesHtml('crear'),'history');
+  abrirStaSheet(staVisualTitulo("Informes"),staCentroInformesHtml('crear'),'history');
 }
 
 function abrirInformeAsistenciaDesdeCentro(){
-  pushStaSheet('Informe de asistencia', '<div class="sta-sheet-intro"><strong>Cargando…</strong></div>', 'history');
+  pushStaSheet(staVisualTitulo("Informe de asistencia"), '<div class="sta-sheet-intro"><strong>Cargando…</strong></div>', 'history');
   abrirInformeAsistencia(true);
 }
 
@@ -3510,7 +3591,7 @@ async function abrirInformeUnaEncuesta(){
   if(!todasFechasEventos?.length){
     try{await cargarTodo()}catch(e){console.warn('No se pudieron refrescar las fechas para el informe:',e)}
   }
-  pushStaSheet('Control de participantes',staInformeUnaEncuestaHtml(''),'history');
+  pushStaSheet(staVisualTitulo("Control de participantes"),staInformeUnaEncuestaHtml(''),'history');
 }
 
 function staInformeUnaEncuestaHtml(filtro=''){
@@ -3665,7 +3746,7 @@ async function abrirInformeAsistencia(desdeCentro=false){
   const years=[...new Set((todasFechasEventos||[]).map(f=>String(f.fecha||'').slice(0,4)).filter(Boolean))].sort().reverse(),year=years[0]||String(new Date().getFullYear());
   staInformeSeleccion=new Set((todasFechasEventos||[]).filter(f=>String(f.fecha||'').startsWith(year)).map(f=>String(f.id)));
   if(desdeCentro){document.getElementById('staSheetTitle').textContent='Informe de asistencia';document.getElementById('staSheetBody').innerHTML=staInformeHtml(year);document.getElementById('staSheetBack')?.classList.remove('hidden');}
-  else abrirStaSheet('Informe de asistencia',staInformeHtml(year),'history');
+  else abrirStaSheet(staVisualTitulo("Informe de asistencia"),staInformeHtml(year),'history');
 }
 function staInformeHtml(year){
   const years=[...new Set((todasFechasEventos||[]).map(f=>String(f.fecha||'').slice(0,4)).filter(Boolean))].sort().reverse();
@@ -4170,7 +4251,7 @@ function staUbicacionEventoSheetHtml(){
 function abrirComoLlegarEventoActual(){
   const hayLugar=(fechasEventoActual||[]).some(f=>(f.lugar||'').trim());
   if(!hayLugar){alert('Esta actividad no tiene una ubicación indicada.');return}
-  abrirStaSheet('Cómo llegar',staUbicacionEventoSheetHtml(),detalleEncuestaAbierto()?'event-detail':null);
+  abrirStaSheet(staVisualTitulo("Cómo llegar"),staUbicacionEventoSheetHtml(),detalleEncuestaAbierto()?'event-detail':null);
 }
 function abrirComoLlegarFecha(fechaId){
   const f=fechasEventoActual.find(x=>Number(x.id)===Number(fechaId)) || todasFechasEventos.find(x=>Number(x.id)===Number(fechaId));
@@ -4244,7 +4325,7 @@ let staProximosScroll=0;
 let staActuacionesProximas=[];
 async function staAbrirProximosEventos(restaurar=false){
   if(!restaurar)staProximosScroll=0;
-  abrirStaSheet('Próximos eventos','<p id="staProximosLista" role="status">Cargando actuaciones…</p>');
+  abrirStaSheet(staVisualTitulo("Próximos eventos"),'<p id="staProximosLista" role="status">Cargando actuaciones…</p>');
   const lista=document.getElementById('staProximosLista');
   try{
     const {data,error}=await staConLimite(supabaseClient.rpc('sta_proximas_actuaciones'),12000,'No se ha podido cargar a tiempo. Comprueba la conexión.');
@@ -4278,8 +4359,8 @@ const staTitulacionesFicha={convocatoria:'Convocatoria',repertorio:'Repertorio y
 
 async function staAbrirFichaBolo(origen,referencia,sesion=null){
   const html='<div id="staFichaBoloContenido" role="status">Cargando ficha del bolo…</div>';
-  if(document.getElementById('staSheetBackdrop').classList.contains('hidden'))abrirStaSheet('Ficha del bolo',html);
-  else pushStaSheet('Ficha del bolo',html);
+  if(document.getElementById('staSheetBackdrop').classList.contains('hidden'))abrirStaSheet(staVisualTitulo("Ficha del bolo"),html);
+  else pushStaSheet(staVisualTitulo("Ficha del bolo"),html);
   const panel=document.getElementById('staFichaBoloContenido');
   await staCargarPanelFichaBolo(panel,origen,referencia,sesion);
 }
@@ -4362,7 +4443,7 @@ function staPintarFichaBolo(panel,f,sesion=null){
       ${horario('sta-ficha-horario-bolo','Concierto',fecha,hora)}
     </div>
     <section class="sta-ficha-convocatorias" aria-label="Convocatorias del equipo">
-      <h3>Hora de llegada de cada grupo</h3>
+      <h3 data-sta-edit="t_1jp8zgv">Hora de llegada de cada grupo</h3>
       <p>${convocatoriaDia?`Fecha habitual: <strong>${texto(formatearFechaLarga(convocatoriaDia))}</strong>`:'Fecha del bolo por confirmar'}</p>
       <div class="sta-ficha-convocatorias-lista">
         <div><strong>Montaje y sonido</strong><span>${horaConvocatoria(f.convocatoria_montaje)}</span>${fechaMontaje&&fechaMontaje!==convocatoriaDia?`<small>${texto(formatearFechaLarga(fechaMontaje))}</small>`:''}</div>
@@ -4379,8 +4460,8 @@ function staPintarFichaBolo(panel,f,sesion=null){
       ${bloque('Sonido y montaje',linea('Técnico',f.tecnico_sonido)+linea('Quién monta',f.montaje||'Por asignar')+linea('Hora de montaje',horaTexto(f.hora_montaje))+linea('Punto de montaje',f.punto_tecnico)+linea('Quién desmonta',f.desmontaje)+linea('Hora de desmontaje',horaTexto(f.hora_desmontaje)))}
       ${f.alojamiento?bloque('Alojamiento',`<p>${texto(f.alojamiento)}</p>`):''}
     </div>
-    ${botonesGestion?`<section class="sta-ficha-accesos"><h3>Gestión del bolo</h3><div>${botonesGestion}</div></section>`:''}
-    ${botonesEconomia?`<section class="sta-ficha-accesos"><h3>Economía</h3><div>${botonesEconomia}</div></section>`:''}
+    ${botonesGestion?`<section class="sta-ficha-accesos"><h3 data-sta-edit="t_1wbfbit">Gestión del bolo</h3><div>${botonesGestion}</div></section>`:''}
+    ${botonesEconomia?`<section class="sta-ficha-accesos"><h3 data-sta-edit="t_jebr66">Economía</h3><div>${botonesEconomia}</div></section>`:''}
     <p data-ficha-aviso class="muted" role="status"></p>
   </article>`;
   panel.onclick=async event=>{
@@ -4575,7 +4656,7 @@ function staMostrarProximosEnsayos(){
   const cont=document.getElementById('staProximosEnsayos');if(!cont)return;
   const hoy=new Date();hoy.setHours(0,0,0,0);
   const proximos=ensayosActuales.filter(e=>new Date((e.fecha||'1970-01-01')+'T12:00:00')>=hoy).sort((a,b)=>String(a.fecha+' '+a.hora_inicio).localeCompare(String(b.fecha+' '+b.hora_inicio))).slice(0,8);
-  cont.innerHTML='<h3>🎶 Próximos ensayos</h3>'+(proximos.length?proximos.map(e=>`<button class="sta-ensayo-proximo" type="button" onclick="abrirEnsayoCalendario(${Number(e.ensayo_id)})"><span><strong>${formatearFechaLarga(e.fecha)}</strong><small>${escapeHtml(e.titulo||'Ensayo Spirit to All')}</small></span><span class="sta-ensayo-proximo-hora">${formatearHora(e.hora_inicio)}${e.lugar?' · '+escapeHtml(e.lugar):''} ›</span></button>`).join(''):'<p class="muted">No hay próximos ensayos publicados.</p>');
+  cont.innerHTML='<h3 data-sta-edit="t_15b386g" data-sta-prefix="🎶 ">🎶 Próximos ensayos</h3>'+(proximos.length?proximos.map(e=>`<button class="sta-ensayo-proximo" type="button" onclick="abrirEnsayoCalendario(${Number(e.ensayo_id)})"><span><strong>${formatearFechaLarga(e.fecha)}</strong><small>${escapeHtml(e.titulo||'Ensayo Spirit to All')}</small></span><span class="sta-ensayo-proximo-hora">${formatearHora(e.hora_inicio)}${e.lugar?' · '+escapeHtml(e.lugar):''} ›</span></button>`).join(''):'<p class="muted">No hay próximos ensayos publicados.</p>');
 }
 function mostrarDiaCalendario(fecha){
   fechaCalendarioActiva=fecha;
@@ -4661,7 +4742,7 @@ function staRepertorioSheetHtml(){
 function staAbrirEditorRepertorioSheet(){
   if(!staTienePermiso('repertorio')||!eventoActual)return;
   const html=`<div class="sta-event-sheet-hero"><span class="ico">✏️</span><div><strong>Editar repertorio</strong><small>${escapeHtml(eventoActual.titulo||'Evento')}</small></div></div><div class="sta-rep-edit-grid"><label class="control-label">Canciones<textarea id="staRepSheetCanciones" placeholder="Una canción por línea">${escapeHtml(eventoActual.repertorio||'')}</textarea></label><label class="control-label">Solistas (opcional)<textarea id="staRepSheetSolistas" placeholder="Canción — solista">${escapeHtml(eventoActual.solistas||'')}</textarea></label><label class="control-label">Enlace de YouTube (opcional)<input id="staRepSheetYoutube" type="url" inputmode="url" value="${escapeHtml(eventoActual.repertorio_youtube||'')}" placeholder="https://youtube.com/..."></label><button class="btn-primary btn-full" type="button" onclick="staGuardarRepertorioSheet()">💾 Guardar repertorio</button><p id="staRepSheetMsg" class="muted"></p></div>`;
-  pushStaSheet('Editar repertorio',html,'history');
+  pushStaSheet(staVisualTitulo("Editar repertorio"),html,'history');
 }
 async function staGuardarRepertorioSheet(){
   if(!staTienePermiso('repertorio')||!eventoActual)return;
@@ -4671,11 +4752,11 @@ async function staGuardarRepertorioSheet(){
   const {data,error}=await supabaseClient.rpc('sta_guardar_repertorio',{p_evento_id:eventoActual.id,p_repertorio:repertorio||null,p_solistas:solistas||null,p_youtube:youtube||null}).single();
   if(error){console.error(error);if(msg)msg.textContent='No se ha podido guardar. '+(error.message||'');return}
   eventoActual={...eventoActual,...data};const idx=eventosActuales.findIndex(e=>Number(e.id)===Number(eventoActual.id));if(idx>=0)eventosActuales[idx]={...eventosActuales[idx],...data};
-  staSheetHistory=[];abrirStaSheet('Repertorio',staRepertorioSheetHtml(),'event-detail');
+  staSheetHistory=[];abrirStaSheet(staVisualTitulo("Repertorio"),staRepertorioSheetHtml(),'event-detail');
 }
 function abrirRepertorioEvento(){
   if(!eventoActual||eventoActual.eliminado||eventoActual.estado!=='confirmado')return;
-  abrirStaSheet('Repertorio',staRepertorioSheetHtml(),detalleEncuestaAbierto()?'event-detail':null);
+  abrirStaSheet(staVisualTitulo("Repertorio"),staRepertorioSheetHtml(),detalleEncuestaAbierto()?'event-detail':null);
 }
 function cerrarRepertorioEvento(){
   document.getElementById('modalRepertorio')?.classList.add('hidden');
@@ -4751,7 +4832,7 @@ function staAbrirDisponibilidadFicha(ficha){
   const fechas=ficha.fechas_disponibilidad||[];
   if(!fechas.length)return;
   const opciones=fechas.map(f=>`<option value="${Number(f.fecha_evento_id)}">${escapeHtml([formatearFechaCorta(f.fecha),staFmtHora(f.hora),f.lugar].filter(Boolean).join(' · '))}</option>`).join('');
-  pushStaSheet('Quién va · '+(ficha.titulo||'Bolo'),`<div class="sta-sheet-intro"><strong>Disponibilidad del coro</strong><p>Respuestas actuales de la encuesta vinculada, agrupadas por cuerda, banda y Dirección.</p></div>${fechas.length>1?`<label class="control-label">Fecha<select id="staDisponibilidadFichaFecha" onchange="staCargarDisponibilidadFichaFecha(this.value)">${opciones}</select></label>`:''}<div id="staDisponibilidadFichaContenido" class="sta-disponibilidad-coro-contenido" role="status"></div>`,'history');
+  pushStaSheet(staVisualTitulo("Quién va")+' · '+(ficha.titulo||'Bolo'),`<div class="sta-sheet-intro"><strong>Disponibilidad del coro</strong><p>Respuestas actuales de la encuesta vinculada, agrupadas por cuerda, banda y Dirección.</p></div>${fechas.length>1?`<label class="control-label">Fecha<select id="staDisponibilidadFichaFecha" onchange="staCargarDisponibilidadFichaFecha(this.value)">${opciones}</select></label>`:''}<div id="staDisponibilidadFichaContenido" class="sta-disponibilidad-coro-contenido" role="status"></div>`,'history');
   void staCargarDisponibilidadFichaFecha(fechas[0].fecha_evento_id);
 }
 async function staCargarDisponibilidadFichaFecha(fechaId){
@@ -4794,7 +4875,7 @@ async function staAbrirDiagnosticoTecnico(){
   try{const reg=await navigator.serviceWorker?.getRegistration();sw=reg?.waiting?'Actualización pendiente':reg?.active?'Activo':'Sin registrar'}catch(_){}
   const version=STA_BUILD;
   const errores=staDiagnosticoErrores.length?staDiagnosticoErrores.map(e=>`<li><strong>${escapeHtml(e.tipo)}</strong><small>${escapeHtml(new Date(e.fecha).toLocaleString('es-ES'))}</small><span>${escapeHtml(e.detalle)}</span></li>`).join(''):'<li><span>No se han detectado errores en esta sesión.</span></li>';
-  abrirStaSheet('Diagnóstico técnico',`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><section class="sta-diag-audit"><h3>Revisión general de la aplicación</h3><p>Comprueba las lecturas, la conexión y los componentes de cada módulo. No modifica datos ni envía avisos.</p><button class="btn-primary btn-full" type="button" onclick="staEjecutarDiagnosticoGeneral(this)">Revisar todos los apartados</button><div id="staDiagResultados" aria-label="Resultados del diagnóstico"></div></section><h3>Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
+  abrirStaSheet(staVisualTitulo("Diagnóstico técnico"),`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><section class="sta-diag-audit"><h3 data-sta-edit="t_bipxvd">Revisión general de la aplicación</h3><p>Comprueba las lecturas, la conexión y los componentes de cada módulo. No modifica datos ni envía avisos.</p><button class="btn-primary btn-full" type="button" onclick="staEjecutarDiagnosticoGeneral(this)">Revisar todos los apartados</button><div id="staDiagResultados" aria-label="Resultados del diagnóstico"></div></section><h3 data-sta-edit="t_r79dmq">Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
 }
 async function staCopiarDiagnosticoTecnico(boton){
   const informe=[`Spirit to All · 2026-11-30-STA-DIAGNOSTICO-ACCIONES-71`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo}`),...staDiagInformeGeneral()].join('\n');
