@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-12-01-STA-HISTORIAL-CUERDAS-76">
+<meta name="sta-build" content="2026-12-01-STA-EDITOR-GLOBAL-77">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2445,7 +2445,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 </div>
 <main>
 <section id="login" class="card auth-card sta-access">
-  <h2>Accede a Spirit to All</h2>
+  <h2 data-sta-edit="t_dziszs">Accede a Spirit to All</h2>
   <button class="btn-dark btn-full" type="button" onclick="iniciarGoogle()">Continuar con Google</button>
   <button id="btnEntrarLlave" class="btn-light btn-full" type="button" onclick="staEntrarConLlave()"><svg class="sta-biometria-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 0 1 18 0v2.5M7 12a5 5 0 0 1 10 0c0 3.8-.9 6.7-2.6 9M12 12c0 3.6-.7 6.2-2.5 9M3.3 16c.2-1 .7-2.6.7-4M7.1 16c-.3 1.5-.8 2.8-1.6 4M20.7 16a16 16 0 0 1-1.2 4"/></svg> Entrar con biometría</button>
   <div class="sta-access-divider">O entra con tu correo</div>
@@ -2459,30 +2459,30 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <div class="auth-links"><button class="auth-link" type="button" onclick="abrirRecuperarPassword()">¿Has olvidado tu contraseña?</button></div>
   <p id="loginMensaje" class="muted" role="status"></p>
   <div class="sta-access-new">
-    <h3>¿Es tu primera vez?</h3>
+    <h3 data-sta-edit="t_1v5c7qz">¿Es tu primera vez?</h3>
     <p>Con Google, completa tu perfil después de entrar. Si prefieres usar tu correo, crea una cuenta aquí.</p>
     <button class="btn-light btn-full" type="button" onclick="abrirCrearCuenta()">Crear cuenta con correo</button>
     <p>Rellena todos los campos y solicita acceso. Cuando un administrador te apruebe, recibirás un aviso en el móvil si activaste las notificaciones.</p>
   </div>
   <button class="sta-security-login" type="button" onclick="abrirAvisoSeguridad(false)">Seguridad y privacidad</button>
 </section>
-<section id="crearCuenta" class="card auth-card sta-access hidden"><h2>Crear cuenta</h2><p class="muted">Rellena todos los campos. Después podrás activar las notificaciones para recibir un aviso en el móvil cuando un administrador apruebe tu acceso.</p><label class="sta-access-label" for="registroNombre">Nombre y apellidos</label><input id="registroNombre" type="text" autocomplete="name" placeholder="Nombre y apellidos" required><label class="sta-access-label" for="registroCuerda">Cuerda o banda</label><select id="registroCuerda" required><option value="">Selecciona tu cuerda</option><option value="1">Soprano 1</option><option value="2">Soprano 2</option><option value="3">Alto 1</option><option value="4">Alto 2</option><option value="5">Tenores</option><option value="6">Bajos</option><option value="7">Banda</option></select><label class="sta-access-label" for="registroEmail">Correo electrónico</label><input id="registroEmail" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico" required><div class="password-wrap"><label class="sta-access-label" for="registroPassword">Contraseña</label><input id="registroPassword" type="password" autocomplete="new-password" placeholder="Crea una contraseña" required><button class="password-eye" type="button" onclick="alternarPassword('registroPassword',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><div class="password-wrap"><label class="sta-access-label" for="registroPassword2">Repite la contraseña</label><input id="registroPassword2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" required><button class="password-eye" type="button" onclick="alternarPassword('registroPassword2',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><p class="auth-note">La sesión quedará guardada en este dispositivo hasta que pulses “Salir”.</p><button id="btnCrearCuenta" class="btn-primary btn-full" onclick="crearCuenta()">CREAR CUENTA Y CONTINUAR</button><button class="btn-light btn-full" onclick="volverLogin()">VOLVER A ENTRAR</button><div id="registroMensaje" class="muted" style="margin-top:10px"></div></section>
-<section id="recuperarPassword" class="card auth-card hidden"><h2>Opciones de acceso</h2><p class="muted">Escribe el correo con el que entras a Spirit. Puedes cambiar tu contraseña o recibir un enlace para entrar una vez sin contraseña.</p><label class="sta-access-label" for="recuperarEmail">Correo de tu cuenta</label><input id="recuperarEmail" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico"><button id="btnRecuperarPassword" class="btn-primary btn-full" onclick="solicitarRecuperacionPassword()">CAMBIAR CONTRASEÑA POR CORREO</button><button id="btnAccesoPorEnlace" class="btn-light btn-full" type="button" onclick="solicitarAccesoPorEnlace()">ENTRAR SIN CONTRASEÑA POR CORREO</button><p class="muted">Si tu cuenta ya tiene Google vinculado, también puedes volver y pulsar «Continuar con Google».</p><button class="btn-light btn-full" type="button" onclick="volverLogin()">VOLVER</button><div id="recuperarMensaje" class="muted" role="status" style="margin-top:10px"></div></section>
-<section id="nuevaPassword" class="card auth-card hidden"><h2>Nueva contraseña</h2><p class="muted">Escribe tu nueva contraseña para Spirit to All.</p><div class="password-wrap"><input id="nuevaPassword1" type="password" autocomplete="new-password" placeholder="Nueva contraseña"><button class="password-eye" type="button" onclick="alternarPassword('nuevaPassword1',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><div class="password-wrap"><input id="nuevaPassword2" type="password" autocomplete="new-password" placeholder="Repite la nueva contraseña"><button class="password-eye" type="button" onclick="alternarPassword('nuevaPassword2',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><button class="btn-primary btn-full" onclick="guardarNuevaPassword()">GUARDAR NUEVA CONTRASEÑA</button><button class="btn-light btn-full" onclick="cerrarSesion()">Cancelar y volver al inicio</button><div id="nuevaPasswordMensaje" role="status" class="muted" style="margin-top:10px"></div></section>
+<section id="crearCuenta" class="card auth-card sta-access hidden"><h2 data-sta-edit="t_1w5u7kg">Crear cuenta</h2><p class="muted">Rellena todos los campos. Después podrás activar las notificaciones para recibir un aviso en el móvil cuando un administrador apruebe tu acceso.</p><label class="sta-access-label" for="registroNombre">Nombre y apellidos</label><input id="registroNombre" type="text" autocomplete="name" placeholder="Nombre y apellidos" required><label class="sta-access-label" for="registroCuerda">Cuerda o banda</label><select id="registroCuerda" required><option value="">Selecciona tu cuerda</option><option value="1">Soprano 1</option><option value="2">Soprano 2</option><option value="3">Alto 1</option><option value="4">Alto 2</option><option value="5">Tenor</option><option value="6">Bajo</option><option value="7">Banda</option></select><label class="sta-access-label" for="registroEmail">Correo electrónico</label><input id="registroEmail" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico" required><div class="password-wrap"><label class="sta-access-label" for="registroPassword">Contraseña</label><input id="registroPassword" type="password" autocomplete="new-password" placeholder="Crea una contraseña" required><button class="password-eye" type="button" onclick="alternarPassword('registroPassword',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><div class="password-wrap"><label class="sta-access-label" for="registroPassword2">Repite la contraseña</label><input id="registroPassword2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" required><button class="password-eye" type="button" onclick="alternarPassword('registroPassword2',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><p class="auth-note">La sesión quedará guardada en este dispositivo hasta que pulses “Salir”.</p><button id="btnCrearCuenta" class="btn-primary btn-full" onclick="crearCuenta()">CREAR CUENTA Y CONTINUAR</button><button class="btn-light btn-full" onclick="volverLogin()">VOLVER A ENTRAR</button><div id="registroMensaje" class="muted" style="margin-top:10px"></div></section>
+<section id="recuperarPassword" class="card auth-card hidden"><h2 data-sta-edit="t_1woctck">Opciones de acceso</h2><p class="muted">Escribe el correo con el que entras a Spirit. Puedes cambiar tu contraseña o recibir un enlace para entrar una vez sin contraseña.</p><label class="sta-access-label" for="recuperarEmail">Correo de tu cuenta</label><input id="recuperarEmail" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico"><button id="btnRecuperarPassword" class="btn-primary btn-full" onclick="solicitarRecuperacionPassword()">CAMBIAR CONTRASEÑA POR CORREO</button><button id="btnAccesoPorEnlace" class="btn-light btn-full" type="button" onclick="solicitarAccesoPorEnlace()">ENTRAR SIN CONTRASEÑA POR CORREO</button><p class="muted">Si tu cuenta ya tiene Google vinculado, también puedes volver y pulsar «Continuar con Google».</p><button class="btn-light btn-full" type="button" onclick="volverLogin()">VOLVER</button><div id="recuperarMensaje" class="muted" role="status" style="margin-top:10px"></div></section>
+<section id="nuevaPassword" class="card auth-card hidden"><h2 data-sta-edit="t_cb7bqx">Nueva contraseña</h2><p class="muted">Escribe tu nueva contraseña para Spirit to All.</p><div class="password-wrap"><input id="nuevaPassword1" type="password" autocomplete="new-password" placeholder="Nueva contraseña"><button class="password-eye" type="button" onclick="alternarPassword('nuevaPassword1',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><div class="password-wrap"><input id="nuevaPassword2" type="password" autocomplete="new-password" placeholder="Repite la nueva contraseña"><button class="password-eye" type="button" onclick="alternarPassword('nuevaPassword2',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><button class="btn-primary btn-full" onclick="guardarNuevaPassword()">GUARDAR NUEVA CONTRASEÑA</button><button class="btn-light btn-full" onclick="cerrarSesion()">Cancelar y volver al inicio</button><div id="nuevaPasswordMensaje" role="status" class="muted" style="margin-top:10px"></div></section>
 <section id="completarPerfil" class="card hidden onboarding-card">
-  <h2>Completa tu perfil</h2>
+  <h2 data-sta-edit="t_ak61pp">Completa tu perfil</h2>
   <p class="muted">Rellena todos los campos para enviar tu solicitud. Cuando un administrador apruebe tu acceso, recibirás un aviso en el móvil si activaste las notificaciones.</p>
   <label class="sta-access-label" for="nombrePerfil">Nombre y apellidos</label><input id="nombrePerfil" type="text" autocomplete="name" required>
-  <label class="sta-access-label" for="cuerdaPerfil">Cuerda o banda</label><select id="cuerdaPerfil" required><option value="">Selecciona tu cuerda</option><option value="1">Soprano 1</option><option value="2">Soprano 2</option><option value="3">Alto 1</option><option value="4">Alto 2</option><option value="5">Tenores</option><option value="6">Bajos</option><option value="7">Banda</option></select>
+  <label class="sta-access-label" for="cuerdaPerfil">Cuerda o banda</label><select id="cuerdaPerfil" required><option value="">Selecciona tu cuerda</option><option value="1">Soprano 1</option><option value="2">Soprano 2</option><option value="3">Alto 1</option><option value="4">Alto 2</option><option value="5">Tenor</option><option value="6">Bajo</option><option value="7">Banda</option></select>
   <button id="btnSolicitarAcceso" class="btn-primary btn-full" onclick="solicitarAcceso()">SOLICITAR ACCESO</button>
   <p id="mensajePerfil" class="muted" role="status"></p>
   <button class="btn-light btn-full" onclick="cerrarSesion()">Salir y usar otra cuenta</button>
 </section>
 <section id="accesoPendiente" class="card hidden onboarding-card">
-  <h2>Solicitud enviada</h2>
+  <h2 data-sta-edit="t_1oj021z">Solicitud enviada</h2>
   <p>Un administrador revisará tu solicitud. Cuando te apruebe, podrás consultar las encuestas activas en <strong>Mis encuestas</strong>.</p>
   <div class="onboarding-alerta">
-    <h3>Activa el aviso de aprobación</h3>
+    <h3 data-sta-edit="t_1ab48jf">Activa el aviso de aprobación</h3>
     <p>Si quieres recibir el aviso en este dispositivo, actívalo mientras esperas.</p>
     <p id="estadoAvisoAprobacion" role="status" class="muted onboarding-estado">Comprobando este dispositivo…</p>
     <button id="btnAvisoAprobacion" class="btn-primary btn-full" type="button" onclick="activarAvisoAprobacion()">🔔 ACTIVAR AVISO</button>
@@ -2492,7 +2492,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <p id="staEstadoAprobacion" class="muted" role="status"></p>
   <button class="btn-light btn-full" onclick="cerrarSesion()">Salir</button>
 </section>
-<section id="accesoEliminado" class="card hidden"><h2>🚫 Cuenta inactiva</h2><p>Tu cuenta de <strong>Spirit to All – Disponibilidad</strong> está actualmente inactiva.</p><p class="muted">Si necesitas recuperar el acceso, ponte en contacto con un administrador de Spirit to All para que reactive tu usuario.</p><button class="btn-light btn-full" onclick="cerrarSesion()">Salir</button></section>
+<section id="accesoEliminado" class="card hidden"><h2 data-sta-edit="t_qnluf2" data-sta-prefix="🚫 ">🚫 Cuenta inactiva</h2><p>Tu cuenta de <strong>Spirit to All – Disponibilidad</strong> está actualmente inactiva.</p><p class="muted">Si necesitas recuperar el acceso, ponte en contacto con un administrador de Spirit to All para que reactive tu usuario.</p><button class="btn-light btn-full" onclick="cerrarSesion()">Salir</button></section>
 <dialog id="staEliminarPerfil" aria-labelledby="staEliminarTitulo" oncancel="if(document.getElementById('staConfirmarEliminar').disabled)event.preventDefault()">
   <h2 id="staEliminarTitulo">Eliminar definitivamente</h2>
   <p>Vas a borrar la cuenta de <strong id="staEliminarNombre"></strong>, sus respuestas, su asistencia y sus suscripciones. Esta acción es irreversible.</p>
@@ -2503,12 +2503,13 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 </dialog>
 <section id="app" class="hidden">
   <div id="staAccesoAprobado" class="card hidden" role="status"><strong>✅ Tu acceso está aprobado.</strong><p>Ya puedes responder encuestas. Para recibir alertas en este móvil, entra en «Mis dispositivos» y pulsa «Activar / registrar este dispositivo».</p><button type="button" class="btn-light" onclick="staAbrirDispositivos()">Abrir Mis dispositivos</button></div>
-  <section id="panelSolicitudes" class="card admin-panel hidden"><h2>👤 Solicitudes de acceso</h2><p id="contadorSolicitudes" class="muted">Cargando solicitudes...</p><div id="listaSolicitudes"></div></section>
+  <section id="panelSolicitudes" class="card admin-panel hidden"><h2 data-sta-edit="t_8dzoae" data-sta-prefix="👤 ">👤 Solicitudes de acceso</h2><p id="contadorSolicitudes" class="muted">Cargando solicitudes...</p><div id="listaSolicitudes"></div></section>
   <section id="panelUsuarios" class="card admin-panel admin-screen hidden">
-    <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarGestionUsuarios()">‹ Atrás</button><div class="sta-app-nav-title"><h2>👥 Usuarios</h2><p class="muted">Gestión de miembros y permisos.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarGestionUsuarios()">Cerrar</button></div>
+    <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarGestionUsuarios()">‹ Atrás</button><div class="sta-app-nav-title"><h2 data-sta-edit="t_sir8dw" data-sta-prefix="👥 ">👥 Usuarios</h2><p class="muted">Gestión de miembros y permisos.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarGestionUsuarios()">Cerrar</button></div>
     <p class="muted">Organiza solicitudes, cuerdas, permisos y el estado de las notificaciones.</p>
     <div id="resumenUsuarios" class="usuarios-resumen">Cargando usuarios...</div>
     <button class="btn-light btn-full" onclick="refrescarGestionUsuarios()">🔄 ACTUALIZAR ESTADOS</button>
+    <button class="btn-light btn-full" type="button" onclick="staVisualAbrir()">✎ Editar nombres y apariencia</button>
     <details id="staHistorialCuerdasPanel" style="margin:12px 0;border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff" ontoggle="if(this.open)staCargarHistorialCuerdas()">
       <summary style="cursor:pointer;font-weight:750;color:#493422;padding:4px">Historial de cambios de cuerda</summary>
       <p class="muted" style="font-size:13px">Registro de cambios desde la activación del historial. Los avisos se agrupan y se envían automáticamente a Logística y Dirección.</p>
@@ -2526,7 +2527,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <p id="estadoUsuarios" class="muted">Selecciona una pestaña.</p>
     <div id="listaUsuarios"></div>
   </section>
-  <section id="zonaNotificaciones" class="card"><h3>🔔 Avisos push</h3><p id="estadoNotificaciones" role="status" class="muted">Activa los avisos push para recibir encuestas, ensayos y nuevas tareas de colaboración.</p><button id="btnNotificaciones" class="btn-primary btn-full" type="button" onclick="activarNotificaciones()">🔔 ACTIVAR AVISOS PUSH</button><button id="staInstalarParaAvisosInicio" class="btn-light btn-full hidden" type="button" onclick="abrirInstalacion()">Añadir Spirit a la pantalla de inicio</button><button type="button" id="btnGestionarDispositivo" onclick="staAbrirDispositivos(usuarioActual?.id)">⚙️ Dispositivos y avisos push</button></section>
+  <section id="zonaNotificaciones" class="card"><h3 data-sta-edit="t_jo4s4g" data-sta-prefix="🔔 ">🔔 Avisos push</h3><p id="estadoNotificaciones" role="status" class="muted">Activa los avisos push para recibir encuestas, ensayos y nuevas tareas de colaboración.</p><button id="btnNotificaciones" class="btn-primary btn-full" type="button" onclick="activarNotificaciones()">🔔 ACTIVAR AVISOS PUSH</button><button id="staInstalarParaAvisosInicio" class="btn-light btn-full hidden" type="button" onclick="abrirInstalacion()">Añadir Spirit a la pantalla de inicio</button><button type="button" id="btnGestionarDispositivo" onclick="staAbrirDispositivos(usuarioActual?.id)">⚙️ Dispositivos y avisos push</button></section>
   <dialog id="staDialogDispositivos" aria-labelledby="staDialogDispositivosTitulo" onclick="if(event.target===this)staCerrarDispositivos()">
     <div class="sta-dev-head"><div class="sta-dev-title"><h2 id="staDialogDispositivosTitulo">Dispositivos y avisos push</h2><p id="staDialogDispositivosSubtitulo">Notificaciones de Spirit to All</p></div><button type="button" class="sta-dev-close" aria-label="Cerrar Mis dispositivos" onclick="staCerrarDispositivos()">×</button></div>
     <div class="sta-dev-body">
@@ -2564,33 +2565,34 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
         <button class="btn-light" type="button" onclick="abrirInstalacion()">Cómo instalar</button>
       </aside>
       <div class="sta-home-grid">
-        <button id="homeMisEncuestas" class="sta-home-action active" type="button" onclick="staInicioAbrir('encuestas',this)"><span class="sta-home-icon">📋</span><span class="sta-home-label">Mis encuestas</span><span class="sta-home-sub">Pendientes y respuestas</span></button>
-        <button id="homeAvisosCoro" class="sta-home-action" type="button" onclick="staAbrirAvisos()"><span class="sta-home-icon">📣</span><span class="sta-home-label">Mensajes <span id="staAvisosBadge" class="hidden" style="color:#e8660a"></span></span><span class="sta-home-sub">Avisos para el coro</span></button>
-        <button id="homeProximosEventos" class="sta-home-action" type="button" onclick="staAbrirProximosEventos()"><span class="sta-home-icon">🎶</span><span class="sta-home-label">Próximos eventos</span><span class="sta-home-sub">Actuaciones confirmadas</span></button>
-        <button id="homeCalendario" class="sta-home-action" type="button" onclick="staInicioAbrir('calendario',this)"><span class="sta-home-icon">📅</span><span class="sta-home-label">Calendario</span><span class="sta-home-sub">Eventos y fechas</span></button>
-        <button id="homeAyudaCoro" class="sta-home-action sta-home-action-help" type="button" onclick="staInicioAbrir('ayuda',this)"><span class="sta-home-icon">🤝</span><span class="sta-home-label">Echa una mano <span id="staColabBadge" class="hidden"></span></span><span class="sta-home-sub">Tareas abiertas para todo el coro</span></button>
-         <button id="homeMaterial" class="sta-home-action" type="button" onclick="staInicioAbrir('material',this)"><span class="sta-home-icon">📁</span><span class="sta-home-label">Material</span><span class="sta-home-sub">Google Drive</span></button>
-        <button id="homeRedes" class="sta-home-action" type="button" onclick="staInicioAbrir('redes',this)"><span class="sta-home-icon">🔗</span><span class="sta-home-label">Redes</span><span class="sta-home-sub">Enlaces oficiales configurables</span></button>
-        <button id="btnMisDispositivos" class="sta-home-action" type="button" onclick="staAbrirDispositivos()"><span class="sta-home-icon">🔔</span><span class="sta-home-label">Dispositivos y avisos push</span><span class="sta-home-sub">Activar y comprobar avisos</span></button>
-        <button id="btnMisLlaves" class="sta-home-action" type="button" onclick="staAbrirLlaves()"><span class="sta-home-icon"><svg class="sta-biometria-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 0 1 18 0v2.5M7 12a5 5 0 0 1 10 0c0 3.8-.9 6.7-2.6 9M12 12c0 3.6-.7 6.2-2.5 9M3.3 16c.2-1 .7-2.6.7-4M7.1 16c-.3 1.5-.8 2.8-1.6 4M20.7 16a16 16 0 0 1-1.2 4"/></svg></span><span class="sta-home-label">Acceso con biometría</span><span class="sta-home-sub">Huella, rostro o PIN</span></button>
-        <button id="homeManual" class="sta-home-action sta-home-action-manual" type="button" onclick="staInicioAbrir('manual',this)"><span class="sta-home-icon">📖</span><span class="sta-home-label">Manual</span><span class="sta-home-sub">Ayuda y guía de uso</span></button>
-        <button id="homeSeguridad" class="sta-home-action" type="button" onclick="staInicioAbrir('seguridad',this)"><span class="sta-home-icon">🔐</span><span class="sta-home-label">Seguridad</span><span class="sta-home-sub">Privacidad y cifrado</span></button>
+        <button id="homeMisEncuestas" class="sta-home-action active" type="button" onclick="staInicioAbrir('encuestas',this)"><span class="sta-home-icon">📋</span><span class="sta-home-label" data-sta-edit="t_1i84jht">Mis encuestas</span><span class="sta-home-sub" data-sta-edit="t_1eitk3u">Pendientes y respuestas</span></button>
+        <button id="homeAvisosCoro" class="sta-home-action" type="button" onclick="staAbrirAvisos()"><span class="sta-home-icon">📣</span><span class="sta-home-label" data-sta-edit="t_nwpn43">Mensajes <span id="staAvisosBadge" class="hidden" style="color:#e8660a"></span></span><span class="sta-home-sub" data-sta-edit="t_1n0eofk">Avisos para el coro</span></button>
+        <button id="homeProximosEventos" class="sta-home-action" type="button" onclick="staAbrirProximosEventos()"><span class="sta-home-icon">🎶</span><span class="sta-home-label" data-sta-edit="t_1mipdtm">Próximos eventos</span><span class="sta-home-sub" data-sta-edit="t_r80eqp">Actuaciones confirmadas</span></button>
+        <button id="homeCalendario" class="sta-home-action" type="button" onclick="staInicioAbrir('calendario',this)"><span class="sta-home-icon">📅</span><span class="sta-home-label" data-sta-edit="t_10f77fb">Calendario</span><span class="sta-home-sub" data-sta-edit="t_bzdjr4">Eventos y fechas</span></button>
+        <button id="homeAyudaCoro" class="sta-home-action sta-home-action-help" type="button" onclick="staInicioAbrir('ayuda',this)"><span class="sta-home-icon">🤝</span><span class="sta-home-label" data-sta-edit="t_es9sxt">Echa una mano <span id="staColabBadge" class="hidden"></span></span><span class="sta-home-sub" data-sta-edit="t_xvq5wy">Tareas abiertas para todo el coro</span></button>
+         <button id="homeMaterial" class="sta-home-action" type="button" onclick="staInicioAbrir('material',this)"><span class="sta-home-icon">📁</span><span class="sta-home-label" data-sta-edit="t_1mik50g">Material</span><span class="sta-home-sub" data-sta-edit="t_1unq9p2">Google Drive</span></button>
+        <button id="homeRedes" class="sta-home-action" type="button" onclick="staInicioAbrir('redes',this)"><span class="sta-home-icon">🔗</span><span class="sta-home-label" data-sta-edit="t_1cas3fc">Redes</span><span class="sta-home-sub" data-sta-edit="t_11eahhp">Enlaces oficiales configurables</span></button>
+        <button id="btnMisDispositivos" class="sta-home-action" type="button" onclick="staAbrirDispositivos()"><span class="sta-home-icon">🔔</span><span class="sta-home-label" data-sta-edit="t_1897y33">Dispositivos y avisos push</span><span class="sta-home-sub" data-sta-edit="t_1lkg0f2">Activar y comprobar avisos</span></button>
+        <button id="btnMisLlaves" class="sta-home-action" type="button" onclick="staAbrirLlaves()"><span class="sta-home-icon"><svg class="sta-biometria-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 0 1 18 0v2.5M7 12a5 5 0 0 1 10 0c0 3.8-.9 6.7-2.6 9M12 12c0 3.6-.7 6.2-2.5 9M3.3 16c.2-1 .7-2.6.7-4M7.1 16c-.3 1.5-.8 2.8-1.6 4M20.7 16a16 16 0 0 1-1.2 4"/></svg></span><span class="sta-home-label" data-sta-edit="t_3t9jr3">Acceso con biometría</span><span class="sta-home-sub" data-sta-edit="t_naz35p">Huella, rostro o PIN</span></button>
+        <button id="homeManual" class="sta-home-action sta-home-action-manual" type="button" onclick="staInicioAbrir('manual',this)"><span class="sta-home-icon">📖</span><span class="sta-home-label" data-sta-edit="t_9baacj">Manual</span><span class="sta-home-sub" data-sta-edit="t_9dn8ay">Ayuda y guía de uso</span></button>
+        <button id="homeSeguridad" class="sta-home-action" type="button" onclick="staInicioAbrir('seguridad',this)"><span class="sta-home-icon">🔐</span><span class="sta-home-label" data-sta-edit="t_ql4mdt">Seguridad</span><span class="sta-home-sub" data-sta-edit="t_1mgokxp">Privacidad y cifrado</span></button>
       </div>
     </div>
     <div id="homeGestion" class="sta-home-manager hidden">
       <p class="sta-home-panel-note">Producción, administración, comunicación e informes.</p>
       <div class="sta-home-grid">
-        <button class="sta-home-action sta-home-action-priority" type="button" onclick="staInicioAbrir('control',this)"><span class="sta-home-icon">📍</span><span class="sta-home-label">Hoy</span><span class="sta-home-sub">Qué necesita atención ahora</span></button><button class="sta-home-action" type="button" onclick="staInicioAbrir('crm',this)"><span class="sta-home-icon">💼</span><span class="sta-home-label">Clientes</span><span class="sta-home-sub">Crear cliente, bolos y seguimiento</span></button><button class="sta-home-action" type="button" onclick="staInicioAbrir('produccion',this)"><span class="sta-home-icon">🎬</span><span class="sta-home-label">Producción</span><span class="sta-home-sub">Trabajar el bolo aunque aún no haya encuesta</span></button>
-        <button class="sta-home-action" type="button" onclick="staInicioAbrir('viabilidad',this)"><span class="sta-home-icon">🎯</span><span class="sta-home-label">Viabilidad</span><span class="sta-home-sub">Respuestas y decisión de Dirección</span></button>
-        <button class="sta-home-action" type="button" onclick="staInicioAbrir('gestionEncuestas',this)"><span class="sta-home-icon">🎤</span><span class="sta-home-label">Encuestas</span><span class="sta-home-sub">Disponibilidad y gestión de eventos</span></button>
-        <button class="sta-home-action" type="button" onclick="staInicioAbrir('dinero',this)"><span class="sta-home-icon">€</span><span class="sta-home-label">Presupuestos y facturación</span><span class="sta-home-sub">Gestión económica</span></button>
-        <button class="sta-home-action" type="button" onclick="staInicioAbrir('contabilidad',this)"><span class="sta-home-icon">📊</span><span class="sta-home-label">Contabilidad</span><span class="sta-home-sub">Gastos, ingresos y documentación</span></button>
-        <button class="sta-home-action" type="button" onclick="staInicioAbrir('whatsapp',this)"><span class="sta-home-icon">💬</span><span class="sta-home-label">WhatsApp</span><span class="sta-home-sub">Mensajes preparados</span></button>
-        <button class="sta-home-action" type="button" onclick="staInicioAbrir('comercial',this)"><span class="sta-home-icon">✉️</span><span class="sta-home-label">Contacto comercial</span><span class="sta-home-sub">Captación y presentación</span></button>
-        <button class="sta-home-action" type="button" onclick="staInicioAbrir('informes',this)"><span class="sta-home-icon">📊</span><span class="sta-home-label">Informes</span><span class="sta-home-sub">Asistencia y Excel</span></button>
-        <button class="sta-home-action" type="button" onclick="staInicioAbrir('diagnostico',this)"><span class="sta-home-icon">🛠️</span><span class="sta-home-label">Diagnóstico técnico</span><span class="sta-home-sub">Versión, conexión y errores</span></button>
-        <button id="homeUsuarios" class="sta-home-action hidden" type="button" onclick="staInicioAbrir('usuarios',this)"><span class="sta-home-icon">👥</span><span class="sta-home-label">Usuarios</span><span class="sta-home-sub">Accesos y permisos</span></button>
-        <button id="homePublicarAviso" class="sta-home-action hidden" type="button" onclick="staAbrirRedactarAviso()"><span class="sta-home-icon">📣</span><span class="sta-home-label">Enviar mensaje</span><span class="sta-home-sub">Publicar · push opcional</span></button>
+        <button class="sta-home-action sta-home-action-priority" type="button" onclick="staInicioAbrir('control',this)"><span class="sta-home-icon">📍</span><span class="sta-home-label" data-sta-edit="t_1vmw2gz">Hoy</span><span class="sta-home-sub" data-sta-edit="t_8fjkng">Qué necesita atención ahora</span></button><button class="sta-home-action" type="button" onclick="staInicioAbrir('crm',this)"><span class="sta-home-icon">💼</span><span class="sta-home-label" data-sta-edit="t_ufg2vq">Clientes</span><span class="sta-home-sub" data-sta-edit="t_134b40h">Crear cliente, bolos y seguimiento</span></button><button class="sta-home-action" type="button" onclick="staInicioAbrir('produccion',this)"><span class="sta-home-icon">🎬</span><span class="sta-home-label" data-sta-edit="t_1e78491">Producción</span><span class="sta-home-sub" data-sta-edit="t_1xv2ct7">Trabajar el bolo aunque aún no haya encuesta</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('viabilidad',this)"><span class="sta-home-icon">🎯</span><span class="sta-home-label" data-sta-edit="t_150ir8u">Viabilidad</span><span class="sta-home-sub" data-sta-edit="t_1v5h1i2">Respuestas y decisión de Dirección</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('gestionEncuestas',this)"><span class="sta-home-icon">🎤</span><span class="sta-home-label" data-sta-edit="t_cx6oo6">Encuestas</span><span class="sta-home-sub" data-sta-edit="t_914epb">Disponibilidad y gestión de eventos</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('dinero',this)"><span class="sta-home-icon">€</span><span class="sta-home-label" data-sta-edit="t_1s4uxpf">Presupuestos y facturación</span><span class="sta-home-sub" data-sta-edit="t_1i6cic0">Gestión económica</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('contabilidad',this)"><span class="sta-home-icon">📊</span><span class="sta-home-label" data-sta-edit="t_16w61nj">Contabilidad</span><span class="sta-home-sub" data-sta-edit="t_1uqh73m">Gastos, ingresos y documentación</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('whatsapp',this)"><span class="sta-home-icon">💬</span><span class="sta-home-label" data-sta-edit="t_1idc5xj">WhatsApp</span><span class="sta-home-sub" data-sta-edit="t_xhcj62">Mensajes preparados</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('comercial',this)"><span class="sta-home-icon">✉️</span><span class="sta-home-label" data-sta-edit="t_1i7ni0r">Contacto comercial</span><span class="sta-home-sub" data-sta-edit="t_ia25jd">Captación y presentación</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('informes',this)"><span class="sta-home-icon">📊</span><span class="sta-home-label" data-sta-edit="t_gs0jd8">Informes</span><span class="sta-home-sub" data-sta-edit="t_13ewodz">Asistencia y Excel</span></button>
+        <button class="sta-home-action" type="button" onclick="staInicioAbrir('diagnostico',this)"><span class="sta-home-icon">🛠️</span><span class="sta-home-label" data-sta-edit="t_1ti7ai8">Diagnóstico técnico</span><span class="sta-home-sub" data-sta-edit="t_1wrp93z">Versión, conexión y errores</span></button>
+        <button id="homeUsuarios" class="sta-home-action hidden" type="button" onclick="staInicioAbrir('usuarios',this)"><span class="sta-home-icon">👥</span><span class="sta-home-label" data-sta-edit="t_sir8dw">Usuarios</span><span class="sta-home-sub" data-sta-edit="t_3cw9tt">Accesos y permisos</span></button>
+        <button id="homeEditorVisual" class="sta-home-action hidden" type="button" onclick="staVisualAbrir()"><span class="sta-home-icon">✎</span><span class="sta-home-label">Personalizar aplicación</span><span class="sta-home-sub">Cuerdas, textos, color y letra</span></button>
+        <button id="homePublicarAviso" class="sta-home-action hidden" type="button" onclick="staAbrirRedactarAviso()"><span class="sta-home-icon">📣</span><span class="sta-home-label" data-sta-edit="t_abnxvl">Enviar mensaje</span><span class="sta-home-sub" data-sta-edit="t_1ym9sr5">Publicar · push opcional</span></button>
       </div>
     </div>
   </section>
@@ -2616,7 +2618,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 
       <div id="gestionCrearEncuesta">
         <div class="subpanel gestion-focus-card">
-          <h3>➕ Nueva encuesta</h3>
+          <h3 data-sta-edit="t_14f2cia" data-sta-prefix="➕ ">➕ Nueva encuesta</h3>
           <p class="muted gestion-intro">Crea una encuesta de disponibilidad para una o varias fechas.</p>
           <input id="nuevoTitulo" type="text" placeholder="Título del evento">
           <textarea id="nuevaDescripcion" placeholder="Descripción (opcional)"></textarea>
@@ -2685,7 +2687,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
         </div>
 
         <div id="formEditarEvento" class="subpanel hidden">
-          <div class="section-title"><h3>✏️ Editar encuesta</h3><button class="btn-light btn-mini" onclick="cerrarEdicionEvento()">Cerrar</button></div>
+          <div class="section-title"><h3 data-sta-edit="t_1n5mqpi" data-sta-prefix="✏️ ">✏️ Editar encuesta</h3><button class="btn-light btn-mini" onclick="cerrarEdicionEvento()">Cerrar</button></div>
           <input id="editarTitulo" type="text" placeholder="Título">
           <textarea id="editarDescripcion" placeholder="Descripción (opcional)"></textarea>
           <label class="control-label">Fecha límite para responder (opcional)<input id="editarFechaLimite" type="date"></label>
@@ -2697,7 +2699,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 
         <div id="resumenGestor" class="subpanel hidden gestion-evento-resumen">
           <div id="gestionResumenEventoHead">
-            <h3>📊 Fechas, respuestas y viabilidad</h3>
+            <h3 data-sta-edit="t_12oy6re" data-sta-prefix="📊 ">📊 Fechas, respuestas y viabilidad</h3>
             <p id="gestionResumenEventoAyuda" class="muted">Selecciona una fecha para consultar su viabilidad y disponibilidad.</p>
             <button type="button" class="btn-light btn-mini" onclick="cargarResumenFechasGestor()">Actualizar resultados</button>
           </div>
@@ -2755,7 +2757,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
         <div class="subpanel">
           <div class="section-title">
             <div>
-              <h3 style="margin:0">📅 Administrar ensayos</h3>
+              <h3 style="margin:0" data-sta-edit="t_azj5tp" data-sta-prefix="📅 ">📅 Administrar ensayos</h3>
               <p class="muted" style="margin:5px 0 0">Busca por nombre, fecha o lugar y selecciona el ensayo que quieras administrar.</p>
             </div>
             <button class="btn-light btn-mini" onclick="cargarEnsayos()">↻ Actualizar</button>
@@ -2770,7 +2772,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 
       <div id="gestionAdminPresupuestos" class="hidden">
         <div class="subpanel presupuesto-app">
-          <div class="section-title"><div><h3 style="margin:0">€ Presupuestos y facturación</h3><p class="muted" style="margin:5px 0 0">Documentos comerciales y facturación de actuaciones.</p></div></div>
+          <div class="section-title"><div><h3 style="margin:0" data-sta-edit="t_1s4uxpf" data-sta-prefix="€ ">€ Presupuestos y facturación</h3><p class="muted" style="margin:5px 0 0">Documentos comerciales y facturación de actuaciones.</p></div></div>
           <div class="money-tabs">
             <button id="moneyTabPresupuestos" class="money-tab active" type="button" onclick="cambiarDineroVista('presupuestos')">€ Presupuestos</button>
             <button id="moneyTabFacturas" class="money-tab" type="button" onclick="cambiarDineroVista('facturas')">🧾 Facturación</button>
@@ -2792,7 +2794,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
           </div>
           <div id="moneyFacturas" class="hidden">
             <div class="finance-home-card">
-              <div><span class="finance-home-icon">🧾</span><h3>Facturas</h3><p id="facturasResumen" class="muted">Cargando facturas guardadas…</p></div>
+              <div><span class="finance-home-icon">🧾</span><h3 data-sta-edit="t_1v46fyc">Facturas</h3><p id="facturasResumen" class="muted">Cargando facturas guardadas…</p></div>
               <button class="btn-primary" type="button" onclick="nuevaFactura()">＋ Nueva factura</button>
             </div>
             <div class="invoice-list-search"><label class="control-label">Buscar una factura<input id="buscarFactura" aria-label="Buscar factura" type="search" autocomplete="off" placeholder="Número, cliente, fecha, importe o estado…" oninput="pintarListaFacturas(this.value)"></label></div>
@@ -2823,11 +2825,11 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </section>
 
   <section id="panelContabilidad" class="card tool-screen hidden">
-    <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarContabilidad()">‹ Atrás</button><div class="sta-app-nav-title"><h2>📊 Contabilidad</h2><p class="muted">Control económico y archivo documental.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarContabilidad()">Cerrar</button></div>
+    <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarContabilidad()">‹ Atrás</button><div class="sta-app-nav-title"><h2 data-sta-edit="t_16w61nj" data-sta-prefix="📊 ">📊 Contabilidad</h2><p class="muted">Control económico y archivo documental.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarContabilidad()">Cerrar</button></div>
     <div class="subpanel presupuesto-app conta-app">
       <div id="moneyContabilidad">
         <div class="finance-home-card conta-home-card">
-          <div><span class="finance-home-icon">📊</span><h3>Contabilidad</h3><p class="muted">Ingresos, gastos, expedientes y documentos.</p></div>
+          <div><span class="finance-home-icon">📊</span><h3 data-sta-edit="t_16w61nj">Contabilidad</h3><p class="muted">Ingresos, gastos, expedientes y documentos.</p></div>
           <div class="conta-new-actions"><button class="btn-no" type="button" onclick="abrirMovimientoContable(null,'gasto')">＋ Gasto</button><button class="btn-primary" type="button" onclick="abrirMovimientoContable(null,'ingreso')">＋ Ingreso</button></div>
         </div>
         <div class="sta-secure-strip"><strong>🔐 Archivo protegido</strong><span>Datos fiscales, importes y documentos se guardan con cifrado adicional de campo. El acceso depende del rol.</span></div>
@@ -2856,7 +2858,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 
         <div id="contaVistaDocumentos" class="hidden">
           <div class="finance-home-card conta-doc-home">
-            <div><span class="finance-home-icon">📁</span><h3>Documentación</h3><p class="muted">Facturas, tickets, justificantes, contratos y otros documentos.</p></div>
+            <div><span class="finance-home-icon">📁</span><h3 data-sta-edit="t_tkhcee">Documentación</h3><p class="muted">Facturas, tickets, justificantes, contratos y otros documentos.</p></div>
             <div class="conta-new-actions"><button class="btn-dark" type="button" onclick="staDocumentoEventoPendiente=null;document.getElementById('contaDocCamara').click()">📷 Fotografiar</button><button class="btn-light" type="button" onclick="staDocumentoEventoPendiente=null;document.getElementById('contaDocArchivos').click()">📎 Adjuntar</button></div>
           </div>
           <input id="contaDocCamara" class="hidden" type="file" accept="image/*" capture="environment" onchange="staNuevoDocumentoDesdeInput(this)">
@@ -2873,7 +2875,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
         </div>
 
         <div id="contaVistaExpedientes" class="hidden">
-          <div class="finance-home-card"><div><span class="finance-home-icon">🗂️</span><h3>Expedientes</h3><p class="muted">Toda la documentación económica de cada actuación en un solo lugar.</p></div></div>
+          <div class="finance-home-card"><div><span class="finance-home-icon">🗂️</span><h3 data-sta-edit="t_1frhw49">Expedientes</h3><p class="muted">Toda la documentación económica de cada actuación en un solo lugar.</p></div></div>
           <label class="control-label">Expediente<select id="contaExpedienteEvento" onchange="staContabilidadContextoBolo=null;pintarExpedienteContable()"><option value="general">📁 Documentación general</option></select></label>
           <div id="contaExpedienteContenido"><div class="sta-empty-state">Selecciona un expediente.</div></div>
         </div>
@@ -2881,7 +2883,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     </div>
   </section>
   <section id="panelCalendario" class="card tool-screen hidden">
-    <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarCalendario()">‹ Atrás</button><div class="sta-app-nav-title"><h2>📅 Calendario</h2><p class="muted">Todas las fechas de Spirit to All de un vistazo.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarCalendario()">Cerrar</button></div>
+    <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarCalendario()">‹ Atrás</button><div class="sta-app-nav-title"><h2 data-sta-edit="t_10f77fb" data-sta-prefix="📅 ">📅 Calendario</h2><p class="muted">Todas las fechas de Spirit to All de un vistazo.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarCalendario()">Cerrar</button></div>
     <div id="staBarraEnsayosGestion" class="sta-ensayo-toolbar hidden"><div><strong>🎶 Ensayos del coro</strong></div><button id="staBtnCrearEnsayo" class="btn-primary" type="button" onclick="abrirEditorEnsayo()">＋ Añadir ensayo</button></div>
     <div id="staEditorEnsayo" class="hidden" style="margin:12px 0">
       <div class="subpanel gestion-focus-card sta-editor-ensayo-panel">
@@ -2912,7 +2914,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <div id="staProximosEnsayos" class="sta-proximos-ensayos" aria-label="Próximos ensayos"></div>
   </section>
   <section id="panelWhatsapp" class="card tool-screen hidden">
-    <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarPanelWhatsapp()">‹ Atrás</button><div class="sta-app-nav-title"><h2>💬 WhatsApp</h2><p class="muted">Prepara un mensaje y ábrelo directamente en WhatsApp.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarPanelWhatsapp()">Cerrar</button></div>
+    <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarPanelWhatsapp()">‹ Atrás</button><div class="sta-app-nav-title"><h2 data-sta-edit="t_1idc5xj" data-sta-prefix="💬 ">💬 WhatsApp</h2><p class="muted">Prepara un mensaje y ábrelo directamente en WhatsApp.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarPanelWhatsapp()">Cerrar</button></div>
     <div class="whatsapp-buscador-wrap">
       <label class="control-label" for="whatsappBuscar">Buscar bolo, cliente o encuesta</label>
       <div class="wa-autocomplete">
@@ -2947,9 +2949,9 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <p class="muted">Se abrirá WhatsApp con el texto preparado. Tú eliges el grupo o chat antes de enviarlo.</p>
   </section>
 
-  <section class="card" id="misEncuestas"><div class="sta-standalone-bar"><button type="button" onclick="staCerrarPantallaInicio('misEncuestas')">‹ Atrás</button><strong>Mis encuestas</strong><button type="button" onclick="staCerrarPantallaInicio('misEncuestas')">Cerrar</button></div><h2>📋 Mis encuestas</h2><div class="tabs"><button id="tabEnCurso" class="tab activa" type="button" onclick="cambiarPestana('enCurso')">En curso</button><button id="tabPendientes" class="tab" onclick="cambiarPestana('pendientes')">⏳ Pendientes</button><button id="tabAbiertas" class="tab" onclick="cambiarPestana('abiertas')">Abiertas</button><button id="tabConfirmadas" class="tab" onclick="cambiarPestana('confirmadas')">Confirmadas</button><button id="tabHistorial" class="tab" onclick="cambiarPestana('historial')">Histórico</button></div><div id="historialHerramientas" class="history-tools hidden"><input id="buscarHistorial" type="search" placeholder="Buscar por nombre o fecha…" oninput="filtrarHistorial()"><select id="anioHistorial" onchange="filtrarHistorial()"><option value="">Todos los años</option></select><select id="estadoHistorial" onchange="filtrarHistorial()"><option value="">Todos los estados</option><option value="finalizado">Finalizadas</option><option value="cancelado">Canceladas</option><option value="eliminado">Eliminadas</option></select></div><div id="listaEventos" class="lista-eventos"></div><button id="btnMasHistorial" class="btn-light btn-full history-more hidden" onclick="verMasHistorial()">Ver 20 más</button></section>
+  <section class="card" id="misEncuestas"><div class="sta-standalone-bar"><button type="button" onclick="staCerrarPantallaInicio('misEncuestas')">‹ Atrás</button><strong>Mis encuestas</strong><button type="button" onclick="staCerrarPantallaInicio('misEncuestas')">Cerrar</button></div><h2 data-sta-edit="t_1i84jht" data-sta-prefix="📋 ">📋 Mis encuestas</h2><div class="tabs"><button id="tabEnCurso" class="tab activa" type="button" onclick="cambiarPestana('enCurso')">En curso</button><button id="tabPendientes" class="tab" onclick="cambiarPestana('pendientes')">⏳ Pendientes</button><button id="tabAbiertas" class="tab" onclick="cambiarPestana('abiertas')">Abiertas</button><button id="tabConfirmadas" class="tab" onclick="cambiarPestana('confirmadas')">Confirmadas</button><button id="tabHistorial" class="tab" onclick="cambiarPestana('historial')">Histórico</button></div><div id="historialHerramientas" class="history-tools hidden"><input id="buscarHistorial" type="search" placeholder="Buscar por nombre o fecha…" oninput="filtrarHistorial()"><select id="anioHistorial" onchange="filtrarHistorial()"><option value="">Todos los años</option></select><select id="estadoHistorial" onchange="filtrarHistorial()"><option value="">Todos los estados</option><option value="finalizado">Finalizadas</option><option value="cancelado">Canceladas</option><option value="eliminado">Eliminadas</option></select></div><div id="listaEventos" class="lista-eventos"></div><button id="btnMasHistorial" class="btn-light btn-full history-more hidden" onclick="verMasHistorial()">Ver 20 más</button></section>
   <section id="ensayosPendientesUsuario" class="card hidden" style="display:none!important">
-    <div class="section-title"><div><h2 style="margin:0">🎶 Ensayos por confirmar</h2><p class="muted" style="margin:5px 0 0">Confirma si puedes asistir a los próximos ensayos.</p></div><span id="contadorEnsayosPendientes" class="badge" style="background:#ffedd5;color:#9a3412"></span></div>
+    <div class="section-title"><div><h2 style="margin:0" data-sta-edit="t_1x9xzyx" data-sta-prefix="🎶 ">🎶 Ensayos por confirmar</h2><p class="muted" style="margin:5px 0 0">Confirma si puedes asistir a los próximos ensayos.</p></div><span id="contadorEnsayosPendientes" class="badge" style="background:#ffedd5;color:#9a3412"></span></div>
     <div id="listaEnsayosPendientesUsuario"></div>
   </section>
   <section id="detalleEvento" class="card detalle-evento hidden"><div class="sta-detalle-nav"><button id="btnVolverDetalleEvento" type="button" onclick="volverALista()">‹ Atrás</button><strong id="tituloNavDetalleEvento">Responder encuesta</strong><button type="button" onclick="cerrarDetalleEncuesta()">Cerrar</button></div><h2 id="tituloEvento"></h2><div class="datos">📅 <span id="fechaEvento"></span><br>🕐 <span id="horaEvento"></span><br>📍 <span id="lugarEvento"></span></div><p id="descripcionEvento" class="muted"></p><p id="estadoEvento" style="font-weight:800"></p><div id="zonaVotacion"><div class="pregunta">¿Puedes asistir?</div><div id="sesionesVotacion" class="sesiones-voto"></div></div><div id="accionesConfirmadoEvento" class="acciones-confirmado-evento hidden"><div class="sta-confirmed-info-title">Información del evento</div><div class="sta-confirmed-info-grid">
@@ -2958,7 +2960,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 </div></div><p id="staDecisionVisible" class="muted hidden"></p><div id="resumenDisponibilidadEvento" class="resumen"><strong>Tu disponibilidad</strong><p id="resumenMiDisponibilidad" class="muted">Cargando fechas...</p></div></section>
   <section id="accesosSpirit" class="card spirit-links">
     <div class="sta-standalone-bar"><button type="button" onclick="staCerrarPantallaInicio('accesosSpirit')">‹ Atrás</button><strong>Redes</strong><button type="button" onclick="staCerrarPantallaInicio('accesosSpirit')">Cerrar</button></div>
-    <div class="spirit-links-title"><h3>🔗 Spirit to All</h3><p>Accesos oficiales del coro.</p></div>
+    <div class="spirit-links-title"><h3 data-sta-edit="t_3yiiba" data-sta-prefix="🔗 ">🔗 Spirit to All</h3><p>Accesos oficiales del coro.</p></div>
     <div id="staRedesLista"><p class="muted">Cargando redes…</p></div>
     <div id="staRedesGestion" class="hidden" style="margin-top:14px">
       <button class="btn-light btn-full" type="button" onclick="abrirEditorRedSocial()">＋ AÑADIR O EDITAR RED</button>
@@ -3001,12 +3003,12 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=76"></script>
+<script src="./app-core.js?v=77"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
     <button type="button" class="material-modal-close" aria-label="Cerrar" onclick="cerrarMaterialCoro()">×</button>
-    <h2 id="tituloMaterialCoro" style="margin-top:0">📁 Material del coro</h2>
+    <h2 id="tituloMaterialCoro" style="margin-top:0" data-sta-edit="t_142xd9u" data-sta-prefix="📁 ">📁 Material del coro</h2>
     <p>Accede a la carpeta compartida de Spirit to All en Google Drive.</p>
     <div class="material-links">
       <a id="staMaterialCoroDirecto" class="material-link" href="https://drive.google.com/drive/folders/134aIwZA8aEgI0GPaPp7Jm_n9k33EKt-A" target="_blank" rel="noopener noreferrer" onclick="cerrarMaterialCoro()"><span class="material-link-icon" aria-hidden="true">📁</span><span><strong>Material del coro</strong><small>Abrir carpeta compartida</small></span><span aria-hidden="true">↗</span></a>
@@ -3020,30 +3022,30 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <div class="repertorio-modal-box">
     <div class="repertorio-head">
       <div>
-        <h2 id="tituloModalRepertorio">🎵 Repertorio</h2>
+        <h2 id="tituloModalRepertorio" data-sta-edit="t_r96sfw" data-sta-prefix="🎵 ">🎵 Repertorio</h2>
         <p id="subtituloModalRepertorio" class="muted" style="margin:5px 0 0"></p>
       </div>
       <button type="button" class="repertorio-close" aria-label="Cerrar" onclick="cerrarRepertorioEvento()">×</button>
     </div>
 
     <div class="repertorio-box">
-      <h3>🎶 Canciones</h3>
+      <h3 data-sta-edit="t_7bgomg" data-sta-prefix="🎶 ">🎶 Canciones</h3>
       <div id="repertorioVisual" class="repertorio-text"></div>
     </div>
 
     <div id="bloqueSolistasVisual" class="repertorio-box hidden">
-      <h3>🎤 Solistas</h3>
+      <h3 data-sta-edit="t_5km6mj" data-sta-prefix="🎤 ">🎤 Solistas</h3>
       <div id="solistasVisual" class="repertorio-text"></div>
     </div>
 
     <div id="bloqueYoutubeVisual" class="repertorio-box hidden">
-      <h3>▶️ Vídeos / playlist</h3>
+      <h3 data-sta-edit="t_134ij42" data-sta-prefix="▶️ ">▶️ Vídeos / playlist</h3>
       <p class="muted" style="margin-top:0">Material de apoyo para preparar este evento.</p>
       <button type="button" class="btn-primary btn-full" onclick="abrirYoutubeRepertorio()">ABRIR EN YOUTUBE</button>
     </div>
 
     <div id="edicionRepertorio" class="repertorio-box hidden">
-      <h3>✏️ Editar repertorio</h3>
+      <h3 data-sta-edit="t_1i37ik3" data-sta-prefix="✏️ ">✏️ Editar repertorio</h3>
       <label class="control-label">Canciones
         <textarea id="repertorioInput" placeholder="Una canción por línea&#10;Ej.: Man in the Mirror&#10;Oh Happy Day&#10;Lean on Me"></textarea>
       </label>
@@ -3079,7 +3081,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 </div>
 
 
-<script id="sta-ios-management-v2-js" src="./app-ios.js?v=66"></script>
+<script id="sta-ios-management-v2-js" src="./app-ios.js?v=77"></script>
 
 <div id="staSheetBackdrop" class="hidden" role="presentation" onclick="if(event.target===this)cerrarStaSheet()">
   <section id="staSheet" role="dialog" aria-modal="true" aria-labelledby="staSheetTitle">
@@ -3094,7 +3096,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 </div>
 <script id="sta-security-accounting-js" src="./app-security-accounting.js?v=65"></script>
 
-<script id="sta-accounting-docs-v3-js" src="./app-accounting-docs.js?v=65"></script>
+<script id="sta-accounting-docs-v3-js" src="./app-accounting-docs.js?v=77"></script>
 <style id="sta-crm-opportunities-css">
 #infoAlojamientoEvento{margin:0!important;padding:0!important;border:0!important;background:transparent!important;display:block}
 #infoAlojamientoEvento.hidden{display:none!important}
@@ -3213,7 +3215,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-crm-kpi-accion .sta-crm-kpi-hint{display:block!important;color:#a8581d!important;font-size:9px!important;font-weight:750!important;line-height:1.3;margin-top:5px}
 @media(hover:hover){.sta-crm-overview .sta-crm-kpi-accion:hover{border-color:#e89c52!important;background:#fffaf4!important}}
 </style>
-<script id="sta-crm-opportunities-js" src="./app-crm.js?v=68"></script>
+<script id="sta-crm-opportunities-js" src="./app-crm.js?v=77"></script>
 
 <style id="sta-event-ux-20261026">
 .sta-prod-active-panel{border-radius:15px!important;overflow:visible!important}
@@ -3252,7 +3254,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-quick-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:380px){.sta-quick-footer{grid-template-columns:1fr}}
 </style>
-<script id="sta-ux-colab-20261026" src="./app-collaboration.js?v=69"></script>
+<script id="sta-ux-colab-20261026" src="./app-collaboration.js?v=77"></script>
 <style id="sta-production-navigation-grid">
 @media(max-width:700px){
   .sta-prod-area-nav,.sta-prodopp-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;scroll-snap-type:none!important;scrollbar-width:auto!important;padding:0!important;margin:12px 0 16px!important}
@@ -3423,6 +3425,26 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-diag-repair-actions button{width:auto;flex:1 1 105px;min-height:42px;font-size:11px;padding:8px;margin:0;white-space:normal;line-height:1.25}
 .sta-diag-feedback{border:1px solid #e8dfd1;background:#fff9ed;color:#57402d;font-size:12px;padding:10px;border-radius:10px;line-height:1.45}
 </style>
+<dialog id="staVisualDialog" aria-labelledby="staVisualTituloDialog" class="sta-visual-dialog">
+ <div class="sta-visual-head"><button type="button" class="btn-light" onclick="document.getElementById('staVisualDialog').close()">‹ Atrás</button><div><h2 id="staVisualTituloDialog">Personalizar aplicación</h2><p>Editor global · Administración</p></div><button type="button" class="btn-light" aria-label="Cerrar" onclick="document.getElementById('staVisualDialog').close()">×</button></div>
+ <div class="sta-visual-body" oninput="if(event.target.id!=='staVisualBuscar')staVisualPreview()">
+ <section class="sta-visual-card"><h3>Nombres de cuerdas</h3><p class="muted">Solo cambia el nombre visible, nunca la asignación del integrante.</p><div id="staVisualCuerdas"></div></section>
+ <section class="sta-visual-card"><h3>Colores y tipografía</h3><label class="sta-visual-field"><span>Color principal</span><input type="color" id="staVisualColor" aria-label="Color principal"></label><label class="sta-visual-field"><span>Estilo de letra</span><select id="staVisualFuente" onchange="staVisualPreview()"><option value="actual">Original · Arial</option><option value="sistema">Moderna · Sistema</option><option value="humanista">Redondeada · Verdana</option><option value="serif">Clásica · Georgia</option></select></label><p class="muted">Los colores de confirmación, error y WhatsApp se conservan.</p></section>
+ <section class="sta-visual-card"><h3>Textos de la aplicación</h3><p class="muted">Busca el nombre actual de un título o acceso. Solo se modifican etiquetas de interfaz.</p><input type="search" id="staVisualBuscar" placeholder="Buscar título o apartado" oninput="staVisualBuscar()" aria-label="Buscar textos"><div id="staVisualTextos" class="sta-visual-textos"></div></section>
+ <section class="sta-visual-card"><h3>Vista previa</h3><div id="staVisualPreview"></div><p class="muted">La vista previa no modifica la aplicación hasta guardar.</p></section>
+ </div><div class="sta-visual-footer"><div id="staVisualMensaje" role="status" aria-live="polite"></div><div class="sta-visual-actions"><button type="button" class="btn-light" onclick="staVisualRestablecer()">Restablecer</button><button type="button" class="btn-primary" id="staVisualGuardar" onclick="staVisualGuardar()">Guardar cambios</button></div></div>
+</dialog>
+<style>
+.sta-visual-dialog{width:min(720px,calc(100% - 24px));max-width:720px;max-height:calc(100dvh - 24px);padding:0;border:1px solid #e5e7eb;border-radius:20px;background:#f7f8fa;color:#202124;box-shadow:0 20px 70px #0005;overflow:auto}
+.sta-visual-dialog::backdrop{background:#0009}.sta-visual-head{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;background:#fff;padding:14px 12px;border-bottom:1px solid #e5e7eb;text-align:center}.sta-visual-head h2{font-size:clamp(16px,4vw,22px);margin:0}.sta-visual-head p{font-size:12px;margin:4px 0 0;color:#6b7280}.sta-visual-head button{margin:0;min-height:44px;padding:8px 10px}.sta-visual-body{padding:12px;display:grid;gap:12px}.sta-visual-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:15px;box-shadow:0 2px 6px #00000007}.sta-visual-card h3{margin:0 0 9px;text-align:center;font-size:17px}.sta-visual-card p{font-size:13px;line-height:1.45;margin:6px 0 10px}.sta-visual-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px}.sta-visual-field[hidden]{display:none}.sta-visual-field span{overflow-wrap:anywhere}.sta-visual-field input,.sta-visual-field select,#staVisualBuscar{width:100%;min-width:0;margin:0;min-height:44px;font-size:16px;border:1px solid #d1d5db;border-radius:10px;padding:9px}.sta-visual-field input[type=color]{padding:4px;height:44px}.sta-visual-textos{max-height:310px;overflow:auto;margin-top:8px}.sta-visual-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;padding:10px 12px max(12px,env(safe-area-inset-bottom));z-index:3}.sta-visual-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:9px}.sta-visual-actions button{margin:0;min-height:48px}.sta-visual-footer [role=status]{font-size:13px;color:#444;margin-bottom:5px}.sta-visual-preview-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}.sta-visual-preview-pills span{border:1px solid #ddd;border-radius:999px;padding:7px 10px;font-size:13px}.sta-visual-preview-button{display:inline-block;background:var(--preview-color);color:#fff;border-radius:9px;padding:10px 20px;font-weight:700}#staVisualPreview{border:1px solid #e5e7eb;border-radius:12px;background:#fafafa;padding:15px;text-align:center}
+html[data-sta-custom-font] body,html[data-sta-custom-font] button,html[data-sta-custom-font] input,html[data-sta-custom-font] select,html[data-sta-custom-font] textarea{font-family:var(--sta-personal-font)!important}
+html[data-sta-custom-color]{--naranja:var(--sta-personal-color)!important;--naranja-2:var(--sta-personal-color)!important;--sta-orange:var(--sta-personal-ink)!important;--sta-ux-orange:var(--sta-personal-ink)!important;--naranja-suave:color-mix(in srgb,var(--sta-personal-color) 12%,white)!important;--crema:color-mix(in srgb,var(--sta-personal-color) 5%,white)!important}
+html[data-sta-custom-color] .btn-primary:not(#panelWhatsapp .btn-primary){background:var(--sta-personal-ink)!important;border-color:var(--sta-personal-ink)!important;color:#fff!important;box-shadow:0 4px 12px #0002!important}
+html[data-sta-custom-color] .sta-home-action.active,html[data-sta-custom-color] .usuarios-tab.activa,html[data-sta-custom-color] .sta-home-action:hover{border-color:var(--sta-personal-color)!important;background:color-mix(in srgb,var(--sta-personal-color) 10%,white)!important}
+html[data-sta-custom-color] .sta-home-action .sta-home-icon,html[data-sta-custom-color] .sta-home-action.active .sta-home-label{color:var(--sta-personal-ink)!important}
+html[data-sta-custom-color] #modalMaterialCoro .material-modal-box,html[data-sta-custom-color] #modalRepertorio .repertorio-modal-box{border-top-color:var(--sta-personal-color)!important}
+</style>
+
 </body>
 </html>
 
