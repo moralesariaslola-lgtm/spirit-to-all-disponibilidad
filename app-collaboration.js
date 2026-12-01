@@ -76,7 +76,7 @@ async function staPermisosAbrirEditor(uid){
  if(error||estado.error){alert('No se pudieron cargar los permisos.');return}
  const gestor=staEquipoResponsables.find(u=>u.id===String(uid))?.rol==='gestor';
  const opciones={comercial:['Clientes, bolos y facturación','Gestionar clientes, contactos, bolos, presupuestos y facturas. No permite acceder a la contabilidad interna. WhatsApp sigue disponible para administradores y gestores.'],encuestas:['Gestionar encuestas','Crear y gestionar encuestas de disponibilidad.'],contabilidad:['Contabilidad interna y documentos','Consultar y gestionar movimientos, gastos, justificantes y documentación económica interna.'],vestuario:['Publicar vestuario','Editar solo el vestuario y su enlace en la ficha de los bolos.'],repertorio:['Editar repertorio','Modificar canciones, solistas y enlaces del repertorio.'],diagnostico:['Diagnóstico técnico','Consultar versión, conexión, avisos y errores técnicos recientes sin modificar contenidos.'],editar_avisos:['Editar comunicados del coro','Corregir título, texto y adjuntos de los avisos existentes, sin borrar ni publicar mensajes ni reenviar push.']};
- abrirStaSheet('Permisos individuales',`<fieldset id="staPermisosPersona"><legend>Accesos adicionales</legend>${
+ abrirStaSheet(staVisualTitulo("Permisos individuales"),`<fieldset id="staPermisosPersona"><legend>Accesos adicionales</legend>${
    Object.entries(opciones).map(([id,[etiqueta,descripcion]])=>`<label class="btn-light btn-full sta-permission-option"><input type="checkbox" value="${id}" ${data?.includes(id)?'checked':''}><span class="sta-permission-copy"><strong>${etiqueta}</strong><small>${descripcion}</small></span></label>`).join('')
  }</fieldset>${gestor?`<label id="staActivarAccesosPersonaLabel" class="btn-light btn-full"><input type="checkbox" id="staActivarAccesosPersona" ${estado.data?'checked':''}><span class="sta-permission-copy"><strong>Aplicar permisos por departamento y accesos individuales</strong></span></label><p>Al activarlos, este gestor tendrá acceso a sus departamentos y a los módulos seleccionados arriba.</p>`:''}<button type="button" class="btn-primary btn-full" onclick="staPermisosGuardarEditor('${escapeHtml(uid)}',this)">Guardar permisos</button><p id="staPermisosPersonaMsg" role="status"></p>`);
 }
@@ -125,7 +125,7 @@ function staColabVerNovedad(id){
  document.getElementById('staColabAvisoInicio')?.classList.add('hidden');staColabAbrir();
 }
 async function staColabAbrir(){
- abrirStaSheet('Echa una mano','<div class="sta-help-head"><strong>🤝 Echa una mano</strong><p>Buscando las tareas en las que puedes colaborar…</p></div>');
+ abrirStaSheet(staVisualTitulo("Echa una mano"),'<div class="sta-help-head"><strong>🤝 Echa una mano</strong><p>Buscando las tareas en las que puedes colaborar…</p></div>');
  if(esGestor())await staEquipoCargar(true);
  await staColabRecargar();
 }
