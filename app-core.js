@@ -679,6 +679,14 @@ function cerrarGestionEncuestas(){document.getElementById('panelGestor').classLi
 function abrirPresupuestosDirecto(){if(!staPuedeGestionarComercialFinanzas())return;staFacturaContextoBolo=null;cerrarPantallasHerramientas('panelGestor');document.getElementById('panelGestor').classList.remove('hidden');document.body.style.overflow='hidden';configurarPantallaGestion('dinero');cambiarDineroVista('presupuestos');cargarSelectorPresupuestos();document.getElementById('btnGestionEncuestas')?.classList.remove('nav-active');document.getElementById('btnPresupuestos')?.classList.add('nav-active');staActualizarHeroGestion();staPushEstadoPwa('dinero');}
 function abrirMaterialCoro(){
   const modal=document.getElementById('modalMaterialCoro');
+  const enlace=document.getElementById('staMaterialCoroDirecto');
+  if(enlace){
+    let nueva=null;
+    try{
+      nueva=window.open('about:blank','_blank');
+      if(nueva){nueva.opener=null;nueva.location.replace(enlace.href);return;}
+    }catch(error){try{nueva?.close()}catch(_){}}
+  }
   if(!modal)return;
   modal.classList.remove('hidden');
   document.body.style.overflow='hidden';
@@ -2835,14 +2843,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Material del coro estará disponible próximamente.';
+    if(texto)texto.textContent='Acceso directo a la carpeta compartida de Material del coro.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
     if(titulo)titulo.textContent='Material del coro actualizado';
-    if(texto)texto.textContent='Material del coro estará disponible próximamente. Pulsa «Actualizar ahora».';
+    if(texto)texto.textContent='Ya puedes acceder directamente a la carpeta de Material del coro. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
