@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-12-01-STA-MATERIAL-CORO-75">
+<meta name="sta-build" content="2026-12-01-STA-HISTORIAL-CUERDAS-76">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2509,6 +2509,12 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <p class="muted">Organiza solicitudes, cuerdas, permisos y el estado de las notificaciones.</p>
     <div id="resumenUsuarios" class="usuarios-resumen">Cargando usuarios...</div>
     <button class="btn-light btn-full" onclick="refrescarGestionUsuarios()">🔄 ACTUALIZAR ESTADOS</button>
+    <details id="staHistorialCuerdasPanel" style="margin:12px 0;border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff" ontoggle="if(this.open)staCargarHistorialCuerdas()">
+      <summary style="cursor:pointer;font-weight:750;color:#493422;padding:4px">Historial de cambios de cuerda</summary>
+      <p class="muted" style="font-size:13px">Registro de cambios desde la activación del historial. Los avisos se agrupan y se envían automáticamente a Logística y Dirección.</p>
+      <button type="button" class="btn-light btn-full" onclick="staCargarHistorialCuerdas()">Actualizar historial</button>
+      <div id="staHistorialCuerdasLista" role="status" aria-live="polite"></div>
+    </details>
     <p class="muted" style="font-size:12px">Cada persona puede registrar varios dispositivos (móvil, tableta u ordenador). El contador indica suscripciones, no dispositivos con entrega garantizada. Quien tenga 0 debe activar los avisos desde su propio dispositivo.</p>
     <div class="usuarios-tabs">
       <button id="usuariosTabPendientes" class="usuarios-tab activa" onclick="cambiarPestanaUsuarios('pendientes')">⏳ Pendientes <span id="countPendientes"></span></button>
@@ -2995,7 +3001,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=75"></script>
+<script src="./app-core.js?v=76"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
