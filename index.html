@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-12-01-STA-EDITOR-GLOBAL-77">
+<meta name="sta-build" content="2026-12-01-STA-EDITOR-GLOBAL-78">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2464,7 +2464,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <button class="btn-light btn-full" type="button" onclick="abrirCrearCuenta()">Crear cuenta con correo</button>
     <p>Rellena todos los campos y solicita acceso. Cuando un administrador te apruebe, recibirás un aviso en el móvil si activaste las notificaciones.</p>
   </div>
-  <button class="sta-security-login" type="button" onclick="abrirAvisoSeguridad(false)">Seguridad y privacidad</button>
+  <button class="sta-security-login" type="button" onclick="abrirAvisoSeguridad(false)" data-sta-edit="t_1mnfx4n" data-sta-original="Seguridad y privacidad">Seguridad y privacidad</button>
 </section>
 <section id="crearCuenta" class="card auth-card sta-access hidden"><h2 data-sta-edit="t_1w5u7kg">Crear cuenta</h2><p class="muted">Rellena todos los campos. Después podrás activar las notificaciones para recibir un aviso en el móvil cuando un administrador apruebe tu acceso.</p><label class="sta-access-label" for="registroNombre">Nombre y apellidos</label><input id="registroNombre" type="text" autocomplete="name" placeholder="Nombre y apellidos" required><label class="sta-access-label" for="registroCuerda">Cuerda o banda</label><select id="registroCuerda" required><option value="">Selecciona tu cuerda</option><option value="1">Soprano 1</option><option value="2">Soprano 2</option><option value="3">Alto 1</option><option value="4">Alto 2</option><option value="5">Tenor</option><option value="6">Bajo</option><option value="7">Banda</option></select><label class="sta-access-label" for="registroEmail">Correo electrónico</label><input id="registroEmail" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico" required><div class="password-wrap"><label class="sta-access-label" for="registroPassword">Contraseña</label><input id="registroPassword" type="password" autocomplete="new-password" placeholder="Crea una contraseña" required><button class="password-eye" type="button" onclick="alternarPassword('registroPassword',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><div class="password-wrap"><label class="sta-access-label" for="registroPassword2">Repite la contraseña</label><input id="registroPassword2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" required><button class="password-eye" type="button" onclick="alternarPassword('registroPassword2',this)" aria-label="Mostrar u ocultar contraseña">👁️</button></div><p class="auth-note">La sesión quedará guardada en este dispositivo hasta que pulses “Salir”.</p><button id="btnCrearCuenta" class="btn-primary btn-full" onclick="crearCuenta()">CREAR CUENTA Y CONTINUAR</button><button class="btn-light btn-full" onclick="volverLogin()">VOLVER A ENTRAR</button><div id="registroMensaje" class="muted" style="margin-top:10px"></div></section>
 <section id="recuperarPassword" class="card auth-card hidden"><h2 data-sta-edit="t_1woctck">Opciones de acceso</h2><p class="muted">Escribe el correo con el que entras a Spirit. Puedes cambiar tu contraseña o recibir un enlace para entrar una vez sin contraseña.</p><label class="sta-access-label" for="recuperarEmail">Correo de tu cuenta</label><input id="recuperarEmail" type="email" inputmode="email" autocomplete="email" placeholder="Correo electrónico"><button id="btnRecuperarPassword" class="btn-primary btn-full" onclick="solicitarRecuperacionPassword()">CAMBIAR CONTRASEÑA POR CORREO</button><button id="btnAccesoPorEnlace" class="btn-light btn-full" type="button" onclick="solicitarAccesoPorEnlace()">ENTRAR SIN CONTRASEÑA POR CORREO</button><p class="muted">Si tu cuenta ya tiene Google vinculado, también puedes volver y pulsar «Continuar con Google».</p><button class="btn-light btn-full" type="button" onclick="volverLogin()">VOLVER</button><div id="recuperarMensaje" class="muted" role="status" style="margin-top:10px"></div></section>
@@ -2511,7 +2511,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
     <button class="btn-light btn-full" onclick="refrescarGestionUsuarios()">🔄 ACTUALIZAR ESTADOS</button>
     <button class="btn-light btn-full" type="button" onclick="staVisualAbrir()">✎ Editar nombres y apariencia</button>
     <details id="staHistorialCuerdasPanel" style="margin:12px 0;border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff" ontoggle="if(this.open)staCargarHistorialCuerdas()">
-      <summary style="cursor:pointer;font-weight:750;color:#493422;padding:4px">Historial de cambios de cuerda</summary>
+      <summary style="cursor:pointer;font-weight:750;color:#493422;padding:4px" data-sta-edit="t_15noj74" data-sta-original="Historial de cambios de cuerda">Historial de cambios de cuerda</summary>
       <p class="muted" style="font-size:13px">Registro de cambios desde la activación del historial. Los avisos se agrupan y se envían automáticamente a Logística y Dirección.</p>
       <button type="button" class="btn-light btn-full" onclick="staCargarHistorialCuerdas()">Actualizar historial</button>
       <div id="staHistorialCuerdasLista" role="status" aria-live="polite"></div>
@@ -2774,8 +2774,8 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
         <div class="subpanel presupuesto-app">
           <div class="section-title"><div><h3 style="margin:0" data-sta-edit="t_1s4uxpf" data-sta-prefix="€ ">€ Presupuestos y facturación</h3><p class="muted" style="margin:5px 0 0">Documentos comerciales y facturación de actuaciones.</p></div></div>
           <div class="money-tabs">
-            <button id="moneyTabPresupuestos" class="money-tab active" type="button" onclick="cambiarDineroVista('presupuestos')">€ Presupuestos</button>
-            <button id="moneyTabFacturas" class="money-tab" type="button" onclick="cambiarDineroVista('facturas')">🧾 Facturación</button>
+            <button id="moneyTabPresupuestos" class="money-tab active" type="button" onclick="cambiarDineroVista('presupuestos')" data-sta-edit="t_1f99i95" data-sta-original="Presupuestos" data-sta-prefix="€ ">€ Presupuestos</button>
+            <button id="moneyTabFacturas" class="money-tab" type="button" onclick="cambiarDineroVista('facturas')" data-sta-edit="t_1ku2y3a" data-sta-original="Facturación" data-sta-prefix="🧾 ">🧾 Facturación</button>
           </div>
           <div id="moneyPresupuestos">
             <label class="control-label">Buscar evento<input id="presupuestoEventoBuscar" aria-label="Buscar evento para presupuesto" type="search" autocomplete="off" placeholder="Escribe nombre, fecha o lugar…" oninput="buscarEventoPresupuesto(this.value)"></label><input id="presupuestoEvento" type="hidden"><div id="presupuestoEventoResultados" class="sta-search-results"></div><div id="presupuestoEventoSeleccionado" class="sta-selected-search hidden"></div>
@@ -2884,7 +2884,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </section>
   <section id="panelCalendario" class="card tool-screen hidden">
     <div class="sta-app-nav"><button class="btn-light admin-close" type="button" onclick="cerrarCalendario()">‹ Atrás</button><div class="sta-app-nav-title"><h2 data-sta-edit="t_10f77fb" data-sta-prefix="📅 ">📅 Calendario</h2><p class="muted">Todas las fechas de Spirit to All de un vistazo.</p></div><button class="btn-light admin-close" type="button" onclick="cerrarCalendario()">Cerrar</button></div>
-    <div id="staBarraEnsayosGestion" class="sta-ensayo-toolbar hidden"><div><strong>🎶 Ensayos del coro</strong></div><button id="staBtnCrearEnsayo" class="btn-primary" type="button" onclick="abrirEditorEnsayo()">＋ Añadir ensayo</button></div>
+    <div id="staBarraEnsayosGestion" class="sta-ensayo-toolbar hidden"><div><strong data-sta-edit="t_vcvkrr" data-sta-original="Ensayos del coro" data-sta-prefix="🎶 ">🎶 Ensayos del coro</strong></div><button id="staBtnCrearEnsayo" class="btn-primary" type="button" onclick="abrirEditorEnsayo()">＋ Añadir ensayo</button></div>
     <div id="staEditorEnsayo" class="hidden" style="margin:12px 0">
       <div class="subpanel gestion-focus-card sta-editor-ensayo-panel">
         <div class="sta-editor-ensayo-head"><h3 id="tituloFormularioEnsayo">🎶 Añadir ensayo</h3><button type="button" class="btn-light btn-mini" onclick="cerrarEditorEnsayo()">✕ Cerrar</button></div>
@@ -2990,7 +2990,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <div class="sta-security-box">
     <button class="sta-security-close" type="button" onclick="cerrarAvisoSeguridad()" aria-label="Cerrar">✕</button>
     <div class="sta-security-icon">🔐</div>
-    <h2 id="staSecurityTitle">Seguridad y privacidad</h2>
+    <h2 id="staSecurityTitle" data-sta-edit="t_1mnfx4n" data-sta-original="Seguridad y privacidad">Seguridad y privacidad</h2>
     <p class="sta-security-lead">Spirit to All aplica protección reforzada a la información sensible.</p>
     <div class="sta-security-points">
       <div><strong>Datos sensibles cifrados</strong><span>Datos fiscales y financieros, información de terceros, justificantes contables, enlaces privados de coches y credenciales técnicas de notificaciones se almacenan con cifrado adicional.</span></div>
@@ -3003,7 +3003,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=77"></script>
+<script src="./app-core.js?v=78"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
@@ -3081,7 +3081,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 </div>
 
 
-<script id="sta-ios-management-v2-js" src="./app-ios.js?v=77"></script>
+<script id="sta-ios-management-v2-js" src="./app-ios.js?v=78"></script>
 
 <div id="staSheetBackdrop" class="hidden" role="presentation" onclick="if(event.target===this)cerrarStaSheet()">
   <section id="staSheet" role="dialog" aria-modal="true" aria-labelledby="staSheetTitle">
@@ -3215,7 +3215,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-crm-kpi-accion .sta-crm-kpi-hint{display:block!important;color:#a8581d!important;font-size:9px!important;font-weight:750!important;line-height:1.3;margin-top:5px}
 @media(hover:hover){.sta-crm-overview .sta-crm-kpi-accion:hover{border-color:#e89c52!important;background:#fffaf4!important}}
 </style>
-<script id="sta-crm-opportunities-js" src="./app-crm.js?v=77"></script>
+<script id="sta-crm-opportunities-js" src="./app-crm.js?v=78"></script>
 
 <style id="sta-event-ux-20261026">
 .sta-prod-active-panel{border-radius:15px!important;overflow:visible!important}
@@ -3254,7 +3254,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-quick-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:380px){.sta-quick-footer{grid-template-columns:1fr}}
 </style>
-<script id="sta-ux-colab-20261026" src="./app-collaboration.js?v=77"></script>
+<script id="sta-ux-colab-20261026" src="./app-collaboration.js?v=78"></script>
 <style id="sta-production-navigation-grid">
 @media(max-width:700px){
   .sta-prod-area-nav,.sta-prodopp-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;scroll-snap-type:none!important;scrollbar-width:auto!important;padding:0!important;margin:12px 0 16px!important}
