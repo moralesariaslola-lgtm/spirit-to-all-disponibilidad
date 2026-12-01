@@ -929,6 +929,19 @@ async function avisarAccesoAprobado(usuarioId){
   }
 }
 
+async function staCargarHistorialCuerdas(){
+ if(!esAdmin())return;
+ const box=document.getElementById('staHistorialCuerdasLista');if(!box)return;
+ box.textContent='Consultando historial…';
+ try{
+  const {data,error}=await supabaseClient.from('sta_historial_cuerdas').select('nombre,cuerda_anterior,cuerda_nueva,responsable,cambiado_en,estado_push,enviados,fallidos').order('id',{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!data?.length){box.textContent='Todavía no hay cambios registrados.';return;}
+  const estados={pendiente:'Aviso pendiente',procesando:'Preparando aviso',enviado:'Push aceptado por el servicio',parcial:'Envío parcial',sin_dispositivos:'Sin dispositivos activos',fallido:'Envío fallido',incierto:'Envío sin confirmación'};
+  box.innerHTML=data.map(r=>'<div style="padding:12px 0;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere"><strong>'+escapeHtml(r.nombre||'Sin nombre')+'</strong><div>'+escapeHtml(r.cuerda_anterior||'Sin cuerda')+' → '+escapeHtml(r.cuerda_nueva||'Sin cuerda')+'</div><small class="muted">'+escapeHtml(new Date(r.cambiado_en).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}))+' · '+escapeHtml(r.responsable||'Administración técnica')+'</small><div style="font-size:12px;margin-top:5px">'+escapeHtml(estados[r.estado_push]||r.estado_push)+' · '+Number(r.enviados||0)+' aceptados, '+Number(r.fallidos||0)+' fallidos (lote)</div></div>').join('');
+ }catch(e){box.textContent='No se ha podido consultar el historial. Pulsa Actualizar historial.';}
+}
+
 async function cambiarCuerdaUsuario(usuarioId,nuevaCuerdaId,cuerdaAnteriorNombre,select){
   if(!esAdmin())return;
   const nueva=Number(nuevaCuerdaId);
@@ -942,6 +955,7 @@ async function cambiarCuerdaUsuario(usuarioId,nuevaCuerdaId,cuerdaAnteriorNombre
   if(error){console.error(error);alert('No se ha podido cambiar la cuerda. '+(error.message||''));if(select){select.value=anterior||'';select.disabled=false}return}
   await cargarGestionUsuarios();
   await cargarTodo();
+  if(document.getElementById('staHistorialCuerdasPanel')?.open)void staCargarHistorialCuerdas();
 }
 
 async function cambiarRolUsuario(usuarioId,nuevoRol,rolAnterior,select){
@@ -2843,14 +2857,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Acceso directo a la carpeta compartida de Material del coro.';
+    if(texto)texto.textContent='Historial de cambios de cuerda y avisos agrupados a Logística y Dirección.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
-    if(titulo)titulo.textContent='Material del coro actualizado';
-    if(texto)texto.textContent='Ya puedes acceder directamente a la carpeta de Material del coro. Pulsa «Actualizar ahora».';
+    if(titulo)titulo.textContent='Cambios de cuerda y avisos';
+    if(texto)texto.textContent='Nuevo historial de cuerdas y avisos automáticos a Logística y Dirección. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
