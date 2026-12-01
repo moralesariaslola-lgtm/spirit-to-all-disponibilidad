@@ -35,7 +35,7 @@ async function staCompartirManualWeb(){
 }
 async function abrirManualUsuario(){
   if(!usuarioActual?.id||!perfilActual?.aprobado||perfilActual?.eliminado){await comprobarUsuario();return}
-  abrirStaSheet('Manual de usuario','<div class="sta-sheet-intro" role="status">Cargando manual protegido…</div>');
+  abrirStaSheet(staVisualTitulo("Manual de usuario"),'<div class="sta-sheet-intro" role="status">Cargando manual protegido…</div>');
   const body=document.getElementById('staSheetBody');
   try{
     const {data,error}=await supabaseClient.rpc('obtener_manual_spirit');
@@ -71,7 +71,7 @@ function staResponderManual(event){
   const ranked=STA_MANUAL_TEMAS.map((tema,i)=>{const claves=staManualNormalizar(tema.claves),texto=staManualNormalizar(tema.titulo+' '+tema.ruta+' '+tema.pasos),titulo=staManualNormalizar(tema.titulo).split(' ');let score=0;for(const w of palabras){if(claves.split(' ').includes(w))score+=4;else if(w.length>4&&claves.includes(w.slice(0,-1)))score+=2;if(texto.split(' ').includes(w))score+=1;if(titulo.some(t=>w.length>4&&t.startsWith(w)))score+=3}return {tema,i,score}}).sort((a,b)=>b.score-a.score);
   const mejores=ranked.filter(x=>x.score>=3).slice(0,1);
   if(!mejores.length){box.innerHTML='<strong>No tengo una respuesta fiable para esa consulta.</strong><p>Prueba con otra palabra o recorre los apartados del manual. La búsqueda se basa en el contenido de esta guía.</p>';box.classList.remove('hidden');return}
-  box.innerHTML=`<h3>Esto es lo que he encontrado</h3>${mejores.map(({tema,i})=>`<article><strong>${escapeHtml(tema.titulo)}</strong><p class="sta-manual-ruta">📍 ${escapeHtml(tema.ruta)}</p><p>${escapeHtml(tema.pasos)}</p><figure class="sta-manual-figure"><img src="${escapeHtml(tema.imagen)}" alt="Vista orientativa de ${escapeHtml(tema.titulo)}" loading="lazy"><figcaption>Imagen orientativa; las opciones visibles dependen de tu rol.</figcaption></figure><button type="button" class="btn-light" onclick="staManualAbrirTema(${i})">Leer instrucciones completas ↓</button></article>`).join('')}`;
+  box.innerHTML=`<h3 data-sta-edit="t_1b89yfe">Esto es lo que he encontrado</h3>${mejores.map(({tema,i})=>`<article><strong>${escapeHtml(tema.titulo)}</strong><p class="sta-manual-ruta">📍 ${escapeHtml(tema.ruta)}</p><p>${escapeHtml(tema.pasos)}</p><figure class="sta-manual-figure"><img src="${escapeHtml(tema.imagen)}" alt="Vista orientativa de ${escapeHtml(tema.titulo)}" loading="lazy"><figcaption>Imagen orientativa; las opciones visibles dependen de tu rol.</figcaption></figure><button type="button" class="btn-light" onclick="staManualAbrirTema(${i})">Leer instrucciones completas ↓</button></article>`).join('')}`;
   box.classList.remove('hidden');box.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
 function staManualAbrirTema(i){const tema=STA_MANUAL_TEMAS[i];if(!tema)return;const target=document.querySelector('#staManualLista .sta-manual-section[data-manual-id="'+tema.seccion+'"]');if(!target)return;const filtro=document.getElementById('staManualBuscar');if(filtro){filtro.value='';filtrarManualUsuario('')}target.open=true;target.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});target.querySelector('summary')?.focus({preventScroll:true})}
@@ -138,7 +138,7 @@ function staNombreCuerda(id){return CUERDAS.find(c=>Number(c.id)===Number(id))?.
 async function abrirPendientesRapido(){
   if(staPendientesTotal<=0)return;
   const html=`<div class="sta-sheet-intro"><strong>⏳ ${staPendientesTotal===1?'1 persona pendiente':`${staPendientesTotal} personas pendientes`}</strong><p>Todavía no han respondido a esta fecha.</p></div><div class="sta-sheet-actions"><button class="sta-action-secondary" type="button" onclick="mostrarListaPendientesSheet()">Ver quién falta ›</button><button class="sta-action-primary sta-icon-action" type="button" onclick="mostrarConfirmacionRecordatorioSheet()" aria-label="Enviar recordatorio" title="Enviar recordatorio">🔔</button></div><div id="staPendingMsg" class="sta-sheet-message"></div>`;
-  abrirStaSheet('Pendientes',html);
+  abrirStaSheet(staVisualTitulo("Pendientes"),html);
 }
 async function mostrarListaPendientesSheet(){
   if(!esGestor()||!fechaGestorSeleccionada)return;
@@ -153,7 +153,7 @@ async function mostrarListaPendientesSheet(){
   if(body)body.innerHTML=html;
 }
 function mostrarConfirmacionRecordatorioSheet(){
-  pushStaSheet('Enviar recordatorio',`<div class="sta-sheet-intro"><strong>🔔 ¿Enviar recordatorio?</strong><p>Se enviará una notificación a quienes continúen pendientes y tengan notificaciones activadas.</p></div><div class="sta-sheet-actions"><button class="sta-action-secondary" type="button" onclick="volverStaSheet()">Cancelar</button><button class="sta-action-primary" type="button" onclick="enviarRecordatorioDesdeSheet()">Enviar</button></div><div id="staPendingMsg" class="sta-sheet-message"></div>`,'history');
+  pushStaSheet(staVisualTitulo("Enviar recordatorio"),`<div class="sta-sheet-intro"><strong>🔔 ¿Enviar recordatorio?</strong><p>Se enviará una notificación a quienes continúen pendientes y tengan notificaciones activadas.</p></div><div class="sta-sheet-actions"><button class="sta-action-secondary" type="button" onclick="volverStaSheet()">Cancelar</button><button class="sta-action-primary" type="button" onclick="enviarRecordatorioDesdeSheet()">Enviar</button></div><div id="staPendingMsg" class="sta-sheet-message"></div>`,'history');
 }
 async function enviarRecordatorioDesdeSheet(){
   if(!esGestor()||!eventoActual)return;
@@ -258,7 +258,7 @@ function staRenderAsistenciaReal(filtro=''){
 }
 async function abrirAsistenciaRealFecha(){
   if(!esGestor()||!fechaGestorSeleccionada)return;
-  abrirStaSheet('Asistencia real','<div class="sta-sheet-intro"><strong>Cargando personas…</strong></div>');
+  abrirStaSheet(staVisualTitulo("Asistencia real"),'<div class="sta-sheet-intro"><strong>Cargando personas…</strong></div>');
   const {data,error}=await obtenerControlAsistenciaFecha();
   if(error){console.error(error);document.getElementById('staSheetBody').innerHTML='<div class="sta-sheet-intro"><strong>Falta activar esta función en Supabase.</strong><p>Revisa la función de asistencia real en Supabase.</p></div>';return}
   staAsistenciaRealActual=(data||[]).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es',{sensitivity:'base'}));
@@ -388,10 +388,10 @@ async function abrirProduccionEventos(){
   if(!esGestor())return;
   if(!(eventosActuales||[]).length)await cargarTodo();
   const eventos=staEventosProduccion();
-  if(!eventos.length){abrirStaSheet('Producción','<div class="sta-sheet-intro"><strong>No hay actuaciones disponibles.</strong><p>Cuando exista una encuesta abierta, confirmada o finalizada aparecerá aquí para organizar su producción.</p></div>');return}
+  if(!eventos.length){abrirStaSheet(staVisualTitulo("Producción"),'<div class="sta-sheet-intro"><strong>No hay actuaciones disponibles.</strong><p>Cuando exista una encuesta abierta, confirmada o finalizada aparecerá aquí para organizar su producción.</p></div>');return}
   const hoy=staFechaMadrid();
   const elegido=eventos.find(e=>e.estado==='confirmado'&&String(e.fecha||'')>=hoy)||eventos.find(e=>e.estado==='confirmado')||eventos[0];
-  abrirStaSheet('Producción',staProduccionSelectorHtml(eventos,elegido.id,'<div class="sta-sheet-intro"><strong>Cargando producción…</strong></div>'));
+  abrirStaSheet(staVisualTitulo("Producción"),staProduccionSelectorHtml(eventos,elegido.id,'<div class="sta-sheet-intro"><strong>Cargando producción…</strong></div>'));
   await staCargarProduccionEvento(elegido.id);
 }
 async function staAsegurarPlantillaProduccion(eventoId,tareasActuales,fichaActual){
@@ -548,12 +548,12 @@ function staHtmlAreaProduccion(area){
 function staHtmlVestuarioCreatividad(){
   const l=staProduccionLogistica||{},estado=l.vestuario_estado||'pendiente';
   const etiqueta=estado==='definido'?'✅ Definido':estado==='no_aplica'?'— No aplica':'⏳ Por definir';
-  return `<div class="sta-prod-wardrobe"><div class="sta-prod-wardrobe-head"><div><h4>👗 Vestuario del evento</h4><p class="muted">Publica aquí qué hay que llevar, cantidades, quién lo transporta o cualquier indicación concreta.</p></div><span class="sta-prod-count ${estado==='definido'?'done':''}">${escapeHtml(etiqueta)}</span></div><div class="sta-prod-visible-note">👁️ Visible para miembros, gestores y administradores dentro de la actuación confirmada.</div><div class="sta-prod-wardrobe-grid"><label class="control-label">Estado del vestuario<select id="prodVestuarioEstado"><option value="pendiente" ${estado==='pendiente'?'selected':''}>⏳ Por definir</option><option value="definido" ${estado==='definido'?'selected':''}>✅ Definido</option><option value="no_aplica" ${estado==='no_aplica'?'selected':''}>— No aplica</option></select></label><label class="control-label">Indicaciones de vestuario<textarea id="prodVestuarioIndicaciones" placeholder="Escribe qué vestuario hay que llevar, cantidad, quién lo lleva o cualquier otra indicación.">${escapeHtml(l.vestuario_indicaciones||'')}</textarea></label></div>${/^https:\/\/[^\s]+$/i.test(l.vestuario_url||'')?`<a class="btn-light btn-full" href="${escapeHtml(l.vestuario_url)}" target="_blank" rel="noopener noreferrer">📄 Abrir documento de vestuario</a>`:''}<p class="muted">El enlace al documento se edita en Próximos eventos → Ficha del bolo → Vestuario.</p><button class="btn-primary btn-full" type="button" onclick="staGuardarVestuarioPublico()">💾 Guardar vestuario</button><div id="staProdVestuarioMsg" class="muted" style="margin-top:6px;font-size:11px"></div></div>`;
+  return `<div class="sta-prod-wardrobe"><div class="sta-prod-wardrobe-head"><div><h4 data-sta-edit="t_1p0dtjp" data-sta-prefix="👗 ">👗 Vestuario del evento</h4><p class="muted">Publica aquí qué hay que llevar, cantidades, quién lo transporta o cualquier indicación concreta.</p></div><span class="sta-prod-count ${estado==='definido'?'done':''}">${escapeHtml(etiqueta)}</span></div><div class="sta-prod-visible-note">👁️ Visible para miembros, gestores y administradores dentro de la actuación confirmada.</div><div class="sta-prod-wardrobe-grid"><label class="control-label">Estado del vestuario<select id="prodVestuarioEstado"><option value="pendiente" ${estado==='pendiente'?'selected':''}>⏳ Por definir</option><option value="definido" ${estado==='definido'?'selected':''}>✅ Definido</option><option value="no_aplica" ${estado==='no_aplica'?'selected':''}>— No aplica</option></select></label><label class="control-label">Indicaciones de vestuario<textarea id="prodVestuarioIndicaciones" placeholder="Escribe qué vestuario hay que llevar, cantidad, quién lo lleva o cualquier otra indicación.">${escapeHtml(l.vestuario_indicaciones||'')}</textarea></label></div>${/^https:\/\/[^\s]+$/i.test(l.vestuario_url||'')?`<a class="btn-light btn-full" href="${escapeHtml(l.vestuario_url)}" target="_blank" rel="noopener noreferrer">📄 Abrir documento de vestuario</a>`:''}<p class="muted">El enlace al documento se edita en Próximos eventos → Ficha del bolo → Vestuario.</p><button class="btn-primary btn-full" type="button" onclick="staGuardarVestuarioPublico()">💾 Guardar vestuario</button><div id="staProdVestuarioMsg" class="muted" style="margin-top:6px;font-size:11px"></div></div>`;
 }
 function staHtmlLogisticaTecnica(){
   const l=staProduccionLogistica||{};
   const estado=l.tecnico_sonido_estado==='confirmado'?'✅ Confirmado':l.tecnico_sonido_estado==='no_necesario'?'— No necesario':'⏳ Por confirmar';
-  return `<div class="sta-prod-tech"><div class="sta-prod-tech-head"><div><h4>🎛️ Sonido, montaje y desmontaje</h4><p class="muted">Operativa que también puede consultar el coro en la actuación confirmada.</p></div><span class="sta-prod-count ${l.tecnico_sonido_estado==='confirmado'?'done':''}">${escapeHtml(estado)}</span></div><div class="sta-prod-visible-note">👁️ Visible para miembros: técnico, montaje, desmontaje, horarios, acceso e indicaciones.</div><div class="sta-prod-tech-grid"><label class="control-label">Estado del técnico<select id="prodTecEstado"><option value="pendiente" ${(!l.tecnico_sonido_estado||l.tecnico_sonido_estado==='pendiente')?'selected':''}>⏳ Por confirmar</option><option value="confirmado" ${l.tecnico_sonido_estado==='confirmado'?'selected':''}>✅ Confirmado</option><option value="no_necesario" ${l.tecnico_sonido_estado==='no_necesario'?'selected':''}>— No se necesita</option></select></label><label class="control-label">Técnico/a que va<input id="prodTecNombre" value="${escapeHtml(l.tecnico_sonido_nombre||'')}" placeholder="Nombre"></label><label class="control-label full">Quién monta<input id="prodMontaje" value="${escapeHtml(l.montaje_responsables||'')}" placeholder="Una o varias personas"></label><label class="control-label full">Quién desmonta<input id="prodDesmontaje" value="${escapeHtml(l.desmontaje_responsables||'')}" placeholder="Una o varias personas"></label><label class="control-label">Hora montaje<input id="prodHoraMontaje" type="time" value="${escapeHtml(String(l.hora_montaje||'').slice(0,5))}"></label><label class="control-label">Hora desmontaje<input id="prodHoraDesmontaje" type="time" value="${escapeHtml(String(l.hora_desmontaje||'').slice(0,5))}"></label><label class="control-label full">Punto técnico / acceso<input id="prodPuntoTecnico" value="${escapeHtml(l.punto_tecnico||'')}" placeholder="Escenario, puerta de carga, punto de encuentro…"></label><label class="control-label full">Indicaciones para miembros<textarea id="prodNotasMiembros" placeholder="Lo que necesite saber el coro">${escapeHtml(l.notas_miembros||'')}</textarea></label></div><button class="btn-primary btn-full" type="button" onclick="staGuardarLogisticaTecnica()">💾 Guardar operativa técnica</button><div id="staProdTecMsg" class="muted" style="margin-top:6px;font-size:11px"></div></div>`;
+  return `<div class="sta-prod-tech"><div class="sta-prod-tech-head"><div><h4 data-sta-edit="t_13n2qp2" data-sta-prefix="🎛️ ">🎛️ Sonido, montaje y desmontaje</h4><p class="muted">Operativa que también puede consultar el coro en la actuación confirmada.</p></div><span class="sta-prod-count ${l.tecnico_sonido_estado==='confirmado'?'done':''}">${escapeHtml(estado)}</span></div><div class="sta-prod-visible-note">👁️ Visible para miembros: técnico, montaje, desmontaje, horarios, acceso e indicaciones.</div><div class="sta-prod-tech-grid"><label class="control-label">Estado del técnico<select id="prodTecEstado"><option value="pendiente" ${(!l.tecnico_sonido_estado||l.tecnico_sonido_estado==='pendiente')?'selected':''}>⏳ Por confirmar</option><option value="confirmado" ${l.tecnico_sonido_estado==='confirmado'?'selected':''}>✅ Confirmado</option><option value="no_necesario" ${l.tecnico_sonido_estado==='no_necesario'?'selected':''}>— No se necesita</option></select></label><label class="control-label">Técnico/a que va<input id="prodTecNombre" value="${escapeHtml(l.tecnico_sonido_nombre||'')}" placeholder="Nombre"></label><label class="control-label full">Quién monta<input id="prodMontaje" value="${escapeHtml(l.montaje_responsables||'')}" placeholder="Una o varias personas"></label><label class="control-label full">Quién desmonta<input id="prodDesmontaje" value="${escapeHtml(l.desmontaje_responsables||'')}" placeholder="Una o varias personas"></label><label class="control-label">Hora montaje<input id="prodHoraMontaje" type="time" value="${escapeHtml(String(l.hora_montaje||'').slice(0,5))}"></label><label class="control-label">Hora desmontaje<input id="prodHoraDesmontaje" type="time" value="${escapeHtml(String(l.hora_desmontaje||'').slice(0,5))}"></label><label class="control-label full">Punto técnico / acceso<input id="prodPuntoTecnico" value="${escapeHtml(l.punto_tecnico||'')}" placeholder="Escenario, puerta de carga, punto de encuentro…"></label><label class="control-label full">Indicaciones para miembros<textarea id="prodNotasMiembros" placeholder="Lo que necesite saber el coro">${escapeHtml(l.notas_miembros||'')}</textarea></label></div><button class="btn-primary btn-full" type="button" onclick="staGuardarLogisticaTecnica()">💾 Guardar operativa técnica</button><div id="staProdTecMsg" class="muted" style="margin-top:6px;font-size:11px"></div></div>`;
 }
 function staRenderProduccion(){
   const box=document.getElementById('staProduccionContenido');if(!box)return;
@@ -654,7 +654,7 @@ async function abrirInfoVestuarioEvento(eventoId){
   const id=Number(eventoId||eventoActual?.id);if(!id)return;
   let data=staVestuarioPublicoCache.get(id)||null;
   if(!data){
-    abrirStaSheet('Vestuario','<div class="sta-sheet-intro"><strong>Cargando vestuario…</strong><p>Un momento.</p></div>','event-detail');
+    abrirStaSheet(staVisualTitulo("Vestuario"),'<div class="sta-sheet-intro"><strong>Cargando vestuario…</strong><p>Un momento.</p></div>','event-detail');
     const r=await supabaseClient.from('produccion_logistica_publica').select('vestuario_estado,vestuario_indicaciones,vestuario_url').eq('evento_id',id).maybeSingle();
     if(r.error){console.warn('No se pudo cargar vestuario público:',r.error);document.getElementById('staSheetBody').innerHTML='<div class="sta-sheet-intro"><strong>No se ha podido cargar.</strong><p>Vuelve a intentarlo en unos segundos.</p></div>';return}
     data=r.data||null;if(data)staVestuarioPublicoCache.set(id,data);
@@ -662,7 +662,7 @@ async function abrirInfoVestuarioEvento(eventoId){
   const evento=(eventosActuales||[]).find(x=>Number(x.id)===id)||eventoActual,body=document.getElementById('staSheetBody');
   if(!data){if(body)body.innerHTML='<div class="sta-sheet-intro"><strong>Aún no hay vestuario publicado.</strong><p>Cuando Creatividad lo defina aparecerá aquí.</p></div>';return}
   const html=staInfoVestuarioPantallaHtml(data,evento);
-  if(document.getElementById('staSheetBackdrop')?.classList.contains('hidden'))abrirStaSheet('Vestuario',html,'event-detail');else{document.getElementById('staSheetTitle').textContent='Vestuario';if(body)body.innerHTML=html;const b=document.getElementById('staSheetBack');if(b){b.classList.remove('hidden');b.dataset.action='event-detail'}}
+  if(document.getElementById('staSheetBackdrop')?.classList.contains('hidden'))abrirStaSheet(staVisualTitulo("Vestuario"),html,'event-detail');else{document.getElementById('staSheetTitle').textContent='Vestuario';if(body)body.innerHTML=html;const b=document.getElementById('staSheetBack');if(b){b.classList.remove('hidden');b.dataset.action='event-detail'}}
 }
 async function cargarInfoVestuarioEvento(eventoId){
   const box=document.getElementById('infoVestuarioEvento');if(!box)return;
@@ -702,7 +702,7 @@ async function abrirInfoTecnicaEvento(eventoId){
   const id=Number(eventoId||eventoActual?.id);if(!id)return;
   let data=staInfoTecnicaPublicaCache.get(id)||null;
   if(!data){
-    abrirStaSheet('Información técnica','<div class="sta-sheet-intro"><strong>Cargando operativa técnica…</strong><p>Un momento.</p></div>','event-detail');
+    abrirStaSheet(staVisualTitulo("Información técnica"),'<div class="sta-sheet-intro"><strong>Cargando operativa técnica…</strong><p>Un momento.</p></div>','event-detail');
     const r=await supabaseClient.from('produccion_logistica_publica').select('tecnico_sonido_nombre,tecnico_sonido_estado,montaje_responsables,desmontaje_responsables,hora_montaje,hora_desmontaje,punto_tecnico,notas_miembros').eq('evento_id',id).maybeSingle();
     if(r.error){console.warn('No se pudo cargar logística pública:',r.error);document.getElementById('staSheetBody').innerHTML='<div class="sta-sheet-intro"><strong>No se ha podido cargar.</strong><p>Vuelve a intentarlo en unos segundos.</p></div>';return}
     data=r.data||null;if(data)staInfoTecnicaPublicaCache.set(id,data);
@@ -711,7 +711,7 @@ async function abrirInfoTecnicaEvento(eventoId){
   const body=document.getElementById('staSheetBody');
   if(!data){if(body)body.innerHTML='<div class="sta-sheet-intro"><strong>Aún no hay información técnica publicada.</strong><p>Cuando gestión confirme sonido, montaje o desmontaje aparecerá aquí.</p></div>';return}
   const html=staInfoTecnicaPantallaHtml(data,evento);
-  if(document.getElementById('staSheetBackdrop')?.classList.contains('hidden'))abrirStaSheet('Información técnica',html,'event-detail');else{document.getElementById('staSheetTitle').textContent='Información técnica';if(body)body.innerHTML=html;const b=document.getElementById('staSheetBack');if(b){b.classList.remove('hidden');b.dataset.action='event-detail'}}
+  if(document.getElementById('staSheetBackdrop')?.classList.contains('hidden'))abrirStaSheet(staVisualTitulo("Información técnica"),html,'event-detail');else{document.getElementById('staSheetTitle').textContent='Información técnica';if(body)body.innerHTML=html;const b=document.getElementById('staSheetBack');if(b){b.classList.remove('hidden');b.dataset.action='event-detail'}}
 }
 async function cargarInfoTecnicaEvento(eventoId){
   const box=document.getElementById('infoTecnicaEvento');if(!box)return;
