@@ -2939,14 +2939,14 @@ function staConfigurarAvisoVersion(modo='pendiente',build=''){
   if(modo==='cargada'){
     if(icono)icono.textContent='✓';
     if(titulo)titulo.textContent='Actualización completada';
-    if(texto)texto.textContent='Editor global de nombres, textos, color y tipografía.';
+    if(texto)texto.textContent='Eventos confirmados: diseño renovado, ficha y calendario personal.';
     if(ahora){ahora.disabled=false;ahora.textContent='ENTENDIDO';ahora.onclick=confirmarVersionCargada}
     if(luego)luego.style.display='none';
     aviso.dataset.modo='cargada';
   }else{
     if(icono)icono.textContent='↻';
     if(titulo)titulo.textContent='Personalización de Spirit';
-    if(texto)texto.textContent='Nombres de cuerdas en singular y nuevo editor global. Pulsa «Actualizar ahora».';
+    if(texto)texto.textContent='Mejoras en eventos confirmados, acceso a la ficha y calendario personal. Pulsa «Actualizar ahora».';
     if(ahora){ahora.disabled=false;ahora.textContent='ACTUALIZAR AHORA';ahora.onclick=actualizarSpiritAhora}
     if(luego){luego.style.display='';luego.textContent='MÁS TARDE';luego.onclick=ocultarAvisoNuevaVersion}
     aviso.dataset.modo='pendiente';
@@ -4317,10 +4317,76 @@ function mostrarAyudaCalendario(id){
   ayuda.classList.add('destacada');
   setTimeout(()=>ayuda.classList.remove('destacada'),2400);
 }
-function abrirGoogleCalendarSesion(fechaId){const f=fechasEventoActual.find(x=>Number(x.id)===Number(fechaId));if(!f||eventoActual?.estado!=='confirmado')return;if(!f.hora_fin){alert('Esta sesión todavía no tiene hora de fin. Un gestor puede añadirla desde Gestión → Editar encuesta.');return}descargarICS({titulo:eventoActual.titulo,fecha:f.fecha,horaInicio:f.hora,horaFin:f.hora_fin,lugar:f.lugar,descripcion:eventoActual.descripcion})}
+function abrirGoogleCalendarSesion(fechaId){const f=fechasEventoActual.find(x=>Number(x.id)===Number(fechaId));if(!f||eventoActual?.estado!=='confirmado')return;staAbrirCalendarioActuacion({...f,origen:'evento',referencia:Number(eventoActual.id),evento_id:Number(eventoActual.id),titulo:eventoActual.titulo,descripcion:eventoActual.descripcion})}
 function anadirEnsayoGoogle(id){const e=ensayosActuales.find(x=>Number(x.ensayo_id)===Number(id));if(!e)return;if(!e.hora_fin){alert('Este ensayo no tiene hora de fin.');return}descargarICS({titulo:e.titulo||'Ensayo Spirit to All',fecha:e.fecha,horaInicio:e.hora_inicio,horaFin:e.hora_fin,lugar:e.lugar,descripcion:e.notas})}
 
 function renderSesionesVotacion(){const zona=document.getElementById('sesionesVotacion'),editable=eventoActual&&['abierto','confirmado'].includes(eventoActual.estado);zona.innerHTML=(eventoActual?.estado==='confirmado'&&fechasEventoActual.length?'<p class="muted">Puedes actualizar tu disponibilidad. Los cambios quedan registrados para la persona responsable de encuestas.</p>':'')+fechasEventoActual.map((f,i)=>{const r=respuestasFechasUsuario.get(Number(f.id)),clase=r==='si'?' respondida-si':r==='no'?' respondida-no':'',respuesta=r==='si'?'✅ Tu respuesta: Sí, voy':r==='no'?'❌ Tu respuesta: No puedo':'⏳ Sin responder';return `<div class="sesion-voto${clase}"><div class="sesion-titulo">${fechasEventoActual.length>1?'Fecha '+(i+1)+' · ':''}${formatearFechaLarga(f.fecha)}</div><div class="muted">🕐 ${formatearHora(f.hora)}${f.hora_fin?'–'+formatearHora(f.hora_fin):''}${f.lugar?' · 📍 '+escapeHtml(f.lugar):''}</div>${editable?`<div class="sesion-votacion"><button class="btn-yes" onclick="responderFecha(${f.id},'si')">✓ SÍ, VOY</button><button class="btn-no" onclick="responderFecha(${f.id},'no')">✕ NO PUEDO</button></div>`:''}<div class="sesion-respuesta">${respuesta}</div>${eventoActual?.estado==='confirmado'?`<button class="google-btn calendario-principal" onclick="abrirGoogleCalendarSesion(${f.id});mostrarAyudaCalendario(${f.id})">📅 AÑADIR AL CALENDARIO</button><div id="ayudaCalendario-${f.id}" class="ayuda-calendario">Se abrirá o descargará un archivo de calendario. Tócalo y elige <strong>Añadir</strong> o <strong>Guardar</strong>.</div>`:''}</div>`}).join('')||'<p class="muted">Esta encuesta no tiene fechas configuradas.</p>';const respondidas=fechasEventoActual.filter(f=>respuestasFechasUsuario.has(Number(f.id))).length;document.getElementById('resumenMiDisponibilidad').textContent=fechasEventoActual.length?`${respondidas} de ${fechasEventoActual.length} fechas respondidas.`:'Sin fechas.'}
+
+
+let staAgendaConfirmada=[];
+function staReferenciaActuacion(e){
+  const origen=e.origen==='evento'||e.origen==='bolo'?e.origen:(e.tipo==='bolo'?'bolo':'evento');
+  const referencia=Number(e.referencia||(origen==='bolo'?(e.bolo_id||e.id):e.evento_id));
+  return {origen,referencia};
+}
+function staDatosCalendarioActuacion(e){
+  const ref=staReferenciaActuacion(e);
+  const eventoId=Number(e.evento_id||(ref.origen==='evento'?ref.referencia:0));
+  const mismaFecha=(todasFechasEventos||[]).filter(f=>Number(f.evento_id)===eventoId&&f.fecha===e.fecha);
+  const h=String(e.hora||'').slice(0,5);
+  const coincidencia=mismaFecha.find(f=>h&&String(f.hora||'').slice(0,5)===h)||(!h&&mismaFecha.length===1?mismaFecha[0]:null);
+  return {...e,...ref,hora:e.hora||coincidencia?.hora,hora_fin:e.hora_fin||coincidencia?.hora_fin,lugar:e.lugar||coincidencia?.lugar};
+}
+function staTarjetaActuacion(e,contexto,i){
+  const f=staDatosCalendarioActuacion(e),titulo=escapeHtml(f.titulo||'Bolo confirmado');
+  const fecha=escapeHtml(f.fecha?formatearFechaLarga(f.fecha):'Fecha por confirmar');
+  const hora=escapeHtml(f.hora?staFmtHora(f.hora)+(f.hora_fin?' – '+staFmtHora(f.hora_fin):''):'Hora por confirmar');
+  const lugar=escapeHtml(f.lugar||'Lugar por confirmar');
+  return `<article class="sta-confirm-card">
+    <button class="sta-confirm-open" type="button" onclick="staAbrirActuacionLista('${contexto}',${i})" ${f.referencia>0?'':'disabled'}>
+      <span class="sta-confirm-symbol" aria-hidden="true">♫</span><span class="sta-confirm-copy"><span class="sta-confirm-state">CONFIRMADO</span><strong>${titulo}</strong><span>${fecha}</span><span>${hora} · ${lugar}</span><span class="sta-confirm-detail-label">Ver ficha del evento</span></span><span class="sta-confirm-chevron" aria-hidden="true">›</span>
+    </button>
+    <div class="sta-confirm-actions"><button type="button" onclick="staCalendarioActuacionLista('${contexto}',${i})" ${f.fecha?'':'disabled'}>📅 Añadir a mi calendario</button>${f.lugar?`<a href="https://www.google.com/maps/search/?api=1&amp;query=${escapeHtml(encodeURIComponent(f.lugar))}" target="_blank" rel="noopener noreferrer">Cómo llegar</a>`:''}</div>
+  </article>`;
+}
+function staActuacionLista(contexto,i){return (contexto==='agenda'?staAgendaConfirmada:staActuacionesProximas)[i]}
+function staAbrirActuacionLista(contexto,i){
+  const e=staActuacionLista(contexto,i);if(!e)return;const f=staDatosCalendarioActuacion(e);
+  if(f.referencia>0)void staAbrirFichaBolo(f.origen,f.referencia,f);
+}
+function staCalendarioActuacionLista(contexto,i){
+  const e=staActuacionLista(contexto,i);if(e)staAbrirCalendarioActuacion(staDatosCalendarioActuacion(e));
+}
+function staFechaMadridUTC(fecha,hora){
+  const [y,m,d]=fecha.split('-').map(Number),[hh,mm]=hora.split(':').map(Number);
+  const objetivo=Date.UTC(y,m-1,d,hh,mm),fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  let t=objetivo;
+  for(let i=0;i<3;i++){const p=Object.fromEntries(fmt.formatToParts(new Date(t)).map(x=>[x.type,x.value]));const local=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);t+=objetivo-local}
+  return new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+}
+function staFechaSiguiente(fecha){const d=new Date(fecha+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
+function staPrepararCalendarioActuacion(e){
+  const f=staDatosCalendarioActuacion(e),fecha=String(f.fecha||''),validarHora=h=>/^([01]\d|2[0-3]):[0-5]\d/.test(String(h||''))?String(h).slice(0,5):'';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)||!Number.isFinite(Date.parse(fecha+'T00:00:00Z')))return null;
+  const inicio=validarHora(f.hora),fin=inicio?validarHora(f.hora_fin):'',diaFin=fin&&fin<inicio?staFechaSiguiente(fecha):fecha;
+  const desde=inicio?staFechaMadridUTC(fecha,inicio):fecha.replace(/-/g,'');
+  const hasta=inicio?(fin?staFechaMadridUTC(diaFin,fin):''):staFechaSiguiente(fecha).replace(/-/g,'');
+  const notas=[f.descripcion||'',!inicio?'Hora por confirmar.':!fin?'Hora de finalización por confirmar.':''].filter(Boolean).join('\n');
+  const titulo=f.titulo||'Spirit to All';
+  const uid='sta-'+f.origen+'-'+(f.referencia||'evento')+'-'+fecha+'-'+(inicio||'dia')+'@spirittoall';
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+  const lineas=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Spirit to All//Calendario//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,(inicio?'DTSTART:':'DTSTART;VALUE=DATE:')+desde,...(hasta?[(inicio?'DTEND:':'DTEND;VALUE=DATE:')+hasta]:[]),'SUMMARY:'+escaparICS(titulo),'DESCRIPTION:'+escaparICS(notas),'LOCATION:'+escaparICS(f.lugar||''),'END:VEVENT','END:VCALENDAR',''];
+  const google=hasta?'https://calendar.google.com/calendar/render?'+Object.entries({action:'TEMPLATE',text:titulo,dates:desde+'/'+hasta,details:notas,location:f.lugar||'',ctz:'Europe/Madrid'}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&'):'';
+  return {contenido:lineas.join('\r\n'),google,fecha,inicio,fin,titulo};
+}
+function staDescargarCalendarioActuacion(d){
+  try{const blob=new Blob([d.contenido],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='spirit-to-all-'+d.fecha+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);document.getElementById('staConfirmIcsEstado').textContent='Abre el archivo y confirma Añadir o Guardar. Si no se abre automáticamente, búscalo en Descargas.'}catch(error){document.getElementById('staConfirmIcsEstado').textContent='No se ha podido abrir el archivo. Prueba de nuevo.'}
+}
+function staAbrirCalendarioActuacion(e){
+  const d=staPrepararCalendarioActuacion(e);if(!d){alert('La fecha todavía no está publicada.');return}
+  const html=`<section class="sta-confirm-calendar"><h3>${escapeHtml(d.titulo)}</h3><p>${escapeHtml(formatearFechaLarga(d.fecha))}${d.inicio?' · '+escapeHtml(d.inicio):' · Hora por confirmar'}</p><p class="muted">${!d.inicio?'Se guardará como evento de día completo hasta que se publique la hora.':!d.fin?'No hay hora de fin publicada. El archivo conserva la hora de inicio sin inventar una finalización.':'Elige tu calendario y confirma allí que quieres guardar el evento.'}</p><div class="sta-confirm-calendar-options">${d.google?`<a href="${escapeHtml(d.google)}" target="_blank" rel="noopener noreferrer">Google Calendar</a>`:''}<button type="button" onclick="staDescargarCalendarioActuacion(${escapeHtml(JSON.stringify(d))})">Apple Calendar / Outlook / archivo .ics</button></div><p class="muted" id="staConfirmIcsEstado" role="status"></p></section>`;
+  if(document.getElementById('staSheetBackdrop').classList.contains('hidden'))abrirStaSheet('Añadir a mi calendario',html);else pushStaSheet('Añadir a mi calendario',html);
+}
 
 let staProximosScroll=0;
 let staActuacionesProximas=[];
@@ -4334,9 +4400,7 @@ async function staAbrirProximosEventos(restaurar=false){
     if(error)throw error;
     staActuacionesProximas=data||[];
     lista.outerHTML='<section aria-label="Actuaciones confirmadas"><p class="sta-sheet-intro">Confirmados hasta finales del mes que viene</p>'+(
-      staActuacionesProximas.length?staActuacionesProximas.map((evento,i)=>
-        staControlFila('📅',evento.titulo,[formatearFechaCorta(evento.fecha),staFmtHora(evento.hora)||'Hora por confirmar',evento.lugar].filter(Boolean).join(' · '),
-          'staVerActuacionProxima('+i+')')).join(''):'<p>No hay actuaciones confirmadas en este periodo.</p>')+'</section>';
+      staActuacionesProximas.length?staActuacionesProximas.map((evento,i)=>staTarjetaActuacion(evento,'proximos',i)).join(''):'<p>No hay actuaciones confirmadas en este periodo.</p>')+'</section>';
     document.getElementById('staSheetBody').scrollTop=staProximosScroll;
   }catch(error){
     console.error(error);
@@ -4402,6 +4466,7 @@ function staPintarFichaBolo(panel,f,sesion=null){
   const ev=Number(f.evento_id)||0,bolo=Number(f.bolo_id)||0;
   const encuestaVisible=ev&&eventosActuales.some(e=>Number(e.id)===ev&&!e.eliminado);
   const fecha=sesion?.fecha||f.fecha,hora=sesion?.hora||f.hora,lugar=sesion?.lugar||f.lugar;
+  const datosCalendario=staDatosCalendarioActuacion({...f,...(sesion||{}),fecha,hora,lugar,titulo:f.titulo,origen:f.origen,referencia:f.referencia,hora_fin:sesion?.hora_fin||(fecha===f.fecha&&hora===f.hora?f.hora_fin:null)});
   const texto=(v,defecto='Por publicar')=>escapeHtml(v||defecto);
   const horaTexto=v=>v?staFmtHora(v):'';
   const url=v=>typeof v==='string'&&/^https:\/\/[^\s]+$/.test(v)?v:'';
@@ -4443,6 +4508,7 @@ function staPintarFichaBolo(panel,f,sesion=null){
     <div class="sta-ficha-horarios" aria-label="Fecha y hora de la actuación">
       ${horario('sta-ficha-horario-bolo','Concierto',fecha,hora)}
     </div>
+    ${fecha?'<div class="sta-confirm-ficha-calendar"><button type="button" class="btn-light" data-ficha-accion="calendario">📅 Añadir a mi calendario</button></div>':''}
     <section class="sta-ficha-convocatorias" aria-label="Convocatorias del equipo">
       <h3 data-sta-edit="t_1jp8zgv">Hora de llegada de cada grupo</h3>
       <p>${convocatoriaDia?`Fecha habitual: <strong>${texto(formatearFechaLarga(convocatoriaDia))}</strong>`:'Fecha del bolo por confirmar'}</p>
@@ -4469,6 +4535,7 @@ function staPintarFichaBolo(panel,f,sesion=null){
     const btn=event.target.closest('button[data-ficha-accion]');
     if(!btn||btn.disabled)return;
     const accion=btn.dataset.fichaAccion;
+    if(accion==='calendario'){staAbrirCalendarioActuacion(datosCalendario);return}
     if(accion==='editar'){
       const editor=panel.querySelector('[data-ficha-editor]');
       editor.hidden=!editor.hidden;
@@ -4645,7 +4712,7 @@ function fechasConfirmadasCalendario(fecha){
     const candidata=sesiones.find(f=>hora(f.hora)===hora(b.hora)&&hora(b.hora))||
       (sesiones.length===1&&(!hora(b.hora)||!hora(sesiones[0].hora))?sesiones[0]:null);
     if(candidata)reemplazadas.add(candidata);
-    return {...b,hora:b.hora||candidata?.hora,lugar:b.lugar||candidata?.lugar,tipo:'bolo'};
+    return {...b,hora:b.hora||candidata?.hora,hora_fin:b.hora_fin||candidata?.hora_fin,lugar:b.lugar||candidata?.lugar,tipo:'bolo'};
   });
   const encuestas=filas.filter(f=>!reemplazadas.has(f)).map(f=>({...f,titulo:confirmados.get(Number(f.evento_id)).titulo,tipo:'encuesta'}));
   return [...bolos,...encuestas].sort((a,b)=>(a.hora||'99:99').localeCompare(b.hora||'99:99')||a.titulo.localeCompare(b.titulo,'es'));
@@ -4669,18 +4736,8 @@ function mostrarDiaCalendario(fecha){
     const gestor=esGestor();
     return `<div id="ensayoAgenda-${e.ensayo_id}" class="agenda-event agenda-rehearsal sta-ensayo-agenda-simple"><strong>🎶 ${escapeHtml(e.titulo||'Ensayo Spirit to All')}</strong><span class="muted">🕐 ${formatearHora(e.hora_inicio)}${e.hora_fin?'–'+formatearHora(e.hora_fin):''}</span>${e.lugar?`<span class="muted">📍 ${escapeHtml(e.lugar)}</span>`:''}<div class="sta-ensayo-acciones"><button type="button" class="btn-light btn-mini" onclick="anadirEnsayoGoogle(${e.ensayo_id})">📅 Añadir a mi calendario</button>${gestor?`<button type="button" class="btn-light btn-mini" onclick="editarEnsayo(${e.ensayo_id})">✏️ Editar</button><button type="button" class="btn-light btn-mini sta-ensayo-eliminar" onclick="eliminarEnsayo(${e.ensayo_id})">Quitar</button>`:''}</div></div>`;
   }).join('');
-  items+=fs.map(f=>{
-    const titulo=escapeHtml(f.titulo||'Bolo confirmado');
-    const hora=f.hora?formatearHora(f.hora)+(f.hora_fin?'–'+formatearHora(f.hora_fin):''):'Hora por confirmar';
-    const resumen=`<strong>${titulo}</strong><span class="muted">🕐 ${hora}${f.lugar?' · 📍 '+escapeHtml(f.lugar):''}</span>`;
-    const eventoId=Number(f.evento_id);
-    const esBolo=f.tipo==='bolo'&&Number(f.id)>0;
-    const id=esBolo?Number(f.id):eventoId;
-    const origen=esBolo?'bolo':'evento';
-    const enlace=eventoId?`<button style="width:100%;text-align:left;background:transparent;border:0;padding:0;color:inherit;box-shadow:none" onclick="seleccionarEvento(${eventoId},'encuestas')">${resumen}</button>`:resumen;
-    const mapa=f.lugar?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(f.lugar):'';
-    return `<div class="agenda-event agenda-confirm">${enlace}${mapa?`<div class="agenda-calendar-actions"><a class="btn-light" href="${escapeHtml(mapa)}" target="_blank" rel="noopener noreferrer">🗺️ Cómo llegar</a></div>`:''}</div>`;
-  }).join('');
+  staAgendaConfirmada=fs;
+  items+=fs.map((f,i)=>staTarjetaActuacion(f,'agenda',i)).join('');
   agenda.innerHTML=`<h3>📅 ${formatearFechaLarga(fecha)}</h3>`+(items||'<p class="muted">No hay actividades este día.</p>');
 }
 async function mostrarResumenEnsayoCalendario(id){

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-12-01-STA-EDITOR-GLOBAL-78">
+<meta name="sta-build" content="2026-12-02-STA-EVENTOS-CALENDARIO-79">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2277,6 +2277,27 @@ html:has(#staDialogDispositivos[open]){overflow:hidden}
 .sta-hoy-fold>summary:focus-visible{outline:2px solid #a34a0b;outline-offset:-3px}
 #viabilidadEvento .sta-disponibilidad-coro-contenido{padding-top:2px}
 </style>
+
+<style id="sta-confirm-card-v79">
+.sta-confirm-card{box-sizing:border-box;width:100%;min-width:0;margin:0 0 12px;border:1px solid #d5e0ee;border-left:4px solid #416ba9;border-radius:16px;background:#fff;box-shadow:0 2px 8px #223a5a0a;overflow:hidden;text-align:left}
+.sta-confirm-card .sta-confirm-open{appearance:none;display:grid;grid-template-columns:38px minmax(0,1fr) 18px;align-items:start;gap:11px;width:100%;max-width:100%;padding:14px 12px;margin:0;border:0;border-radius:0;background:#fff;color:#252525;box-shadow:none;text-transform:none;text-align:left;white-space:normal;min-height:84px;cursor:pointer}
+.sta-confirm-symbol{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#edf3fc;color:#315d99;font-size:23px}
+.sta-confirm-copy{display:grid;gap:5px;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.sta-confirm-copy strong{font-size:16px;color:#242b36;line-height:1.25;font-weight:800}
+.sta-confirm-copy>span{font-size:13px;font-weight:500;color:#525c68}
+.sta-confirm-copy .sta-confirm-state{font-size:10px;font-weight:800;letter-spacing:.06em;color:#315d99}
+.sta-confirm-copy .sta-confirm-detail-label{font-size:12px;color:#315d99;font-weight:700}
+.sta-confirm-chevron{color:#315d99;font-size:26px;align-self:center}
+.sta-confirm-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#f8fafd;border-top:1px solid #e6edf5}
+.sta-confirm-actions>button,.sta-confirm-actions>a,.sta-confirm-calendar-options>button,.sta-confirm-calendar-options>a,.sta-confirm-ficha-calendar>button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;min-width:0;max-width:100%;margin:0;padding:9px 12px;border:1px solid #c9d8ec;border-radius:10px;background:#fff;color:#294f87;font-size:13px;font-weight:750;line-height:1.25;text-decoration:none;text-transform:none;white-space:normal;box-shadow:none;text-align:center;overflow-wrap:anywhere}
+.sta-confirm-actions>button{flex:1 1 190px}.sta-confirm-actions>a{flex:1 1 110px}
+.sta-confirm-card button:focus-visible,.sta-confirm-card a:focus-visible,.sta-confirm-calendar-options>*:focus-visible{outline:2px solid #315d99;outline-offset:-3px}
+.sta-confirm-card button:disabled{opacity:.55;cursor:not-allowed}
+.sta-confirm-calendar{padding:10px 4px;overflow-wrap:anywhere}.sta-confirm-calendar h3{margin:0 0 8px}.sta-confirm-calendar-options{display:grid;gap:10px;margin:18px 0}
+.sta-confirm-ficha-calendar{margin:12px 0}.sta-confirm-ficha-calendar>button{width:100%}
+@media(min-width:700px){.sta-confirm-card{max-width:720px;margin:0 auto 12px}.sta-confirm-card .sta-confirm-open{padding:16px}.sta-confirm-actions{padding:10px 16px}.sta-confirm-actions>button,.sta-confirm-actions>a{flex:0 1 auto}}
+</style>
+
 </head>
 
 <style id="sta-v14-polish">
@@ -3003,7 +3024,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=78"></script>
+<script src="./app-core.js?v=79"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
