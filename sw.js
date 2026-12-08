@@ -1,9 +1,9 @@
-const CACHE_NAME = 'spirit-to-all-v79';
+const CACHE_NAME = 'spirit-to-all-v80';
 
 const APP_SHELL = [
   './',
   './index.html',
-  './app-core.js?v=79',
+  './app-core.js?v=80',
   './app-ios.js?v=78',
   './app-security-accounting.js?v=65',
   './app-accounting-docs.js?v=77',
@@ -131,6 +131,10 @@ self.addEventListener('push', event => {
     }
   };
 
+  if(data.aviso_encuesta===true&&Number.isSafeInteger(Number(data.evento_id))&&Number(data.evento_id)>0){
+    options.tag='sta-encuesta-'+Number(data.evento_id);
+    options.renotify=false;
+  }
   event.waitUntil(
     self.registration.showNotification(
       title,

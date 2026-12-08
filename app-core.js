@@ -1167,15 +1167,27 @@ async function registrarSuscripcionActual(usuarioId){
   const clave=urlBase64ToUint8Array(vapid);
   const registro=await staRegistroPropioParaAvisos();
   let suscripcion=await esperarAvisos(registro.pushManager.getSubscription(),'El navegador no ha podido consultar la suscripción.');
-  if(suscripcion&&!clavesIguales(suscripcion.options?.applicationServerKey,clave)){
+  if(suscripcion&&(!clavesIguales(suscripcion.options?.applicationServerKey,clave)||(suscripcion.expirationTime!=null&&suscripcion.expirationTime<=Date.now()))){
     await esperarAvisos(suscripcion.unsubscribe(),'No se pudo renovar la suscripción.');
     suscripcion=null;
   }
   if(!suscripcion)suscripcion=await esperarAvisos(registro.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave}),'El navegador no ha terminado de activar los avisos.');
   if(usuarioActual?.id!==usuarioId)throw new Error('Vuelve a iniciar sesión para activar los avisos.');
-  const json=suscripcion.toJSON();
-  const{data,error}=await esperarAvisos(supabaseClient.functions.invoke('enviar-notificaciones',{body:{tipo:'registrar_suscripcion',endpoint:json.endpoint,p256dh:json.keys?.p256dh,auth:json.keys?.auth}}),'El servidor no ha confirmado el registro de este dispositivo.');
-  if(error||!data?.ok)throw new Error(data?.error||error?.message||'No se ha podido registrar este dispositivo.');
+  const registrar=async sub=>{
+    if(usuarioActual?.id!==usuarioId||desactivandoAvisos)throw new Error('La sesión o el estado de los avisos ha cambiado.');
+    const json=sub.toJSON();
+    return esperarAvisos(supabaseClient.functions.invoke('enviar-notificaciones',{body:{tipo:'registrar_suscripcion',endpoint:json.endpoint,p256dh:json.keys?.p256dh,auth:json.keys?.auth}}),'El servidor no ha confirmado el registro de este dispositivo.');
+  };
+  let resultado=await registrar(suscripcion);
+  if(!resultado.error&&resultado.data?.renovar===true){
+    const endpointAnterior=suscripcion.endpoint;
+    if(usuarioActual?.id!==usuarioId||desactivandoAvisos||Notification.permission!=='granted')throw new Error('Autoriza los avisos antes de renovar.');
+    await esperarAvisos(suscripcion.unsubscribe(),'No se pudo renovar la suscripción caducada.');
+    suscripcion=await esperarAvisos(registro.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave}),'No se pudo obtener una nueva suscripción.');
+    if(suscripcion.endpoint===endpointAnterior)throw new Error('El navegador sigue devolviendo una suscripción caducada. Abre de nuevo Spirit y vuelve a activar los avisos.');
+    resultado=await registrar(suscripcion);
+  }
+  if(resultado.error||!resultado.data?.ok)throw new Error(resultado.data?.error||resultado.error?.message||'No se ha podido registrar este dispositivo.');
   return suscripcion;
 }
 async function comprobarAprobacion(){
@@ -2019,7 +2031,7 @@ async function crearEvento(){
       const eventoId=Number(data);
       await seleccionarEvento(eventoId);
       const resultado=await enviarNotificacionEvento(eventoId,'todos');
-      mensaje.textContent=resultado.ok?(resultado.enviados>0?'✅ Encuesta creada y aviso enviado a '+resultado.enviados+' dispositivo(s).':'✅ Encuesta creada. '+(resultado.mensaje||'No hay dispositivos con notificaciones activadas.')):'✅ Encuesta creada. El aviso no se pudo enviar.';
+      mensaje.textContent=resultado.ok?('✅ Encuesta creada. '+resultado.enviados+' envío(s) aceptado(s) por el proveedor. '+(resultado.fallidos?resultado.fallidos+' fallo(s); ':'')+'Seguimiento y recuperación automáticos activos.'):'✅ Encuesta creada. El envío inmediato no se confirmó; el sistema revisará los avisos pendientes.';
     }else mensaje.textContent='✅ Encuesta creada correctamente.';
   }catch(error){
     console.error(error);
@@ -2036,7 +2048,7 @@ async function enviarNotificacionEvento(eventoId,tipo){
     const {data,error}=await supabaseClient.functions.invoke('enviar-notificaciones',{body:{evento_id:eventoId,tipo}});
     if(error){console.error('Error invocando notificaciones:',error);return{ok:false,enviados:0,error:error.message||'Error'}}
     if(!data?.ok){console.error('Respuesta de notificaciones:',data);return{ok:false,enviados:0,error:data?.error||'Error'}}
-    return{ok:true,enviados:data.enviados||0,mensaje:data.mensaje||''};
+    return{ok:true,enviados:data.enviados||0,fallidos:data.fallidos||0,mensaje:data.mensaje||''};
   }catch(error){console.error('Error enviando notificaciones:',error);return{ok:false,enviados:0,error:error?.message||'Error'}}
 }
 async function enviarRecordatorioPendientes(boton=document.getElementById('botonRecordatorio'),mensaje=document.getElementById('mensajeRecordatorio')){
@@ -4933,10 +4945,38 @@ async function staAbrirDiagnosticoTecnico(){
   try{const reg=await navigator.serviceWorker?.getRegistration();sw=reg?.waiting?'Actualización pendiente':reg?.active?'Activo':'Sin registrar'}catch(_){}
   const version=STA_BUILD;
   const errores=staDiagnosticoErrores.length?staDiagnosticoErrores.map(e=>`<li><strong>${escapeHtml(e.tipo)}</strong><small>${escapeHtml(new Date(e.fecha).toLocaleString('es-ES'))}</small><span>${escapeHtml(e.detalle)}</span></li>`).join(''):'<li><span>No se han detectado errores en esta sesión.</span></li>';
-  abrirStaSheet(staVisualTitulo("Diagnóstico técnico"),`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><section class="sta-diag-audit"><h3 data-sta-edit="t_bipxvd">Revisión general de la aplicación</h3><p>Comprueba las lecturas, la conexión y los componentes de cada módulo. No modifica datos ni envía avisos.</p><button class="btn-primary btn-full" type="button" onclick="staEjecutarDiagnosticoGeneral(this)">Revisar todos los apartados</button><div id="staDiagResultados" aria-label="Resultados del diagnóstico"></div></section><h3 data-sta-edit="t_r79dmq">Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
+  abrirStaSheet(staVisualTitulo("Diagnóstico técnico"),`<div class="sta-sheet-intro"><strong>Estado de esta instalación</strong><p>Información de solo lectura. No permite cambiar contenidos ni administrar usuarios.</p></div><div class="sta-diagnostic-grid"><div><small>Versión</small><strong>${escapeHtml(version)}</strong></div><div><small>Conexión</small><strong>${navigator.onLine?'En línea':'Sin conexión'}</strong></div><div><small>Aplicación instalada</small><strong>${window.matchMedia('(display-mode: standalone)').matches?'Sí':'Abierta en navegador'}</strong></div><div><small>Actualización PWA</small><strong>${escapeHtml(sw)}</strong></div><div><small>Notificaciones</small><strong>${typeof Notification==='undefined'?'No compatibles':Notification.permission}</strong></div><div><small>Perfil</small><strong>${escapeHtml(perfilActual?.rol||'Sin perfil')}</strong></div></div><section class="sta-diag-audit"><h3 data-sta-edit="t_bipxvd">Revisión general de la aplicación</h3><p>Comprueba las lecturas, la conexión y los componentes de cada módulo. No modifica datos ni envía avisos.</p><button class="btn-primary btn-full" type="button" onclick="staEjecutarDiagnosticoGeneral(this)">Revisar todos los apartados</button><div id="staDiagResultados" aria-label="Resultados del diagnóstico"></div></section>${staTienePermiso('encuestas')?'<section class="sta-diag-audit"><h3>Entregas de encuestas push</h3><p>Consulta avisos aceptados por el proveedor, fallos y usuarios pendientes sin dispositivo. No confirma la lectura ni envía avisos.</p><button class="btn-light btn-full" type="button" onclick="staConsultarEntregasPush(this)">Consultar entregas</button><div id="staPushEntregas" aria-live="polite"></div></section>':''}<h3 data-sta-edit="t_r79dmq">Errores recientes de esta sesión</h3><ul class="sta-diagnostic-errors">${errores}</ul><button class="btn-light btn-full" type="button" onclick="staCopiarDiagnosticoTecnico(this)">Copiar informe técnico</button>`);
 }
+
+async function staConsultarEntregasPush(control,eventoId=null){
+  const zona=document.getElementById('staPushEntregas'),uid=usuarioActual?.id;
+  if(!zona||!uid||!staTienePermiso('diagnostico')||!staTienePermiso('encuestas')||control.disabled)return;
+  control.disabled=true;zona.textContent='Consultando el historial de entregas…';
+  try{
+    const {data,error}=await esperarAvisos(supabaseClient.functions.invoke('enviar-notificaciones',{body:{tipo:'diagnostico_push_encuestas',evento_id:eventoId}}),'Tiempo de consulta agotado.');
+    if(!zona.isConnected||usuarioActual?.id!==uid)return;
+    if(error||!data?.ok)throw new Error('No se pudo consultar el historial con tus permisos.');
+    if(!data.evento){zona.textContent='Todavía no hay encuestas con seguimiento de entregas.';return;}
+    const usuarios=Array.isArray(data.usuarios)?data.usuarios:[],pendientes=usuarios.filter(u=>u.pendiente);
+    const aceptado=u=>Array.isArray(u.entregas)&&u.entregas.some(e=>e.estado==='aceptado');
+    const sin=pendientes.filter(u=>!u.dispositivos).length;
+    const falta=pendientes.filter(u=>!aceptado(u)&&u.dispositivos>0).length;
+    const estados={aceptado:'Aceptado por el proveedor',caducado:'Suscripción caducada',temporal:'Fallo temporal / reintento',fallido:'Fallo definitivo',incierto:'Resultado incierto',procesando:'En proceso'};
+    const opciones=(data.campanas||[]).map(c=>'<option value="'+Number(c.evento_id)+'" '+(Number(c.evento_id)===Number(data.evento.evento_id)?'selected':'')+'>'+escapeHtml(c.titulo||'Encuesta')+'</option>').join('');
+    const resumen='<div class="sta-diagnostic-grid"><div><small>Con envío aceptado</small><strong>'+usuarios.filter(aceptado).length+'</strong></div><div><small>Pendientes sin dispositivo</small><strong>'+sin+'</strong></div><div><small>Pendientes sin envío aceptado</small><strong>'+falta+'</strong></div><div><small>Han respondido</small><strong>'+(usuarios.length-pendientes.length)+'</strong></div></div>';
+    const lista=usuarios.map(u=>{
+      const entregas=Array.isArray(u.entregas)?u.entregas:[];
+      const estado=aceptado(u)?'Aceptado por el proveedor':entregas.length?(estados[entregas[0].estado]||'Sin confirmar'):!u.pendiente?'Respondida / sin registro de entrega':u.dispositivos?'Sin envío registrado':'Sin dispositivo registrado';
+      const detalles=entregas.map(e=>'<span>'+escapeHtml(estados[e.estado]||'Sin confirmar')+' · '+Number(e.intentos||0)+' intento(s)'+(e.codigo?' · HTTP '+Number(e.codigo):'')+'</span>').join('');
+      return '<li><strong>'+escapeHtml(u.nombre||'Integrante')+'</strong><small>'+escapeHtml((u.pendiente?'Pendiente':'Respondida')+' · '+estado)+'</small>'+detalles+'</li>';
+    }).join('');
+    zona.innerHTML='<label for="staPushEncuestaElegida">Encuesta</label><select id="staPushEncuestaElegida" onchange="staConsultarEntregasPush(this,Number(this.value))">'+opciones+'</select>'+resumen+'<p>Recuperación automática cada 5 minutos mientras la encuesta siga abierta y dentro de plazo.</p><details><summary>Ver estado individual ('+usuarios.length+')</summary><ul class="sta-diagnostic-errors">'+lista+'</ul></details>';
+  }catch(e){if(zona.isConnected&&usuarioActual?.id===uid)zona.textContent='No se pudo consultar el historial de entregas. Revisa los permisos y la conexión.';}
+  finally{control.disabled=false;}
+}
+
 async function staCopiarDiagnosticoTecnico(boton){
-  const informe=[`Spirit to All · 2026-11-30-STA-DIAGNOSTICO-ACCIONES-71`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo}`),...staDiagInformeGeneral()].join('\n');
+  const informe=[`Spirit to All · ${STA_BUILD}`,`Conexión: ${navigator.onLine?'en línea':'sin conexión'}`,`Notificaciones: ${typeof Notification==='undefined'?'no compatibles':Notification.permission}`,`Perfil: ${perfilActual?.rol||'sin perfil'}`,...staDiagnosticoErrores.map(e=>`${e.fecha} · ${e.tipo}`),...staDiagInformeGeneral()].join('\n');
   try{await navigator.clipboard.writeText(informe);boton.textContent='✓ Informe copiado'}catch(_){boton.textContent='No se pudo copiar'}
 }
 
