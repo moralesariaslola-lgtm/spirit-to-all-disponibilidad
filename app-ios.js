@@ -44,6 +44,13 @@ async function abrirManualUsuario(){
     if(!body||document.getElementById('staSheetBackdrop')?.classList.contains('hidden'))return;
     STA_MANUAL_TEMAS=data.temas;
     body.innerHTML=data.html;
+    const manualBuild=String(data.version_app||''), appBuild=String(STA_BUILD||'');
+    const numero=v=>Number(v.match(/-(\d+)$/)?.[1]||0);
+    if(!manualBuild||numero(manualBuild)<numero(appBuild)){
+      const aviso=document.createElement('p');aviso.className='sta-manual-warning';aviso.setAttribute('role','status');
+      aviso.textContent='El manual aún no está revisado para esta versión de la app. Consulta las instrucciones con precaución.';
+      body.querySelector('.sta-manual-hero')?.after(aviso);
+    }
     comprobarArchivosManual();
   }catch(err){
     console.error('No se pudo consultar el manual protegido',err);
