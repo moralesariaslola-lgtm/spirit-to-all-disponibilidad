@@ -987,31 +987,44 @@ function renderGestionUsuarios(){
   for(const id of abiertos){const fila=document.getElementById(id);if(fila){fila.classList.add('usuario-open');fila.querySelector('.usuario-summary')?.setAttribute('aria-expanded','true');if(id==='usuario-'+staUsuarioPendienteAbierto)staUsuarioPendienteAbierto=null}}
 }
 
-let staNombresDelegado=[];
+let staNombresDelegado=[],staNombresDelegadoUid=null,staNombresPeticion=0;
+function staNormalNombre(s){
+  return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/\s+/g,' ').trim();
+}
 async function staAbrirNombresDelegado(){
   if(!staTienePermiso('editar_nombres'))return;
-  const uid=usuarioActual?.id;
-  abrirStaSheet('Editar nombres','<p>Consultando integrantes…</p><div id="staNombresLista"></div>');
-  const zona=document.getElementById('staNombresLista');
+  staNombresDelegado=[];staNombresDelegadoUid=null;
+  abrirStaSheet('Editar nombres','<div class="sta-sheet-intro"><strong>Integrantes del coro</strong><p>Corrige el nombre visible de cualquier integrante activo, incluida la Junta. No se modifican los permisos, los datos de acceso ni las respuestas.</p></div><div id="staNombresLista"><div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap"><label class="control-label" for="staBuscarNombreEditable" style="flex:1;min-width:150px">Buscar integrante<input id="staBuscarNombreEditable" type="search" placeholder="Nombre o apellido" oninput="staPintarNombresDelegado()" autocomplete="off" style="width:100%;box-sizing:border-box"></label><button id="staNombresActualizar" class="btn-light" type="button" onclick="staRecargarNombresDelegado()">Actualizar</button></div><p id="staNombresEstado" role="status" aria-live="polite">Consultando integrantes…</p><div id="staNombresResultados"></div></div>');
+  await staRecargarNombresDelegado();
+}
+async function staRecargarNombresDelegado(){
+  const zona=document.getElementById('staNombresLista'),uid=usuarioActual?.id;
+  if(!zona||!uid||!staTienePermiso('editar_nombres'))return;
+  const peticion=++staNombresPeticion,estado=document.getElementById('staNombresEstado'),btn=document.getElementById('staNombresActualizar');
+  const resultados=document.getElementById('staNombresResultados');
+  staNombresDelegado=[];staNombresDelegadoUid=null;
+  resultados.replaceChildren();estado.textContent='Consultando integrantes…';btn.disabled=true;
   try{
-    const {data,error}=await supabaseClient.rpc('sta_listar_nombres_editables');
-    if(!zona?.isConnected||usuarioActual?.id!==uid)return;
-    if(error)throw error;
-    staNombresDelegado=Array.isArray(data)?data:[];
-    zona.previousElementSibling.textContent='Corrige únicamente los nombres visibles. Los permisos, datos de acceso y respuestas no se modifican.';
-    zona.innerHTML='<label class="control-label" for="staBuscarNombreEditable">Buscar integrante</label><input id="staBuscarNombreEditable" type="search" placeholder="Nombre o apellido" oninput="staPintarNombresDelegado()" style="width:100%"><div id="staNombresResultados"></div>';
+    const {data,error}=await staConLimite(supabaseClient.rpc('sta_listar_nombres_editables'),12000,'La lista de nombres está tardando demasiado.');
+    if(!zona.isConnected||usuarioActual?.id!==uid||peticion!==staNombresPeticion)return;
+    if(error||!Array.isArray(data))throw error||new Error('Listado incompleto');
+    staNombresDelegado=[...new Map(data.map(u=>[String(u.usuario_id),u])).values()];
+    staNombresDelegadoUid=uid;
     staPintarNombresDelegado();
-  }catch(e){if(zona?.isConnected)zona.textContent='No se pudo consultar la lista. Revisa la conexión y el permiso.';}
+  }catch(e){if(zona.isConnected&&usuarioActual?.id===uid&&peticion===staNombresPeticion)estado.textContent='No se pudo consultar la lista. Pulsa Actualizar para reintentar.';}
+  finally{if(zona.isConnected&&peticion===staNombresPeticion)btn.disabled=false;}
 }
 function staPintarNombresDelegado(){
-  const zona=document.getElementById('staNombresResultados');
-  if(!zona||!staTienePermiso('editar_nombres'))return;
-  const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const q=normal(document.getElementById('staBuscarNombreEditable')?.value);
-  zona.innerHTML=staNombresDelegado.filter(u=>normal(u.nombre).includes(q)).map(u=>'<div class="usuario-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>'+escapeHtml(u.nombre||'Sin nombre')+'</strong><button type="button" class="btn-light" data-uid="'+escapeHtml(u.usuario_id)+'" onclick="staAbrirEditarNombre(this.dataset.uid,true)">Editar</button></div>').join('')||'<p class="muted">No hay coincidencias.</p>';
+  const zona=document.getElementById('staNombresResultados'),estado=document.getElementById('staNombresEstado');
+  if(!zona||!estado||!staTienePermiso('editar_nombres')||staNombresDelegadoUid!==usuarioActual?.id)return;
+  const q=staNormalNombre(document.getElementById('staBuscarNombreEditable')?.value);
+  const palabras=q.split(' ').filter(Boolean);
+  const lista=staNombresDelegado.filter(u=>palabras.every(p=>staNormalNombre(u.nombre).includes(p))).sort((a,b)=>String(a.nombre??'').localeCompare(String(b.nombre??''),'es',{sensitivity:'base'}));
+  estado.textContent=lista.length+' de '+staNombresDelegado.length+' integrantes activos'+(q?' · búsqueda filtrada':' · listado completo');
+  zona.innerHTML=lista.map(u=>'<div class="usuario-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="min-width:0;overflow-wrap:anywhere">'+escapeHtml(u.nombre||'Sin nombre')+'</strong><button type="button" class="btn-light" data-uid="'+escapeHtml(u.usuario_id)+'" onclick="staAbrirEditarNombre(this.dataset.uid,true)" aria-label="Editar nombre de '+escapeHtml(u.nombre||'integrante')+'">Editar</button></div>').join('')||'<p class="muted">No hay coincidencias. Borra la búsqueda para ver todos los integrantes.</p>';
 }
 function staAbrirEditarNombre(usuarioId,delegado=false){
-  if(delegado?!staTienePermiso('editar_nombres'):!esAdmin())return;
+  if(delegado?(!staTienePermiso('editar_nombres')||staNombresDelegadoUid!==usuarioActual?.id):!esAdmin())return;
   const u=(delegado?staNombresDelegado:[...usuariosGestion,...solicitudesGestion]).find(x=>String(x.usuario_id)===String(usuarioId)&&x.eliminado!==true);
   if(!u)return;
   const dialogo=document.getElementById('staEditarNombreDialog');
@@ -1031,7 +1044,7 @@ function staAbrirEditarNombre(usuarioId,delegado=false){
       if(typeof data!=='string'||!data.trim())throw new Error('No se confirmó el nombre guardado.');
       if(usuarioActual?.id!==adminId){dialogo.close();return;}
       if(String(usuarioId)===String(adminId)&&perfilActual){perfilActual.nombre=data;document.getElementById('saludoUsuario').textContent='Hola, '+data+' 👋';}
-      if(delegado){u.nombre=data;dialogo.close();staPintarNombresDelegado();return;}
+      if(delegado){u.nombre=data;dialogo.close();staPintarNombresDelegado();const estadoLista=document.getElementById('staNombresEstado');if(estadoLista)estadoLista.textContent+=' · Nombre guardado correctamente.';return;}
       for(const row of [...usuariosGestion,...solicitudesGestion])if(String(row.usuario_id)===String(usuarioId))row.nombre=data;
       dialogo.close();
       renderGestionUsuarios();
