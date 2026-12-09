@@ -342,23 +342,48 @@ function staCrmVistaRapida(id,produccion=false){
   else void staCrmAbrirOportunidad(Number(id));
 }
 async function staCrmAbrirOportunidad(id){
- const o=staCrmOportunidad(id);if(!o)return;
- const peticion=++staCrmFichaPeticion;
+ if(!staTienePermiso('comercial'))return;
+ const anterior=staCrmOportunidad(id);if(!anterior)return;
+ const peticion=++staCrmFichaPeticion,uid=usuarioActual?.id;
  const cuerpoOrigen=document.getElementById('staSheetBody')?.firstElementChild;
- let seg=[];
- try{const r=await supabaseClient.rpc('crm_listar_seguimientos',{p_oportunidad_id:Number(id)});if(!r.error)seg=r.data||[]}catch(_){}
- if(peticion!==staCrmFichaPeticion||document.getElementById('staSheetBackdrop')?.classList.contains('hidden')||document.getElementById('staSheetBody')?.firstElementChild!==cuerpoOrigen)return;
- const encuesta=o.evento_id?`<button class="btn-light" onclick="cerrarStaSheet();seleccionarEvento(${Number(o.evento_id)},'encuestas')">🎤 Ver encuesta</button>`:`<button class="btn-light" onclick="staCrmPrepararEncuesta(${Number(id)})">🎤 Crear encuesta</button>`;
+ let seg=[],o=anterior,vinculoVerificado=false;
+ const [actual,historial]=await Promise.allSettled([
+   staConLimite(supabaseClient.rpc('crm_listar_bolos_con_coste',{p_cliente_id:anterior.cliente_id||null,p_estado:null}),12000,'No se pudo actualizar la ficha del bolo.'),
+   staConLimite(supabaseClient.rpc('crm_listar_seguimientos',{p_oportunidad_id:Number(id)}),12000,'No se pudo consultar el historial.')
+ ]);
+ if(peticion!==staCrmFichaPeticion||usuarioActual?.id!==uid||document.getElementById('staSheetBackdrop')?.classList.contains('hidden')||document.getElementById('staSheetBody')?.firstElementChild!==cuerpoOrigen)return;
+ if(actual.status==='fulfilled'&&!actual.value.error){
+   const fila=(actual.value.data||[]).find(x=>Number(x.id)===Number(id));
+   if(!fila){alert('El bolo ya no está disponible en este listado. Vuelve a abrir Clientes y bolos.');return;}
+   o=fila;vinculoVerificado=true;
+   staCrmOportunidades=staCrmOportunidades.map(x=>Number(x.id)===Number(id)?fila:x);
+ }
+ if(historial.status==='fulfilled'&&!historial.value.error)seg=historial.value.data||[];
+ const encuesta=!vinculoVerificado?'':o.evento_id?`<button class="btn-light" onclick="staCrmVerEncuestaVinculada(${Number(o.evento_id)},this)">🎤 Ver encuesta</button>`:staTienePermiso('encuestas')?`<button class="btn-light" onclick="staCrmPrepararEncuesta(${Number(id)})">🎤 Crear encuesta</button>`:'';
+
  const modalidad=staCrmModalidadLabel(o.modalidad_bolo);
  const economia=o.modalidad_bolo==='solidario'?`<div class="sta-crm-kpi"><strong>${escapeHtml(staCrmEuros(o.aportacion_tecnico))}</strong><small>Aportación para el técnico</small></div>`:o.modalidad_bolo==='con_coste'?`<div class="sta-crm-kpi"><strong>${escapeHtml(staCrmEuros(o.coste_bolo))}</strong><small>Coste previsto que pagamos</small></div>`:`<div class="sta-crm-kpi"><strong>${escapeHtml(staCrmEuros(o.cache_estimado))}</strong><small>${o.modalidad_bolo==='lucrativo'?'Caché del coro':'Caché estimado (tipo pendiente)'}</small></div>`;
  pushStaSheet(o.titulo,`<div class="sta-sheet-intro"><strong>${escapeHtml(o.titulo)}</strong><p>${escapeHtml(o.cliente_nombre)} · ${escapeHtml(staCrmEstadoLabel(o.estado))} · ${escapeHtml(modalidad)}</p></div>
- <div class="sta-crm-kpis sta-crm-opp-detail-kpis"><div class="sta-crm-kpi"><strong>${o.fecha_prevista?escapeHtml(formatearFechaCorta(o.fecha_prevista)):'—'}</strong><small>Fecha y hora previstas</small><span>${escapeHtml(staFmtHora(o.hora_prevista)||'Hora por confirmar')}</span></div>${economia}<div class="sta-crm-kpi"><strong>${o.evento_id?'Sí':'No'}</strong><small>Encuesta creada</small></div></div>
+ <div class="sta-crm-kpis sta-crm-opp-detail-kpis"><div class="sta-crm-kpi"><strong>${o.fecha_prevista?escapeHtml(formatearFechaCorta(o.fecha_prevista)):'—'}</strong><small>Fecha y hora previstas</small><span>${escapeHtml(staFmtHora(o.hora_prevista)||'Hora por confirmar')}</span></div>${economia}<div class="sta-crm-kpi"><strong>${!vinculoVerificado?'Sin verificar':o.evento_id?'Sí':'No'}</strong><small>Encuesta creada</small>${vinculoVerificado&&o.evento_id?'<span>'+escapeHtml(o.evento_titulo||'Encuesta vinculada')+'</span>':''}</div></div>
+ ${!vinculoVerificado?'<p class="muted" role="status">No se pudo actualizar el vínculo de la encuesta. Cierra y vuelve a abrir esta ficha para comprobarlo.</p>':''}
  ${o.modalidad_bolo==='solidario'?'<p class="muted" style="font-size:12px">La aportación para el técnico no es el caché del coro. Los gastos reales se registran en Economía.</p>':''}
  ${o.modalidad_bolo==='con_coste'?`<div class="sta-prodopp-private-note"><strong>Concierto con coste para el coro.</strong>${o.coste_destinatario?`<div><strong>Pagamos a:</strong> ${escapeHtml(o.coste_destinatario)}</div>`:''}${o.coste_motivo?`<div><strong>Motivo:</strong> ${escapeHtml(o.coste_motivo)}</div>`:''}<small>Este importe es una previsión de gasto, no un ingreso ni un gasto contabilizado. Registra el pago real en Economía.</small></div>`:''}
  ${o.proxima_accion?`<div class="sta-prodopp-private-note"><strong>Próxima acción:</strong> ${escapeHtml(o.proxima_accion)}${o.fecha_proxima_accion?' · '+escapeHtml(formatearFechaCorta(o.fecha_proxima_accion)):''}</div>`:''}
  <section class="sta-bolo-brief"><strong>📝 ¿De qué va este bolo?</strong><p>${o.notas?escapeHtml(o.notas):'Todavía no se ha añadido una descripción del encargo. Puedes completarla desde Editar.'}</p></section>
  <div class="sta-crm-actions"><button class="btn-primary" onclick="staProdOppAbrir(${Number(id)})">🎬 Producción</button>${encuesta}<button class="btn-light" onclick="staCrmPresupuesto(${Number(id)})">€ Presupuesto</button><button class="btn-light" onclick="staCrmEditarOportunidad(${Number(id)},null)">✏️ Editar</button><button class="btn-dark wide" onclick="staCrmNuevoSeguimiento(${Number(id)})">📝 Registrar seguimiento</button></div>
  <h4 data-sta-edit="t_1gbcosx">Historial comercial</h4><div class="sta-crm-timeline">${seg.length?seg.map(s=>`<div class="sta-crm-timeline-item"><strong>${escapeHtml(({llamada:'📞 Llamada',email:'✉️ Email',whatsapp:'💬 WhatsApp',reunion:'🤝 Reunión',nota:'📝 Nota',otro:'• Otro'})[s.tipo]||s.tipo)}</strong><div>${escapeHtml(s.detalle)}</div><small>${escapeHtml(s.creado_por_nombre||'Usuario')} · ${new Date(s.creado_en).toLocaleString('es-ES')}</small></div>`).join(''):'<div class="sta-crm-empty">Sin seguimientos registrados.</div>'}</div>`);
+}
+async function staCrmVerEncuestaVinculada(eventoId,boton){
+ if(boton.disabled)return;
+ boton.disabled=true;
+ try{
+   await cargarTodo();
+   if(!boton.isConnected)return;
+   if(!eventosActuales.some(e=>Number(e.id)===Number(eventoId)&&!e.eliminado)){alert('La encuesta está vinculada, pero no está disponible para tu perfil.');return;}
+   cerrarStaSheet();
+   await seleccionarEvento(Number(eventoId),'encuestas');
+ }catch(e){if(boton.isConnected)alert('No se pudo abrir la encuesta. Vuelve a intentarlo.');}
+ finally{boton.disabled=false;}
 }
 function staCrmNuevoSeguimiento(id){pushStaSheet(staVisualTitulo("Nuevo seguimiento"),`<label class="control-label">Tipo<select id="crmSegTipo"><option value="llamada">📞 Llamada</option><option value="email">✉️ Email</option><option value="whatsapp">💬 WhatsApp</option><option value="reunion">🤝 Reunión</option><option value="nota">📝 Nota</option><option value="otro">Otro</option></select></label><label class="control-label">Detalle<textarea id="crmSegDetalle" rows="5" placeholder="Qué se habló, qué queda pendiente…"></textarea></label><div id="crmSegMsg" class="muted"></div><button class="btn-primary btn-full" onclick="staCrmGuardarSeguimiento(${Number(id)})">Guardar seguimiento</button>`)}
 async function staCrmGuardarSeguimiento(id){const d=document.getElementById('crmSegDetalle')?.value.trim()||'',msg=document.getElementById('crmSegMsg');if(!d){msg.textContent='Escribe el seguimiento.';return}const {error}=await supabaseClient.rpc('crm_guardar_seguimiento',{p_oportunidad_id:Number(id),p_tipo:document.getElementById('crmSegTipo')?.value||'nota',p_detalle:d});if(error){console.error(error);msg.textContent='❌ '+error.message;return}volverStaSheet();volverStaSheet();await staCrmCargar();staCrmAbrirOportunidad(id)}
