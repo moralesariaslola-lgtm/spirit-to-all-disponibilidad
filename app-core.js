@@ -624,7 +624,7 @@ async function comprobarUsuario(){
   perfilActual=null;
   document.body.classList.add('auth-pending');
   staCambiarHomeMenu('rapidos');
-  ['homeTabGestion','homeUsuarios','homePublicarAviso','homeEditorVisual','panelCalendario','panelWhatsapp'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
+  ['homeTabGestion','homeUsuarios','homeEditarNombres','homePublicarAviso','homeEditorVisual','panelCalendario','panelWhatsapp'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
   ['btnGestionEncuestas','btnPresupuestos','btnCalendario','btnMaterialCoro','btnWhatsapp','btnAdminUsuarios','btnInstalarApp','btnLogout'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
   ['login','crearCuenta','recuperarPassword','nuevaPassword','completarPerfil','accesoPendiente','accesoEliminado','app','panelSolicitudes','panelUsuarios','panelGestor'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
   const{data:{user},error}=await supabaseClient.auth.getUser();
@@ -987,9 +987,32 @@ function renderGestionUsuarios(){
   for(const id of abiertos){const fila=document.getElementById(id);if(fila){fila.classList.add('usuario-open');fila.querySelector('.usuario-summary')?.setAttribute('aria-expanded','true');if(id==='usuario-'+staUsuarioPendienteAbierto)staUsuarioPendienteAbierto=null}}
 }
 
-function staAbrirEditarNombre(usuarioId){
-  if(!esAdmin())return;
-  const u=[...usuariosGestion,...solicitudesGestion].find(x=>String(x.usuario_id)===String(usuarioId)&&x.eliminado!==true);
+let staNombresDelegado=[];
+async function staAbrirNombresDelegado(){
+  if(!staTienePermiso('editar_nombres'))return;
+  const uid=usuarioActual?.id;
+  abrirStaSheet('Editar nombres','<p>Consultando integrantes…</p><div id="staNombresLista"></div>');
+  const zona=document.getElementById('staNombresLista');
+  try{
+    const {data,error}=await supabaseClient.rpc('sta_listar_nombres_editables');
+    if(!zona?.isConnected||usuarioActual?.id!==uid)return;
+    if(error)throw error;
+    staNombresDelegado=Array.isArray(data)?data:[];
+    zona.previousElementSibling.textContent='Corrige únicamente los nombres visibles. Los permisos, datos de acceso y respuestas no se modifican.';
+    zona.innerHTML='<label class="control-label" for="staBuscarNombreEditable">Buscar integrante</label><input id="staBuscarNombreEditable" type="search" placeholder="Nombre o apellido" oninput="staPintarNombresDelegado()" style="width:100%"><div id="staNombresResultados"></div>';
+    staPintarNombresDelegado();
+  }catch(e){if(zona?.isConnected)zona.textContent='No se pudo consultar la lista. Revisa la conexión y el permiso.';}
+}
+function staPintarNombresDelegado(){
+  const zona=document.getElementById('staNombresResultados');
+  if(!zona||!staTienePermiso('editar_nombres'))return;
+  const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const q=normal(document.getElementById('staBuscarNombreEditable')?.value);
+  zona.innerHTML=staNombresDelegado.filter(u=>normal(u.nombre).includes(q)).map(u=>'<div class="usuario-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>'+escapeHtml(u.nombre||'Sin nombre')+'</strong><button type="button" class="btn-light" data-uid="'+escapeHtml(u.usuario_id)+'" onclick="staAbrirEditarNombre(this.dataset.uid,true)">Editar</button></div>').join('')||'<p class="muted">No hay coincidencias.</p>';
+}
+function staAbrirEditarNombre(usuarioId,delegado=false){
+  if(delegado?!staTienePermiso('editar_nombres'):!esAdmin())return;
+  const u=(delegado?staNombresDelegado:[...usuariosGestion,...solicitudesGestion]).find(x=>String(x.usuario_id)===String(usuarioId)&&x.eliminado!==true);
   if(!u)return;
   const dialogo=document.getElementById('staEditarNombreDialog');
   const campo=document.getElementById('staEditarNombreCampo'),guardar=document.getElementById('staEditarNombreGuardar'),cancelar=document.getElementById('staEditarNombreCancelar'),estado=document.getElementById('staEditarNombreEstado');
@@ -997,7 +1020,7 @@ function staAbrirEditarNombre(usuarioId){
   const anterior=u.nombre??null,adminId=usuarioActual?.id;
   campo.value=anterior??'';estado.textContent='';guardar.disabled=false;cancelar.disabled=false;campo.disabled=false;
   guardar.onclick=async()=>{
-    if(!esAdmin()||usuarioActual?.id!==adminId||guardar.disabled)return;
+    if((delegado?!staTienePermiso('editar_nombres'):!esAdmin())||usuarioActual?.id!==adminId||guardar.disabled)return;
     const nombre=campo.value.trim().replace(/\s+/gu,' ');
     if(!nombre||Array.from(nombre).length>100){estado.textContent='Introduce un nombre válido, de hasta 100 caracteres.';campo.focus();return;}
     if(nombre===anterior){dialogo.close();return;}
@@ -1007,7 +1030,8 @@ function staAbrirEditarNombre(usuarioId){
       if(error)throw error;
       if(typeof data!=='string'||!data.trim())throw new Error('No se confirmó el nombre guardado.');
       if(usuarioActual?.id!==adminId){dialogo.close();return;}
-      if(String(usuarioId)===String(adminId)&&perfilActual)perfilActual.nombre=data;
+      if(String(usuarioId)===String(adminId)&&perfilActual){perfilActual.nombre=data;document.getElementById('saludoUsuario').textContent='Hola, '+data+' 👋';}
+      if(delegado){u.nombre=data;dialogo.close();staPintarNombresDelegado();return;}
       for(const row of [...usuariosGestion,...solicitudesGestion])if(String(row.usuario_id)===String(usuarioId))row.nombre=data;
       dialogo.close();
       renderGestionUsuarios();
@@ -1653,6 +1677,7 @@ function staInicioAbrir(tipo,btn){
   if(tipo==='comercial'){abrirContactoComercial();return}
   if(tipo==='informes'){abrirCentroInformes();return}
   if(tipo==='diagnostico'){staAbrirDiagnosticoTecnico();return}
+  if(tipo==='editarNombres'){void staAbrirNombresDelegado();return}
   if(tipo==='usuarios'){abrirGestionUsuarios();return}
 }
 

@@ -321,7 +321,7 @@ function staTienePermiso(permiso){
   return Boolean(esAdmin()||previo||staPermisosPropios.includes(permiso));
 }
 const staPermisosMenu={crm:'comercial',comercial:'comercial',gestionEncuestas:'encuestas',
-  viabilidad:'viabilidad',contabilidad:'contabilidad',informes:'informes',diagnostico:'diagnostico',usuarios:'usuarios'};
+  viabilidad:'viabilidad',contabilidad:'contabilidad',informes:'informes',diagnostico:'diagnostico',editarNombres:'editar_nombres',usuarios:'usuarios'};
 function staPuedeGestionarComercialFinanzas(){return staTienePermiso('comercial')||staTienePermiso('contabilidad')}
 function staActualizarMenuPermisos(){
   document.querySelectorAll('#homeGestion [onclick^="staInicioAbrir"]').forEach(b=>{

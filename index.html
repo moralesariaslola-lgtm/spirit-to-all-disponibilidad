@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-12-09-STA-EDITAR-USUARIOS-81">
+<meta name="sta-build" content="2026-12-09-STA-PERMISO-NOMBRES-82">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2624,6 +2624,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
         <button class="sta-home-action" type="button" onclick="staInicioAbrir('comercial',this)"><span class="sta-home-icon">✉️</span><span class="sta-home-label" data-sta-edit="t_1i7ni0r">Contacto comercial</span><span class="sta-home-sub" data-sta-edit="t_ia25jd">Captación y presentación</span></button>
         <button class="sta-home-action" type="button" onclick="staInicioAbrir('informes',this)"><span class="sta-home-icon">📊</span><span class="sta-home-label" data-sta-edit="t_gs0jd8">Informes</span><span class="sta-home-sub" data-sta-edit="t_13ewodz">Asistencia y Excel</span></button>
         <button class="sta-home-action" type="button" onclick="staInicioAbrir('diagnostico',this)"><span class="sta-home-icon">🛠️</span><span class="sta-home-label" data-sta-edit="t_1ti7ai8">Diagnóstico técnico</span><span class="sta-home-sub" data-sta-edit="t_1wrp93z">Versión, conexión y errores</span></button>
+        <button id="homeEditarNombres" class="sta-home-action hidden" type="button" onclick="staInicioAbrir('editarNombres',this)"><span class="sta-home-icon">✎</span><span class="sta-home-label">Editar nombres</span><span class="sta-home-sub">Corregir nombres de integrantes</span></button>
         <button id="homeUsuarios" class="sta-home-action hidden" type="button" onclick="staInicioAbrir('usuarios',this)"><span class="sta-home-icon">👥</span><span class="sta-home-label" data-sta-edit="t_sir8dw">Usuarios</span><span class="sta-home-sub" data-sta-edit="t_3cw9tt">Accesos y permisos</span></button>
         <button id="homeEditorVisual" class="sta-home-action hidden" type="button" onclick="staVisualAbrir()"><span class="sta-home-icon">✎</span><span class="sta-home-label">Personalizar aplicación</span><span class="sta-home-sub">Cuerdas, textos, color y letra</span></button>
         <button id="homePublicarAviso" class="sta-home-action hidden" type="button" onclick="staAbrirRedactarAviso()"><span class="sta-home-icon">📣</span><span class="sta-home-label" data-sta-edit="t_abnxvl">Enviar mensaje</span><span class="sta-home-sub" data-sta-edit="t_1ym9sr5">Publicar · push opcional</span></button>
@@ -3037,7 +3038,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=81"></script>
+<script src="./app-core.js?v=82"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
@@ -3115,7 +3116,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 </div>
 
 
-<script id="sta-ios-management-v2-js" src="./app-ios.js?v=78"></script>
+<script id="sta-ios-management-v2-js" src="./app-ios.js?v=82"></script>
 
 <div id="staSheetBackdrop" class="hidden" role="presentation" onclick="if(event.target===this)cerrarStaSheet()">
   <section id="staSheet" role="dialog" aria-modal="true" aria-labelledby="staSheetTitle">
@@ -3288,7 +3289,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 .sta-quick-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:380px){.sta-quick-footer{grid-template-columns:1fr}}
 </style>
-<script id="sta-ux-colab-20261026" src="./app-collaboration.js?v=78"></script>
+<script id="sta-ux-colab-20261026" src="./app-collaboration.js?v=82"></script>
 <style id="sta-production-navigation-grid">
 @media(max-width:700px){
   .sta-prod-area-nav,.sta-prodopp-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;scroll-snap-type:none!important;scrollbar-width:auto!important;padding:0!important;margin:12px 0 16px!important}
