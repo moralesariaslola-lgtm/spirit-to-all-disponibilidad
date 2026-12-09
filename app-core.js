@@ -958,7 +958,7 @@ function renderGestionUsuarios(){
   if(pestanaUsuariosActual==='pendientes'){
     const arr=solicitudesGestion;
     estado.textContent=arr.length===0?'✅ No hay solicitudes pendientes.':arr.length===1?'1 solicitud pendiente':arr.length+' solicitudes pendientes';
-    lista.innerHTML=arr.map(s=>`<div class="usuario-row"><div class="usuario-grid"><div><div class="usuario-nombre">${escapeHtml(s.nombre||'Sin nombre')}</div><div class="muted">${escapeHtml(s.cuerda_nombre||'Sin cuerda')}</div>${staUsuarioAccesoHtml(s.usuario_id)}</div><div class="usuario-acciones"><button class="btn-yes" onclick="resolverSolicitudGestion('${s.usuario_id}',true)">✅ Aprobar</button><button class="btn-no" onclick="resolverSolicitudGestion('${s.usuario_id}',false)">❌ Rechazar</button></div></div></div>`).join('')||'<p class="muted">No hay solicitudes pendientes.</p>';
+    lista.innerHTML=arr.map(s=>`<div class="usuario-row"><div class="usuario-grid"><div><div class="usuario-nombre">${escapeHtml(s.nombre||'Sin nombre')}</div><div class="muted">${escapeHtml(s.cuerda_nombre||'Sin cuerda')}</div>${staUsuarioAccesoHtml(s.usuario_id)}</div><div class="usuario-acciones"><button type="button" class="btn-light" onclick="staAbrirEditarNombre('${s.usuario_id}')">✎ Editar nombre</button><button class="btn-yes" onclick="resolverSolicitudGestion('${s.usuario_id}',true)">✅ Aprobar</button><button class="btn-no" onclick="resolverSolicitudGestion('${s.usuario_id}',false)">❌ Rechazar</button></div></div></div>`).join('')||'<p class="muted">No hay solicitudes pendientes.</p>';
     return;
   }
 
@@ -982,10 +982,46 @@ function renderGestionUsuarios(){
     const rolTexto=rolActual==='admin'?'Administrador':rolActual==='gestor'?'Gestor':'Miembro';
     const esBanda=Number(u.cuerda_id||cuerdaIdPorNombre(u.cuerda_nombre))===7;
     const instrumento=instrumentoGestion(u.usuario_id);
-    return `<div class="usuario-row" id="usuario-${u.usuario_id}"><button type="button" class="usuario-summary" aria-expanded="false" onclick="toggleUsuarioDetalles('${u.usuario_id}')"><div class="usuario-summary-main"><div class="usuario-summary-name">${escapeHtml(u.nombre||'Sin nombre')}${esYo?' <span class="badge badge-respondida">Tú</span>':''}</div><div class="usuario-summary-meta">${cuerda} · ${rolTexto}${esBanda&&instrumento?' · '+escapeHtml(etiquetaInstrumento(instrumento)):''}</div></div><span class="usuario-chevron">⌄</span></button><div class="usuario-details">${staUsuarioAccesoHtml(u.usuario_id)}<div class="sta-user-devices">${htmlEstadoNotificaciones(u.usuario_id)}<button type="button" onclick="staAbrirDispositivos('${u.usuario_id}')">🔔 Gestionar dispositivos</button></div><div class="usuario-controles"><label class="control-label">Cuerda<select onchange="cambiarCuerdaUsuario('${u.usuario_id}',this.value,'${escapeHtml(u.cuerda_nombre||'')}',this)">${opcionesCuerdas(u.cuerda_nombre)}</select></label><label class="control-label">Permiso<select class="rol-select" onchange="cambiarRolUsuario('${u.usuario_id}',this.value,'${rolActual}',this)"><option value="miembro"${rolActual==='miembro'?' selected':''}>Miembro</option><option value="gestor"${rolActual==='gestor'?' selected':''}>Gestor</option><option value="admin"${rolActual==='admin'?' selected':''}>Administrador</option></select></label><label class="control-label">Solista<select class="solista-select" onchange="cambiarFuncionVocalUsuario('${u.usuario_id}',this.value,this)"><option value="coro"${!esSolistaGestion(u.usuario_id)?' selected':''}>No</option><option value="solista"${esSolistaGestion(u.usuario_id)?' selected':''}>Sí</option></select></label><label class="control-label">Posible dirección<select onchange="cambiarDireccionUsuario('${u.usuario_id}',this)" ${direccionGestion?'':'disabled'}>${direccionGestion?`<option value="no" ${direccionGestion.has(String(u.usuario_id))?'':'selected'}>No</option><option value="si" ${direccionGestion.has(String(u.usuario_id))?'selected':''}>Sí</option>`:'<option>No disponible</option>'}</select></label>${rolActual!=='miembro'?staUsuariosAreasEditor(u.usuario_id):`<button class="btn-light" type="button" onclick="staPermisosAbrirEditor('${u.usuario_id}')">Permisos individuales</button>`}${esBanda?`<label class="control-label instrumento-wrap">Instrumento<select onchange="cambiarInstrumentoUsuario('${u.usuario_id}',this.value,this)">${opcionesInstrumento(instrumento)}</select><span class="instrumento-help">Necesario para calcular la base instrumental.</span></label>`:''}<button class="btn-no btn-delete-user" onclick="eliminarUsuario('${u.usuario_id}')" ${esYo?'disabled title="No puedes quitar tu propia cuenta"':''}>🗑️ Quitar</button></div></div></div>`;
+    return `<div class="usuario-row" id="usuario-${u.usuario_id}"><button type="button" class="usuario-summary" aria-expanded="false" onclick="toggleUsuarioDetalles('${u.usuario_id}')"><div class="usuario-summary-main"><div class="usuario-summary-name">${escapeHtml(u.nombre||'Sin nombre')}${esYo?' <span class="badge badge-respondida">Tú</span>':''}</div><div class="usuario-summary-meta">${cuerda} · ${rolTexto}${esBanda&&instrumento?' · '+escapeHtml(etiquetaInstrumento(instrumento)):''}</div></div><span class="usuario-chevron">⌄</span></button><div class="usuario-details">${staUsuarioAccesoHtml(u.usuario_id)}<button type="button" class="btn-light btn-full" onclick="staAbrirEditarNombre('${u.usuario_id}')">✎ Editar nombre</button><div class="sta-user-devices">${htmlEstadoNotificaciones(u.usuario_id)}<button type="button" onclick="staAbrirDispositivos('${u.usuario_id}')">🔔 Gestionar dispositivos</button></div><div class="usuario-controles"><label class="control-label">Cuerda<select onchange="cambiarCuerdaUsuario('${u.usuario_id}',this.value,'${escapeHtml(u.cuerda_nombre||'')}',this)">${opcionesCuerdas(u.cuerda_nombre)}</select></label><label class="control-label">Permiso<select class="rol-select" onchange="cambiarRolUsuario('${u.usuario_id}',this.value,'${rolActual}',this)"><option value="miembro"${rolActual==='miembro'?' selected':''}>Miembro</option><option value="gestor"${rolActual==='gestor'?' selected':''}>Gestor</option><option value="admin"${rolActual==='admin'?' selected':''}>Administrador</option></select></label><label class="control-label">Solista<select class="solista-select" onchange="cambiarFuncionVocalUsuario('${u.usuario_id}',this.value,this)"><option value="coro"${!esSolistaGestion(u.usuario_id)?' selected':''}>No</option><option value="solista"${esSolistaGestion(u.usuario_id)?' selected':''}>Sí</option></select></label><label class="control-label">Posible dirección<select onchange="cambiarDireccionUsuario('${u.usuario_id}',this)" ${direccionGestion?'':'disabled'}>${direccionGestion?`<option value="no" ${direccionGestion.has(String(u.usuario_id))?'':'selected'}>No</option><option value="si" ${direccionGestion.has(String(u.usuario_id))?'selected':''}>Sí</option>`:'<option>No disponible</option>'}</select></label>${rolActual!=='miembro'?staUsuariosAreasEditor(u.usuario_id):`<button class="btn-light" type="button" onclick="staPermisosAbrirEditor('${u.usuario_id}')">Permisos individuales</button>`}${esBanda?`<label class="control-label instrumento-wrap">Instrumento<select onchange="cambiarInstrumentoUsuario('${u.usuario_id}',this.value,this)">${opcionesInstrumento(instrumento)}</select><span class="instrumento-help">Necesario para calcular la base instrumental.</span></label>`:''}<button class="btn-no btn-delete-user" onclick="eliminarUsuario('${u.usuario_id}')" ${esYo?'disabled title="No puedes quitar tu propia cuenta"':''}>🗑️ Quitar</button></div></div></div>`;
   }).join('')||'<p class="muted">No hay usuarios en esta sección.</p>';
   for(const id of abiertos){const fila=document.getElementById(id);if(fila){fila.classList.add('usuario-open');fila.querySelector('.usuario-summary')?.setAttribute('aria-expanded','true');if(id==='usuario-'+staUsuarioPendienteAbierto)staUsuarioPendienteAbierto=null}}
 }
+
+function staAbrirEditarNombre(usuarioId){
+  if(!esAdmin())return;
+  const u=[...usuariosGestion,...solicitudesGestion].find(x=>String(x.usuario_id)===String(usuarioId)&&x.eliminado!==true);
+  if(!u)return;
+  const dialogo=document.getElementById('staEditarNombreDialog');
+  const campo=document.getElementById('staEditarNombreCampo'),guardar=document.getElementById('staEditarNombreGuardar'),cancelar=document.getElementById('staEditarNombreCancelar'),estado=document.getElementById('staEditarNombreEstado');
+  if(!dialogo||dialogo.open)return;
+  const anterior=u.nombre??null,adminId=usuarioActual?.id;
+  campo.value=anterior??'';estado.textContent='';guardar.disabled=false;cancelar.disabled=false;campo.disabled=false;
+  guardar.onclick=async()=>{
+    if(!esAdmin()||usuarioActual?.id!==adminId||guardar.disabled)return;
+    const nombre=campo.value.trim().replace(/\s+/gu,' ');
+    if(!nombre||Array.from(nombre).length>100){estado.textContent='Introduce un nombre válido, de hasta 100 caracteres.';campo.focus();return;}
+    if(nombre===anterior){dialogo.close();return;}
+    guardar.disabled=true;cancelar.disabled=true;campo.disabled=true;estado.textContent='Guardando cambio…';
+    try{
+      const {data,error}=await supabaseClient.rpc('sta_cambiar_nombre_usuario',{p_usuario_id:usuarioId,p_nombre:nombre,p_nombre_anterior:anterior});
+      if(error)throw error;
+      if(typeof data!=='string'||!data.trim())throw new Error('No se confirmó el nombre guardado.');
+      if(usuarioActual?.id!==adminId){dialogo.close();return;}
+      if(String(usuarioId)===String(adminId)&&perfilActual)perfilActual.nombre=data;
+      for(const row of [...usuariosGestion,...solicitudesGestion])if(String(row.usuario_id)===String(usuarioId))row.nombre=data;
+      dialogo.close();
+      renderGestionUsuarios();
+      try{await cargarGestionUsuarios();}catch(e){console.warn('Nombre guardado; no se pudo actualizar la lista.',e);}
+      const mensaje=document.getElementById('estadoUsuarios');
+      if(mensaje&&usuarioActual?.id===adminId)mensaje.textContent='✓ Nombre actualizado correctamente.';
+    }catch(error){
+      console.warn('No se pudo cambiar el nombre',error?.code);
+      estado.textContent=error?.code==='40001'?'Otro administrador modificó el nombre. Cierra, actualiza la lista y vuelve a intentarlo.':'No se pudo guardar el cambio. Comprueba los permisos, el nombre y la conexión.';
+    }finally{guardar.disabled=false;cancelar.disabled=false;campo.disabled=false;}
+  };
+  dialogo.showModal();campo.focus();campo.select();
+}
+
 function toggleUsuarioDetalles(usuarioId){const fila=document.getElementById('usuario-'+usuarioId);if(!fila)return;const abierto=fila.classList.toggle('usuario-open');fila.querySelector('.usuario-summary')?.setAttribute('aria-expanded',String(abierto))}
 
 async function resolverSolicitudGestion(usuarioId,aprobar){

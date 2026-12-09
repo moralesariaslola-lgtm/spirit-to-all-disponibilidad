@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="sta-build" content="2026-12-08-STA-PUSH-RECUPERACION-80">
+<meta name="sta-build" content="2026-12-09-STA-EDITAR-USUARIOS-81">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spirit to All - Disponibilidad</title>
@@ -2514,6 +2514,19 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   <button class="btn-light btn-full" onclick="cerrarSesion()">Salir</button>
 </section>
 <section id="accesoEliminado" class="card hidden"><h2 data-sta-edit="t_qnluf2" data-sta-prefix="🚫 ">🚫 Cuenta inactiva</h2><p>Tu cuenta de <strong>Spirit to All – Disponibilidad</strong> está actualmente inactiva.</p><p class="muted">Si necesitas recuperar el acceso, ponte en contacto con un administrador de Spirit to All para que reactive tu usuario.</p><button class="btn-light btn-full" onclick="cerrarSesion()">Salir</button></section>
+<dialog id="staEditarNombreDialog" aria-labelledby="staEditarNombreTitulo" oncancel="if(document.getElementById('staEditarNombreGuardar').disabled)event.preventDefault()" style="width:min(92vw,460px);max-width:92vw;border:1px solid #e5dcd2;border-radius:18px;padding:20px">
+  <h2 id="staEditarNombreTitulo" style="text-align:center;margin:0 0 12px">Editar nombre</h2>
+  <p class="muted">Corrige el nombre visible del integrante. No cambia su correo, contraseña, cuerda, permisos ni respuestas.</p>
+  <form onsubmit="event.preventDefault()">
+    <label class="control-label" for="staEditarNombreCampo">Nombre del integrante</label>
+    <input id="staEditarNombreCampo" type="text" required maxlength="100" autocomplete="off" style="width:100%;box-sizing:border-box" />
+    <p id="staEditarNombreEstado" role="status" aria-live="polite"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn-light btn-full" type="button" id="staEditarNombreCancelar" onclick="this.closest('dialog').close()">Cancelar</button>
+      <button class="btn-primary btn-full" type="submit" id="staEditarNombreGuardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="staEliminarPerfil" aria-labelledby="staEliminarTitulo" oncancel="if(document.getElementById('staConfirmarEliminar').disabled)event.preventDefault()">
   <h2 id="staEliminarTitulo">Eliminar definitivamente</h2>
   <p>Vas a borrar la cuenta de <strong id="staEliminarNombre"></strong>, sus respuestas, su asistencia y sus suscripciones. Esta acción es irreversible.</p>
@@ -3024,7 +3037,7 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="./app-core.js?v=80"></script>
+<script src="./app-core.js?v=81"></script>
 
 <div id="modalMaterialCoro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tituloMaterialCoro" onclick="if(event.target===this)cerrarMaterialCoro()">
   <div class="material-modal-box">
