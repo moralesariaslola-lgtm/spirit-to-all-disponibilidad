@@ -3,8 +3,8 @@ const CACHE_NAME = 'spirit-to-all-v86';
 const APP_SHELL = [
   './',
   './index.html',
-  './app-core.js?v=84',
-  './app-ios.js?v=85',
+  './app-core.js?v=86',
+  './app-ios.js?v=86',
   './app-security-accounting.js?v=65',
   './app-accounting-docs.js?v=77',
   './app-crm.js?v=83',
