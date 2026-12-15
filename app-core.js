@@ -4,7 +4,7 @@ const URL_ACCESO='https://moralesariaslola-lgtm.github.io/spirit-to-all-disponib
 let recuperandoPassword=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
 const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,experimental:{passkey:true}}});
 let usuarioActual=null,perfilActual=null,eventosActuales=[],eventoActual=null,respuestasUsuario=new Map(),pestanaActual='enCurso',eventosPendientesIds=new Set();
-let usuariosGestion=[],solicitudesGestion=[],pestanaUsuariosActual='pendientes',notificacionesGestion=new Map(),solistasGestion=new Map(),instrumentosGestion=new Map(),accesosGestion=new Map();
+let usuariosGestion=[],solicitudesGestion=[],pestanaUsuariosActual='pendientes',notificacionesGestion=new Map(),instrumentosGestion=new Map(),accesosGestion=new Map();
 let direccionGestion=null;
 let fechasEventoActual=[],respuestasFechasUsuario=new Map(),fechaGestorSeleccionada=null,contadorFechaCreacion=0;
 let vapidPublicKeyCache=null;
@@ -814,11 +814,10 @@ async function cargarEstadosNotificaciones(){
 
 async function cargarGestionUsuarios(){
   if(!esAdmin())return;
-  const [usuariosRes,solicitudesRes,notificacionesRes,solistasRes,instrumentosRes,direccionRes,accesosRes]=await Promise.all([
+  const [usuariosRes,solicitudesRes,notificacionesRes,instrumentosRes,direccionRes,accesosRes]=await Promise.all([
     supabaseClient.rpc('usuarios_gestion'),
     supabaseClient.rpc('solicitudes_pendientes'),
     supabaseClient.rpc('estado_notificaciones_usuarios'),
-    supabaseClient.rpc('usuarios_solistas_gestion'),
     supabaseClient.rpc('usuarios_instrumentos_gestion'),
     supabaseClient.rpc('sta_usuarios_direccion'),
     supabaseClient.rpc('sta_accesos_usuarios_gestion')
@@ -835,8 +834,6 @@ async function cargarGestionUsuarios(){
   else accesosGestion=new Map((accesosRes.data||[]).map(x=>[String(x.usuario_id),{correo:x.correo,metodo:x.metodo}]));
   if(notificacionesRes.error){console.warn('Estado de notificaciones no disponible:',notificacionesRes.error);notificacionesGestion=new Map()}
   else notificacionesGestion=new Map((notificacionesRes.data||[]).map(x=>[String(x.usuario_id),Number(x.dispositivos||0)]));
-  if(solistasRes.error){console.warn('Clasificación Coro/Solista no disponible:',solistasRes.error);solistasGestion=new Map()}
-  else solistasGestion=new Map((solistasRes.data||[]).map(x=>[String(x.usuario_id),x.es_solista===true]));
   if(instrumentosRes.error){console.warn('Instrumentos de banda no disponibles:',instrumentosRes.error);instrumentosGestion=new Map()}
   else instrumentosGestion=new Map((instrumentosRes.data||[]).map(x=>[String(x.usuario_id),(x.instrumento||'').trim()]));
   direccionGestion=direccionRes.error?null:new Set((direccionRes.data||[]).map(x=>String(x.usuario_id)));
@@ -892,7 +889,6 @@ function cambiarPestanaUsuarios(nombre){
   renderGestionUsuarios();
 }
 
-function esSolistaGestion(usuarioId){return solistasGestion.get(String(usuarioId))===true}
 function instrumentoGestion(usuarioId){return instrumentosGestion.get(String(usuarioId))||''}
 function opcionesInstrumento(valor){
   const base=[['piano','Piano / teclado'],['bateria','Batería'],['guitarra','Guitarra eléctrica'],['bajo','Bajo']];
@@ -917,14 +913,6 @@ async function cambiarInstrumentoUsuario(usuarioId,valor,select){
   if(select)select.disabled=true;
   const{error}=await supabaseClient.rpc('cambiar_instrumento_usuario',{p_usuario_id:usuarioId,p_instrumento:instrumento});
   if(error){console.error(error);alert('No se ha podido cambiar el instrumento. '+(error.message||''));if(select)select.disabled=false;return}
-  await cargarGestionUsuarios();
-}
-async function cambiarFuncionVocalUsuario(usuarioId,valor,select){
-  if(!esAdmin())return;
-  const esSolista=valor==='solista';
-  if(select)select.disabled=true;
-  const{error}=await supabaseClient.rpc('cambiar_solista_usuario',{p_usuario_id:usuarioId,p_es_solista:esSolista});
-  if(error){console.error(error);alert('No se ha podido cambiar la clasificación Coro/Solista. '+(error.message||''));if(select)select.disabled=false;return}
   await cargarGestionUsuarios();
 }
 
@@ -982,7 +970,7 @@ function renderGestionUsuarios(){
     const rolTexto=rolActual==='admin'?'Administrador':rolActual==='gestor'?'Gestor':'Miembro';
     const esBanda=Number(u.cuerda_id||cuerdaIdPorNombre(u.cuerda_nombre))===7;
     const instrumento=instrumentoGestion(u.usuario_id);
-    return `<div class="usuario-row" id="usuario-${u.usuario_id}"><button type="button" class="usuario-summary" aria-expanded="false" onclick="toggleUsuarioDetalles('${u.usuario_id}')"><div class="usuario-summary-main"><div class="usuario-summary-name">${escapeHtml(u.nombre||'Sin nombre')}${esYo?' <span class="badge badge-respondida">Tú</span>':''}</div><div class="usuario-summary-meta">${cuerda} · ${rolTexto}${esBanda&&instrumento?' · '+escapeHtml(etiquetaInstrumento(instrumento)):''}</div></div><span class="usuario-chevron">⌄</span></button><div class="usuario-details">${staUsuarioAccesoHtml(u.usuario_id)}<button type="button" class="btn-light btn-full" onclick="staAbrirEditarNombre('${u.usuario_id}')">✎ Editar nombre</button><div class="sta-user-devices">${htmlEstadoNotificaciones(u.usuario_id)}<button type="button" onclick="staAbrirDispositivos('${u.usuario_id}')">🔔 Gestionar dispositivos</button></div><div class="usuario-controles"><label class="control-label">Cuerda<select onchange="cambiarCuerdaUsuario('${u.usuario_id}',this.value,'${escapeHtml(u.cuerda_nombre||'')}',this)">${opcionesCuerdas(u.cuerda_nombre)}</select></label><label class="control-label">Permiso<select class="rol-select" onchange="cambiarRolUsuario('${u.usuario_id}',this.value,'${rolActual}',this)"><option value="miembro"${rolActual==='miembro'?' selected':''}>Miembro</option><option value="gestor"${rolActual==='gestor'?' selected':''}>Gestor</option><option value="admin"${rolActual==='admin'?' selected':''}>Administrador</option></select></label><label class="control-label">Solista<select class="solista-select" onchange="cambiarFuncionVocalUsuario('${u.usuario_id}',this.value,this)"><option value="coro"${!esSolistaGestion(u.usuario_id)?' selected':''}>No</option><option value="solista"${esSolistaGestion(u.usuario_id)?' selected':''}>Sí</option></select></label><label class="control-label">Posible dirección<select onchange="cambiarDireccionUsuario('${u.usuario_id}',this)" ${direccionGestion?'':'disabled'}>${direccionGestion?`<option value="no" ${direccionGestion.has(String(u.usuario_id))?'':'selected'}>No</option><option value="si" ${direccionGestion.has(String(u.usuario_id))?'selected':''}>Sí</option>`:'<option>No disponible</option>'}</select></label>${rolActual!=='miembro'?staUsuariosAreasEditor(u.usuario_id):`<button class="btn-light" type="button" onclick="staPermisosAbrirEditor('${u.usuario_id}')">Permisos individuales</button>`}${esBanda?`<label class="control-label instrumento-wrap">Instrumento<select onchange="cambiarInstrumentoUsuario('${u.usuario_id}',this.value,this)">${opcionesInstrumento(instrumento)}</select><span class="instrumento-help">Necesario para calcular la base instrumental.</span></label>`:''}<button class="btn-no btn-delete-user" onclick="eliminarUsuario('${u.usuario_id}')" ${esYo?'disabled title="No puedes quitar tu propia cuenta"':''}>🗑️ Quitar</button></div></div></div>`;
+    return `<div class="usuario-row" id="usuario-${u.usuario_id}"><button type="button" class="usuario-summary" aria-expanded="false" onclick="toggleUsuarioDetalles('${u.usuario_id}')"><div class="usuario-summary-main"><div class="usuario-summary-name">${escapeHtml(u.nombre||'Sin nombre')}${esYo?' <span class="badge badge-respondida">Tú</span>':''}</div><div class="usuario-summary-meta">${cuerda} · ${rolTexto}${esBanda&&instrumento?' · '+escapeHtml(etiquetaInstrumento(instrumento)):''}</div></div><span class="usuario-chevron">⌄</span></button><div class="usuario-details">${staUsuarioAccesoHtml(u.usuario_id)}<button type="button" class="btn-light btn-full" onclick="staAbrirEditarNombre('${u.usuario_id}')">✎ Editar nombre</button><div class="sta-user-devices">${htmlEstadoNotificaciones(u.usuario_id)}<button type="button" onclick="staAbrirDispositivos('${u.usuario_id}')">🔔 Gestionar dispositivos</button></div><div class="usuario-controles"><label class="control-label">Cuerda<select onchange="cambiarCuerdaUsuario('${u.usuario_id}',this.value,'${escapeHtml(u.cuerda_nombre||'')}',this)">${opcionesCuerdas(u.cuerda_nombre)}</select></label><label class="control-label">Permiso<select class="rol-select" onchange="cambiarRolUsuario('${u.usuario_id}',this.value,'${rolActual}',this)"><option value="miembro"${rolActual==='miembro'?' selected':''}>Miembro</option><option value="gestor"${rolActual==='gestor'?' selected':''}>Gestor</option><option value="admin"${rolActual==='admin'?' selected':''}>Administrador</option></select></label><label class="control-label">Posible dirección<select onchange="cambiarDireccionUsuario('${u.usuario_id}',this)" ${direccionGestion?'':'disabled'}>${direccionGestion?`<option value="no" ${direccionGestion.has(String(u.usuario_id))?'':'selected'}>No</option><option value="si" ${direccionGestion.has(String(u.usuario_id))?'selected':''}>Sí</option>`:'<option>No disponible</option>'}</select></label>${rolActual!=='miembro'?staUsuariosAreasEditor(u.usuario_id):`<button class="btn-light" type="button" onclick="staPermisosAbrirEditor('${u.usuario_id}')">Permisos individuales</button>`}${esBanda?`<label class="control-label instrumento-wrap">Instrumento<select onchange="cambiarInstrumentoUsuario('${u.usuario_id}',this.value,this)">${opcionesInstrumento(instrumento)}</select><span class="instrumento-help">Necesario para calcular la base instrumental.</span></label>`:''}<button class="btn-no btn-delete-user" onclick="eliminarUsuario('${u.usuario_id}')" ${esYo?'disabled title="No puedes quitar tu propia cuenta"':''}>🗑️ Quitar</button></div></div></div>`;
   }).join('')||'<p class="muted">No hay usuarios en esta sección.</p>';
   for(const id of abiertos){const fila=document.getElementById(id);if(fila){fila.classList.add('usuario-open');fila.querySelector('.usuario-summary')?.setAttribute('aria-expanded','true');if(id==='usuario-'+staUsuarioPendienteAbierto)staUsuarioPendienteAbierto=null}}
 }
@@ -2375,21 +2363,21 @@ async function staExportarViabilidadExcel(boton){
     const generado=new Date().toLocaleString('es-ES');
     const detalle=wb.addWorksheet('Respuestas',{properties:{tabColor:{argb:staExcelArgb(STA_XLSX.orange)}}});
     staExcelConfigHoja(detalle);
-    staExcelTitulo(detalle,'SPIRIT TO ALL · DISPONIBILIDAD',`${evento.titulo} · Datos consultados: ${generado}`,'J');
-    const cabecera=detalle.getRow(4);cabecera.values=['Fecha','Evento','Nombre','Cuerda','Instrumento','Respuesta','Solista','Dirección','Hora del bolo','Lugar'];staExcelCabecera(cabecera);
+    staExcelTitulo(detalle,'SPIRIT TO ALL · DISPONIBILIDAD',`${evento.titulo} · Datos consultados: ${generado}`,'I');
+    const cabecera=detalle.getRow(4);cabecera.values=['Fecha','Evento','Nombre','Cuerda','Instrumento','Respuesta','Dirección','Hora del bolo','Lugar'];staExcelCabecera(cabecera);
     let total=0;
     respuestas.forEach(({fecha,personas})=>{
       [...personas].sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es')).forEach(p=>{
         const estado=p.respuesta==='si'?'Sí':p.respuesta==='no'?'No':'Sin responder';
-        const row=detalle.addRow([String(fecha.fecha||''),evento.titulo,p.nombre||'',staCuerdaNombre(p.cuerda_id),p.instrumento?etiquetaInstrumento(p.instrumento):'',estado,p.es_solista?'Sí':'No',p.puede_dirigir?'Sí':'No',formatearHora(fecha.hora),fecha.lugar||'']);
+        const row=detalle.addRow([String(fecha.fecha||''),evento.titulo,p.nombre||'',staCuerdaNombre(p.cuerda_id),p.instrumento?etiquetaInstrumento(p.instrumento):'',estado,p.puede_dirigir?'Sí':'No',formatearHora(fecha.hora),fecha.lugar||'']);
         staExcelFila(row,total++);
         const celda=row.getCell(6);celda.font={name:'Aptos',size:10,bold:true,color:{argb:staExcelArgb(estado==='Sí'?STA_XLSX.greenText:estado==='No'?STA_XLSX.redText:STA_XLSX.grayText)}};
         celda.fill={type:'pattern',pattern:'solid',fgColor:{argb:staExcelArgb(estado==='Sí'?STA_XLSX.green:estado==='No'?STA_XLSX.red:STA_XLSX.light)}};
       });
     });
-    [15,35,29,19,19,19,11,13,16,33].forEach((w,i)=>detalle.getColumn(i+1).width=w);
+    [15,35,29,19,19,19,13,16,33].forEach((w,i)=>detalle.getColumn(i+1).width=w);
     detalle.views=[{state:'frozen',ySplit:4,showGridLines:false}];
-    detalle.autoFilter={from:{row:4,column:1},to:{row:Math.max(4,4+total),column:10}};
+    detalle.autoFilter={from:{row:4,column:1},to:{row:Math.max(4,4+total),column:9}};
     const resumen=wb.addWorksheet('Resumen',{properties:{tabColor:{argb:staExcelArgb(STA_XLSX.black)}}});staExcelConfigHoja(resumen);
     staExcelTitulo(resumen,'SPIRIT TO ALL · VIABILIDAD',`${evento.titulo} · Exportado: ${generado} · Archivo no conectado a la app`,'G');
     const cab= resumen.getRow(4);cab.values=['Fecha','Hora','Lugar','Personas','Sí','No','Sin responder'];staExcelCabecera(cab);
@@ -4959,7 +4947,7 @@ function staDisponibilidadCoroHtml(personas){
   grupos.push({nombre:'Dirección',personas:lista.filter(p=>p.puede_dirigir)});
   const sin={nombre:'Sin cuerda asignada',personas:lista.filter(p=>!CUERDAS.some(c=>Number(c.id)===Number(p.cuerda_id)))};
   const fila=p=>{
-    const id=estado(p),roles=[Number(p.cuerda_id)===7&&p.instrumento?etiquetaInstrumento(p.instrumento):'',p.es_solista?'Solista':''].filter(Boolean).join(' · ');
+    const id=estado(p),roles=[Number(p.cuerda_id)===7&&p.instrumento?etiquetaInstrumento(p.instrumento):''].filter(Boolean).join(' · ');
     return `<li><div><strong>${escapeHtml(p.nombre||'Sin nombre')}</strong>${roles?`<small>${escapeHtml(roles)}</small>`:''}</div><span class="sta-resultados-respuesta sta-resultado-${id}">${id==='si'?'Sí puede':id==='no'?'No puede':'Sin responder'}</span></li>`;
   };
   const secciones=[...grupos,sin].filter(g=>g.personas.length).map(g=>`<section class="sta-resultados-grupo"><h5>${escapeHtml(g.nombre)}</h5><ul>${g.personas.slice().sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es',{sensitivity:'base'})).map(fila).join('')}</ul></section>`).join('');
